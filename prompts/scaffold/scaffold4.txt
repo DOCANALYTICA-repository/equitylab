@@ -1,0 +1,17 @@
+/*
+EquityLab Custom Styles - Phase 1
+
+Add minimal custom CSS to:
+- Improve spacing
+- Keep typography clean
+- Slightly enhance form readability
+- Maintain a professional, neutral look suitable for a financial analysis tool
+
+Do not over-style.
+Bootstrap should remain dominant.
+
+IMPORTANT:
+After implementation, add:
+- CSS explanation in code_explanations/
+- Progress log entry in logs/
+*/

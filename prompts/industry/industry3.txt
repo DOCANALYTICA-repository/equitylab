@@ -1,0 +1,25 @@
+You are implementing Sprint 4.3: Current Affairs Context Engine.
+
+Goal:
+Teach users how to interpret news as context, not signals.
+
+Hard rules:
+- No predictions
+- No price reactions
+- No recommendations
+- No sentiment scoring
+
+Implement:
+1. Fetch recent relevant events (company / sector / macro)
+2. Classify events by type (regulatory, macro, sector, company)
+3. For each event, explain:
+   - What area of analysis it affects (revenue, margins, risk, assumptions)
+4. Frontend section: “Current Context”
+5. Add reflection questions only
+
+Do not:
+- Say what will happen
+- Mention stock price
+- Evaluate impact as positive/negative
+
+Add relevant logs under /industry and code explanations as well.

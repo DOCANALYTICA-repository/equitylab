@@ -1,0 +1,102 @@
+You are refactoring the EquityLab frontend UI/UX to fix two CRITICAL issues.
+
+THIS IS NOT OPTIONAL POLISH — THIS IS A CORE UX CORRECTION.
+
+====================================
+PROBLEM 1: WRONG NAVIGATION MODEL
+====================================
+
+The current implementation uses scroll-based navigation (scrollIntoView, anchors, IntersectionObserver).
+THIS MUST BE REMOVED.
+
+REQUIREMENT:
+- Replace scrolling navigation with a PAGINATED / VIEW-BASED model (Gmail-style).
+- Only ONE analysis section must be visible at a time.
+- Navigation switches views, NOT scroll position.
+
+Sections (views):
+1. Industry Context
+2. Fundamental Analysis
+3. Technical Analysis
+4. Signal Alignment
+5. Analyst Judgment Workspace
+
+IMPLEMENTATION RULES:
+- Frontend-only
+- No backend changes
+- No analytics changes
+- Use a `currentView` state variable
+- Conditionally render ONE section at a time
+- Navigation buttons/tabs must switch views
+- Remove:
+  - scrollIntoView
+  - IntersectionObserver-based navigation
+  - anchor-based scrolling
+
+OPTIONAL (if clean):
+- Add Back / Next buttons
+- Highlight active view in navigation
+
+====================================
+PROBLEM 2: BROKEN COLOR & CONTRAST SYSTEM
+====================================
+
+Text is currently unreadable in many places (white text on white backgrounds).
+This is unacceptable.
+
+REQUIREMENT:
+- Introduce a SINGLE, CONSISTENT color system using CSS variables.
+- Convert the site to a DARK NEUTRAL THEME.
+
+LOCK THESE COLORS:
+
+Backgrounds:
+--bg-page: #0f172a
+--bg-card: #111827
+--bg-border: #1f2937
+
+Text:
+--text-primary: #e5e7eb
+--text-secondary: #cbd5e1
+--text-muted: #94a3b8
+
+Accents:
+--accent-fundamental: #6366f1
+--accent-technical: #14b8a6
+--accent-context: #f59e0b
+--accent-judgment: #a78bfa
+
+RULES:
+- NO pure white (#fff) text
+- NO light text on light background
+- ALL text must use CSS variables
+- Remove inline color styles
+- Audit every section, explanation, label, and meta text
+
+====================================
+QUALITY REQUIREMENTS
+====================================
+
+- Maintain all existing functionality
+- Maintain cognitive safety principles
+- Maintain GenAI guardrails
+- No new features
+- No breaking changes
+- Mobile responsiveness preserved
+
+====================================
+DELIVERABLE
+====================================
+
+- Updated `index.html` (CSS + JS)
+- One-view-at-a-time navigation
+- Fully readable text everywhere
+- Consistent visual hierarchy
+- Clear, calm, academic aesthetic
+
+DO NOT STOP until:
+- No scrolling is required to change sections
+- All text is clearly visible
+- Navigation feels like a tool, not a blog
+
+Remember to log the updates under /logs/uiux once complete.

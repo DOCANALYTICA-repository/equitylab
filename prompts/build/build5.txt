@@ -1,0 +1,59 @@
+<!--
+EquityLab Results Rendering - Phase 3
+
+Update the homepage template to render explainable fundamental
+analysis results returned from the /run-analysis endpoint.
+
+Requirements:
+1. Replace raw JSON display with structured UI.
+2. Add a "Fundamental Analysis Results" section that:
+   - Shows the stock ticker and analysis timestamp
+   - Iterates over metric_results and displays for each metric:
+       - Metric name
+       - Computed value (if available)
+       - Trend direction (improving / declining / stable)
+       - Confidence level (high / medium / low)
+       - Explanation text
+   - Uses Bootstrap cards or accordions for clarity.
+3. Add a "Summary" section that displays:
+   - Overall fundamental quality narrative
+   - Key strengths (bullet list)
+   - Key risks (bullet list)
+4. Add basic visual cues:
+   - Green accent for improving / strengths
+   - Red or amber accent for risks / declining trends
+5. Handle error responses gracefully with Bootstrap alerts.
+
+Constraints:
+- Do NOT add buy/sell language.
+- Do NOT add charts.
+- Keep the design clean, professional, and educational.
+
+IMPORTANT:
+After implementation:
+- Add UI rendering explanation in code_explanations/
+- Add progress log entry in logs/
+-->
+<!--
+EquityLab Frontend Logic - Explainable Results
+
+Update the JavaScript handling of the /run-analysis response so that:
+- It parses the JSON response
+- Dynamically renders:
+    - Fundamental analysis metrics
+    - Summary strengths and risks
+- Clears previous results before rendering new ones
+- Displays user-friendly error messages for failed requests
+
+The logic should:
+- Be readable and well-commented
+- Avoid inline HTML clutter where possible
+- Gracefully handle missing fields
+
+IMPORTANT:
+After implementation:
+- Document frontend logic in code_explanations/
+- Add progress log entry in logs/
+-->
+
+# - Make a separate minimal log under the logs folder for just the changes in the instructions from this file.

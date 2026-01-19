@@ -1,0 +1,24 @@
+You are implementing Sprint 4.4: Context–Analysis Bridging.
+
+Goal:
+Explicitly connect industry and news context back to analysis sections.
+
+Hard rules:
+- No new analytics
+- No advice
+- No evaluation
+
+Implement:
+1. Add bridge statements like:
+   - “This context relates to…”
+2. Link:
+   - Industry → Fundamental metrics
+   - News → Risks, assumptions, fragility
+3. Use neutral, interrogative language only
+4. Frontend-only enhancements preferred
+
+Do not:
+- Introduce new conclusions
+- Override user judgment
+
+Add relevant logs under /industry and code explanations as well.

@@ -1,0 +1,45 @@
+# EquityLab Fundamental Analysis Engine
+#
+# Create a service that performs explainable fundamental analysis
+# using a normalized DataSnapshot object.
+#
+# The service should:
+# - Accept a DataSnapshot instance
+# - Accept a dictionary of user-defined metric weights (0–100 scale)
+# - Compute core fundamental metrics:
+#     1. ROE (Return on Equity)
+#     2. Revenue Growth (multi-period)
+#     3. Debt-to-Equity ratio
+# - Perform simple trend analysis (improving / declining / stable)
+# - Handle missing or partial data gracefully
+#
+# Output Requirements:
+# The service must return a structured dictionary containing:
+# - metric_results:
+#     - metric_name
+#     - computed_value(s)
+#     - trend_direction
+#     - weight_applied
+#     - confidence_level (high / medium / low)
+#     - explanation (human-readable)
+# - summary:
+#     - overall_fundamental_quality (text, not score)
+#     - key_strengths
+#     - key_risks
+#
+# Constraints:
+# - Do NOT generate buy/sell recommendations
+# - Do NOT predict prices
+# - Do NOT modify snapshot data
+# - All explanations must reference the data used
+#
+# Design philosophy:
+# - This engine should think like a junior equity analyst
+# - Explain reasoning, not just output numbers
+# - Deterministic and auditable logic only
+#
+# IMPORTANT:
+# After implementation:
+# - Add service explanation in code_explanations/
+# - Add progress log entry in logs/
+# - Make a separate minimal log under the logs folder for just this step.

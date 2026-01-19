@@ -1,0 +1,25 @@
+You are implementing Sprint 4.2: Industry vs Company Attribution.
+
+Goal:
+Help users understand what performance is industry-driven vs company-specific.
+
+Hard rules:
+- No judgment
+- No recommendations
+- No new metrics
+
+Implement:
+1. Compare company fundamentals against industry norms
+2. Classify signals as:
+   - Industry-aligned
+   - Company-specific
+3. Generate explanations that clarify *why* a metric looks strong or weak
+4. Add visual tags for attribution (frontend only)
+
+Do not:
+- Score attribution
+- Imply skill or failure
+
+This layer must integrate cleanly with existing attribution logic.
+
+Add relevant logs under /industry and code explanations as well.

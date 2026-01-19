@@ -1,0 +1,42 @@
+You are implementing Sprint 3.1: Judgment Drift Awareness.
+
+Goal:
+Help users notice how their judgment changes within a single session, without storing, evaluating, or comparing judgments.
+
+Hard rules:
+- Frontend only
+- No backend changes
+- No storage (localStorage, backend, or memory across reloads)
+- No scoring, ranking, or evaluation
+- No advice, recommendations, or predictions
+- Neutral, interrogative language only
+
+Implement:
+1. An optional “Initial Take” input (1 sentence) before scenario prompts.
+   - Purpose: capture first instinct.
+   - Do not reuse or display this text later.
+
+2. A “Judgment Drift Check” mirror after scenario prompts.
+   - Static reflective questions only.
+   - Do not reference user input explicitly.
+   - Do not summarize or compare.
+
+3. An optional drift articulation toggle.
+   - Single multiple-choice question:
+     “What changed most, if anything?”
+   - No defaults.
+   - No logic tied to answers.
+
+Design intent:
+This is meta-cognition support, not analysis.
+Make drift *visible to the user*, not to the system.
+
+Do not:
+- Store inputs
+- Analyze inputs
+- Generate feedback
+- Imply correctness
+- Introduce authority
+
+Remember:
+Add relevant logs and code explanations. Also create a log for the changes implemented in judgement1.txt. Place them under /logs/judgement.

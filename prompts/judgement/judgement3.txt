@@ -1,0 +1,236 @@
+# Sprint 3.2 — Assumption & Fragility Awareness (Completes Phase 3)
+
+Sprint: 3.2  
+Phase: Phase 3 — Judgment Quality & Robustness  
+Context: EquityLab Analyst Judgment Layer  
+Date: [use current date]
+
+────────────────────────────────────────────
+GLOBAL CONTEXT (READ FIRST)
+────────────────────────────────────────────
+
+You are extending the Analyst Judgment Workspace (Sprint 3.0 + Sprint 3.1).
+
+So far:
+- Sprint 3.0 taught users how to synthesize analysis into judgment
+- Sprint 3.1 helped users notice judgment drift within a session
+- Sprint 3.2 must now teach users to identify *assumptions* and *fragility* in their own judgment
+
+This sprint COMPLETES PHASE 3.
+
+This is NOT analysis.
+This is NOT advice.
+This is NOT evaluation.
+
+This is meta-cognition: helping users understand what their judgment depends on.
+
+────────────────────────────────────────────
+HARD RULES (NON-NEGOTIABLE)
+────────────────────────────────────────────
+
+1. Frontend only (index.html only)
+2. No backend changes
+3. No storage of any kind
+   - No backend
+   - No localStorage
+   - No cookies
+   - No persistence across reloads
+4. No scoring, ranking, or evaluation
+5. No buy / sell / hold language
+6. No predictions or outcomes
+7. No authority framing
+8. Neutral, interrogative language only
+9. System must never imply correctness
+10. Inputs are for user reflection only
+
+If any rule is violated, STOP and FIX.
+
+────────────────────────────────────────────
+SPRINT 3.2 OBJECTIVE
+────────────────────────────────────────────
+
+Help users answer:
+
+• “What assumptions am I implicitly relying on?”
+• “Which part of my judgment feels most fragile?”
+• “What would most easily break my current view?”
+
+The system must:
+- Surface dependency thinking
+- Highlight uncertainty without fear
+- Encourage robustness awareness
+- NEVER tell the user what is right or wrong
+
+────────────────────────────────────────────
+STRUCTURAL PLACEMENT
+────────────────────────────────────────────
+
+Sprint 3.2 components live INSIDE the
+🎓 Analyst Judgment Workspace
+
+Final workspace order (MANDATORY):
+
+1. Judgment Framing (Sprint 3.0)
+2. 💭 Initial Impression (Sprint 3.1 – renamed from “Initial Take”)
+3. Scenario Thinking Prompts (Sprint 3.0)
+4. 🔄 Reflection Check (Sprint 3.1 – renamed from “Judgment Drift Check”)
+5. 🧭 Drift Articulation Toggle (Sprint 3.1)
+6. 🧩 Assumption Awareness (Sprint 3.2)  ← NEW
+7. 🧨 Fragility Check (Sprint 3.2)        ← NEW
+8. ✍️ User Judgment Box (Sprint 3.0)
+
+Do NOT change ordering.
+
+────────────────────────────────────────────
+LANGUAGE REFINEMENTS (MANDATORY)
+────────────────────────────────────────────
+
+Apply these globally (including Sprint 3.1 components):
+
+• “Initial Take” → “Initial Impression”
+• “Judgment Drift Check” → “Reflection Check”
+• Avoid “drift” in visible UI text
+• Use:
+  - “reflection”
+  - “shift”
+  - “emphasis change”
+  - “weighting change”
+
+Internal variable names may remain unchanged.
+
+────────────────────────────────────────────
+SUB-PROMPT 1 — ASSUMPTION AWARENESS BLOCK
+────────────────────────────────────────────
+
+Purpose:
+Help users notice what their judgment implicitly depends on.
+
+Design intent:
+- Make assumptions visible
+- Do not validate or challenge them
+- No comparison to “correct” assumptions
+
+Component:
+🧩 Assumption Awareness
+
+Content:
+Static reflective prompts only.
+
+Questions (exact or near-exact wording allowed):
+
+• “Which part of your current view relies most on things staying as they are?”
+• “What condition are you implicitly assuming will continue?”
+• “Which signal matters only if a certain trend persists?”
+• “What assumption feels least tested right now?”
+
+Rules:
+- Questions only
+- No reference to user inputs
+- No logic tied to answers
+- No personalization
+- Neutral tone
+
+UI:
+- Similar visual weight to inference anchors
+- Purple accent (consistent with Sprint 3.x)
+- Icon: 🧩
+- Italic or softened typography
+
+Implement as:
+renderAssumptionAwareness()
+
+────────────────────────────────────────────
+SUB-PROMPT 2 — FRAGILITY CHECK BLOCK
+────────────────────────────────────────────
+
+Purpose:
+Teach users to identify where judgment could break easily.
+
+Design intent:
+- Normalize uncertainty
+- Make fragility non-threatening
+- Encourage robustness thinking
+
+Component:
+🧨 Fragility Check
+
+Content:
+Static reflective prompts.
+
+Questions:
+
+• “Which part of your view would change with the smallest new piece of information?”
+• “What signal, if weakened, would most undermine your confidence?”
+• “Is your view robust to small changes, or dependent on one key factor?”
+• “Where does your judgment feel least stable?”
+
+Rules:
+- Do NOT frame as risk management
+- Do NOT imply danger or loss
+- Do NOT suggest action
+- Pure reflection
+
+UI:
+- Slightly different accent (lighter purple / dashed border)
+- Icon: 🧨
+- Positioned AFTER drift articulation toggle
+
+Implement as:
+renderFragilityCheck()
+
+────────────────────────────────────────────
+SUB-PROMPT 3 — INTERACTION RULES
+────────────────────────────────────────────
+
+For BOTH new blocks:
+
+• No inputs
+• No toggles
+• No storage
+• No conditional rendering
+• Always visible once workspace renders
+
+These are mirrors, not tools.
+
+────────────────────────────────────────────
+SUB-PROMPT 4 — FINAL SELF-CHECK (MANDATORY)
+────────────────────────────────────────────
+
+Before concluding, verify:
+
+□ No new analytics added  
+□ No user input stored or read  
+□ No advice language  
+□ No authority framing  
+□ No evaluation  
+□ No predictions  
+□ Language is interrogative and neutral  
+□ Visual hierarchy consistent with Sprint 3.x  
+□ Sprint 3.1 refinements applied  
+
+If any box is unchecked, fix before finishing.
+
+────────────────────────────────────────────
+PHASE 3 COMPLETION CRITERIA
+────────────────────────────────────────────
+
+Phase 3 is COMPLETE only if:
+
+✔ Users can:
+  - Form a judgment (3.0)
+  - Notice judgment shift (3.1)
+  - Identify assumptions (3.2)
+  - Recognize fragility (3.2)
+
+✔ System:
+  - Never evaluates
+  - Never remembers
+  - Never advises
+
+✔ Judgment remains the user’s alone
+
+────────────────────────────────────────────
+END OF SPRINT 3.2 PROMPT
+────────────────────────────────────────────
+
+Remember to log the progress, changes and explain the codes.

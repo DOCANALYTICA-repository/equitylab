@@ -1,0 +1,22 @@
+# EquityLab Routes - Phase 1
+#
+# Create Flask routes for the EquityLab MVP that:
+# - Define a homepage route ('/') that renders a template called 'index.html'
+# - Define a POST route '/run-analysis' that:
+#     - Accepts form data from the homepage
+#     - Extracts:
+#         - stock ticker
+#         - selected analysis types (fundamental, technical, industry)
+#         - selected metrics
+#         - metric weights
+#     - Prints or logs the received data for now (no analysis yet)
+#     - Returns a simple placeholder response or renders the same page with submitted data
+#
+# Follow clean Flask best practices.
+# Keep logic minimal and readable.
+# Do NOT add any financial analysis logic yet.
+#
+# IMPORTANT:
+# After implementation, add:
+# - Route explanation in code_explanations/
+# - Progress log entry in logs/

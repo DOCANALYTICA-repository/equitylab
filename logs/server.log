@@ -1,0 +1,768 @@
+ * Serving Flask app 'app'
+ * Debug mode: on
+INFO:werkzeug:[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5000
+INFO:werkzeug:[33mPress CTRL+C to quit[0m
+INFO:werkzeug: * Restarting with stat
+WARNING:werkzeug: * Debugger is active!
+INFO:werkzeug: * Debugger PIN: 373-421-362
+INFO:app:============================================================
+INFO:app:Stock Analysis Request
+INFO:app:============================================================
+INFO:app:Ticker: RELIANCE.NS
+INFO:app:Analysis Types: ['fundamental']
+INFO:app:Metric Weights: {'pe_ratio': 70.0, 'roe': 80.0, 'debt_equity': 60.0, 'rsi': 0.0, 'moving_average': 0.0, 'revenue_growth': 75.0}
+INFO:app:[1/4] Fetching stock data for RELIANCE.NS...
+INFO:app.services.data_fetcher:DataFetcher service initialized
+INFO:app.services.data_fetcher:Starting data fetch for ticker: RELIANCE.NS
+INFO:app.services.data_fetcher:Fetching company information for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched company info for RELIANCE.NS
+INFO:app.services.data_fetcher:Fetching historical price data for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched 1239 days of historical data for RELIANCE.NS
+INFO:app.services.data_fetcher:Fetching financial statements for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched income statement for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched balance sheet for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched cash flow statement for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched all data for RELIANCE.NS
+INFO:app:[2/4] Normalizing stock data...
+INFO:app.services.data_normalizer:DataNormalizer service initialized
+INFO:app.services.data_normalizer:Starting normalization for ticker: RELIANCE.NS
+INFO:app.services.data_normalizer:Normalizing price data for RELIANCE.NS
+INFO:app.services.data_normalizer:Normalized 1239 price records from 2021-01-18 00:00:00+05:30 to 2026-01-16 00:00:00+05:30
+INFO:app.services.data_normalizer:Normalizing income statement for RELIANCE.NS
+INFO:app.services.data_normalizer:Converted income_statement columns to datetime and sorted
+INFO:app.services.data_normalizer:income_statement has 53 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized income_statement: 50 metrics across 5 periods
+INFO:app.services.data_normalizer:Normalizing balance sheet for RELIANCE.NS
+INFO:app.services.data_normalizer:Converted balance_sheet columns to datetime and sorted
+INFO:app.services.data_normalizer:balance_sheet has 77 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized balance_sheet: 77 metrics across 5 periods
+INFO:app.services.data_normalizer:Normalizing cash flow for RELIANCE.NS
+INFO:app.services.data_normalizer:Converted cash_flow columns to datetime and sorted
+INFO:app.services.data_normalizer:cash_flow has 53 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized cash_flow: 47 metrics across 5 periods
+INFO:app.services.data_normalizer:Extracted metadata: Reliance Industries Limited (INR)
+INFO:app.services.data_normalizer:DataSnapshot created for RELIANCE.NS at 2026-01-17 10:13:27.244099
+INFO:app.services.data_normalizer:Successfully normalized data for RELIANCE.NS
+INFO:app:[3/4] Running fundamental analysis...
+INFO:app.services.fundamental_analyzer:FundamentalAnalyzer service initialized
+INFO:app.services.fundamental_analyzer:Starting fundamental analysis for RELIANCE.NS
+INFO:app.services.fundamental_analyzer:Analyzing ROE for RELIANCE.NS
+INFO:app.services.fundamental_analyzer:ROE calculated: 8.26% (trend: declining, confidence: high)
+INFO:app.services.fundamental_analyzer:Analyzing Revenue Growth for RELIANCE.NS
+INFO:app.services.fundamental_analyzer:Revenue Growth calculated: 11.95% avg (trend: declining)
+INFO:app.services.fundamental_analyzer:Analyzing Debt-to-Equity for RELIANCE.NS
+INFO:app.services.fundamental_analyzer:D/E Ratio calculated: 0.44 (trend: stable)
+INFO:app.services.fundamental_analyzer:Generating fundamental analysis summary
+INFO:app.services.fundamental_analyzer:Fundamental analysis completed for RELIANCE.NS
+INFO:app:[4/4] Generating insight attribution...
+INFO:app.services.insight_attributor:InsightAttributor service initialized
+INFO:app.services.insight_attributor:Starting insight attribution analysis
+INFO:app.services.insight_attributor:Attribution analysis complete: 2 primary drivers, 0 secondary, 1 drag factors
+INFO:app:Analysis completed successfully for RELIANCE.NS
+INFO:app:============================================================
+INFO:werkzeug:127.0.0.1 - - [17/Jan/2026 10:13:27] "POST /run-analysis HTTP/1.1" 200 -
+INFO:app:============================================================
+INFO:app:Stock Analysis Request
+INFO:app:============================================================
+INFO:app:Ticker: RELIANCE.NS
+INFO:app:Analysis Types: ['technical']
+INFO:app:Metric Weights: {'pe_ratio': 0.0, 'roe': 0.0, 'debt_equity': 0.0, 'rsi': 70.0, 'moving_average': 80.0, 'revenue_growth': 0.0}
+INFO:app:[1/4] Fetching stock data for RELIANCE.NS...
+INFO:app.services.data_fetcher:DataFetcher service initialized
+INFO:app.services.data_fetcher:Starting data fetch for ticker: RELIANCE.NS
+INFO:app.services.data_fetcher:Fetching company information for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched company info for RELIANCE.NS
+INFO:app.services.data_fetcher:Fetching historical price data for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched 1239 days of historical data for RELIANCE.NS
+INFO:app.services.data_fetcher:Fetching financial statements for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched income statement for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched balance sheet for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched cash flow statement for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched all data for RELIANCE.NS
+INFO:app:[2/4] Normalizing stock data...
+INFO:app.services.data_normalizer:DataNormalizer service initialized
+INFO:app.services.data_normalizer:Starting normalization for ticker: RELIANCE.NS
+INFO:app.services.data_normalizer:Normalizing price data for RELIANCE.NS
+INFO:app.services.data_normalizer:Normalized 1239 price records from 2021-01-18 00:00:00+05:30 to 2026-01-16 00:00:00+05:30
+INFO:app.services.data_normalizer:Normalizing income statement for RELIANCE.NS
+INFO:app.services.data_normalizer:Converted income_statement columns to datetime and sorted
+INFO:app.services.data_normalizer:income_statement has 53 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized income_statement: 50 metrics across 5 periods
+INFO:app.services.data_normalizer:Normalizing balance sheet for RELIANCE.NS
+INFO:app.services.data_normalizer:Converted balance_sheet columns to datetime and sorted
+INFO:app.services.data_normalizer:balance_sheet has 77 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized balance_sheet: 77 metrics across 5 periods
+INFO:app.services.data_normalizer:Normalizing cash flow for RELIANCE.NS
+INFO:app.services.data_normalizer:Converted cash_flow columns to datetime and sorted
+INFO:app.services.data_normalizer:cash_flow has 53 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized cash_flow: 47 metrics across 5 periods
+INFO:app.services.data_normalizer:Extracted metadata: Reliance Industries Limited (INR)
+INFO:app.services.data_normalizer:DataSnapshot created for RELIANCE.NS at 2026-01-17 10:13:27.681945
+INFO:app.services.data_normalizer:Successfully normalized data for RELIANCE.NS
+INFO:app:[3/4] Running technical analysis...
+INFO:app.services.technical_analyzer:TechnicalAnalyzer service initialized
+INFO:app.services.technical_analyzer:Starting technical analysis for RELIANCE.NS
+WARNING:app.services.technical_analyzer:Missing required columns for RELIANCE.NS
+WARNING:app.services.technical_analyzer:Returning empty results for RELIANCE.NS: Missing required price columns
+INFO:app:[4/4] Generating technical attribution...
+INFO:app.services.insight_attributor:InsightAttributor service initialized
+INFO:app.services.insight_attributor:Starting technical attribution analysis
+WARNING:app.services.insight_attributor:No technical indicators available for attribution
+INFO:app:Analysis completed successfully for RELIANCE.NS
+INFO:app:============================================================
+INFO:werkzeug:127.0.0.1 - - [17/Jan/2026 10:13:27] "POST /run-analysis HTTP/1.1" 200 -
+INFO:app:============================================================
+INFO:app:Stock Analysis Request
+INFO:app:============================================================
+INFO:app:Ticker: RELIANCE.NS
+INFO:app:Analysis Types: ['fundamental', 'technical']
+INFO:app:Metric Weights: {'pe_ratio': 70.0, 'roe': 80.0, 'debt_equity': 60.0, 'rsi': 70.0, 'moving_average': 80.0, 'revenue_growth': 75.0}
+INFO:app:[1/7] Fetching stock data for RELIANCE.NS...
+INFO:app.services.data_fetcher:DataFetcher service initialized
+INFO:app.services.data_fetcher:Starting data fetch for ticker: RELIANCE.NS
+INFO:app.services.data_fetcher:Fetching company information for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched company info for RELIANCE.NS
+INFO:app.services.data_fetcher:Fetching historical price data for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched 1239 days of historical data for RELIANCE.NS
+INFO:app.services.data_fetcher:Fetching financial statements for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched income statement for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched balance sheet for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched cash flow statement for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched all data for RELIANCE.NS
+INFO:app:[2/7] Normalizing stock data...
+INFO:app.services.data_normalizer:DataNormalizer service initialized
+INFO:app.services.data_normalizer:Starting normalization for ticker: RELIANCE.NS
+INFO:app.services.data_normalizer:Normalizing price data for RELIANCE.NS
+INFO:app.services.data_normalizer:Normalized 1239 price records from 2021-01-18 00:00:00+05:30 to 2026-01-16 00:00:00+05:30
+INFO:app.services.data_normalizer:Normalizing income statement for RELIANCE.NS
+INFO:app.services.data_normalizer:Converted income_statement columns to datetime and sorted
+INFO:app.services.data_normalizer:income_statement has 53 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized income_statement: 50 metrics across 5 periods
+INFO:app.services.data_normalizer:Normalizing balance sheet for RELIANCE.NS
+INFO:app.services.data_normalizer:Converted balance_sheet columns to datetime and sorted
+INFO:app.services.data_normalizer:balance_sheet has 77 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized balance_sheet: 77 metrics across 5 periods
+INFO:app.services.data_normalizer:Normalizing cash flow for RELIANCE.NS
+INFO:app.services.data_normalizer:Converted cash_flow columns to datetime and sorted
+INFO:app.services.data_normalizer:cash_flow has 53 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized cash_flow: 47 metrics across 5 periods
+INFO:app.services.data_normalizer:Extracted metadata: Reliance Industries Limited (INR)
+INFO:app.services.data_normalizer:DataSnapshot created for RELIANCE.NS at 2026-01-17 10:13:28.018630
+INFO:app.services.data_normalizer:Successfully normalized data for RELIANCE.NS
+INFO:app:[3/7] Running fundamental analysis...
+INFO:app.services.fundamental_analyzer:FundamentalAnalyzer service initialized
+INFO:app.services.fundamental_analyzer:Starting fundamental analysis for RELIANCE.NS
+INFO:app.services.fundamental_analyzer:Analyzing ROE for RELIANCE.NS
+INFO:app.services.fundamental_analyzer:ROE calculated: 8.26% (trend: declining, confidence: high)
+INFO:app.services.fundamental_analyzer:Analyzing Revenue Growth for RELIANCE.NS
+INFO:app.services.fundamental_analyzer:Revenue Growth calculated: 11.95% avg (trend: declining)
+INFO:app.services.fundamental_analyzer:Analyzing Debt-to-Equity for RELIANCE.NS
+INFO:app.services.fundamental_analyzer:D/E Ratio calculated: 0.44 (trend: stable)
+INFO:app.services.fundamental_analyzer:Generating fundamental analysis summary
+INFO:app.services.fundamental_analyzer:Fundamental analysis completed for RELIANCE.NS
+INFO:app:[4/7] Generating insight attribution...
+INFO:app.services.insight_attributor:InsightAttributor service initialized
+INFO:app.services.insight_attributor:Starting insight attribution analysis
+INFO:app.services.insight_attributor:Attribution analysis complete: 2 primary drivers, 0 secondary, 1 drag factors
+INFO:app:[5/7] Running technical analysis...
+INFO:app.services.technical_analyzer:TechnicalAnalyzer service initialized
+INFO:app.services.technical_analyzer:Starting technical analysis for RELIANCE.NS
+WARNING:app.services.technical_analyzer:Missing required columns for RELIANCE.NS
+WARNING:app.services.technical_analyzer:Returning empty results for RELIANCE.NS: Missing required price columns
+INFO:app:[6/7] Generating technical attribution...
+INFO:app.services.insight_attributor:InsightAttributor service initialized
+INFO:app.services.insight_attributor:Starting technical attribution analysis
+WARNING:app.services.insight_attributor:No technical indicators available for attribution
+INFO:app:[7/7] Aligning signals across domains...
+INFO:app.services.signal_aligner:SignalAligner initialized
+INFO:app.services.signal_aligner:Starting signal alignment analysis
+INFO:app.services.signal_aligner:Signal alignment complete: fundamental_led (F: bullish, T: neutral)
+INFO:app:Analysis completed successfully for RELIANCE.NS
+INFO:app:============================================================
+INFO:werkzeug:127.0.0.1 - - [17/Jan/2026 10:13:28] "POST /run-analysis HTTP/1.1" 200 -
+INFO:app:============================================================
+INFO:app:Stock Analysis Request
+INFO:app:============================================================
+INFO:app:Ticker: INVALID123
+INFO:app:Analysis Types: ['fundamental', 'technical']
+INFO:app:Metric Weights: {'pe_ratio': 0.0, 'roe': 0.0, 'debt_equity': 0.0, 'rsi': 0.0, 'moving_average': 0.0, 'revenue_growth': 0.0}
+INFO:app:[1/7] Fetching stock data for INVALID123...
+INFO:app.services.data_fetcher:DataFetcher service initialized
+INFO:app.services.data_fetcher:Starting data fetch for ticker: INVALID123
+INFO:app.services.data_fetcher:Fetching company information for INVALID123
+ERROR:yfinance:HTTP Error 404: {"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: INVALID123"}}}
+INFO:app.services.data_fetcher:Successfully fetched company info for INVALID123
+INFO:app.services.data_fetcher:Fetching historical price data for INVALID123
+ERROR:yfinance:$INVALID123: possibly delisted; no timezone found
+WARNING:app.services.data_fetcher:No historical data available for INVALID123
+INFO:app.services.data_fetcher:Fetching financial statements for INVALID123
+WARNING:app.services.data_fetcher:No income statement data available for INVALID123
+WARNING:app.services.data_fetcher:No balance sheet data available for INVALID123
+WARNING:app.services.data_fetcher:No cash flow data available for INVALID123
+WARNING:app.services.data_fetcher:No historical data found for INVALID123
+ERROR:app:Failed to fetch data for INVALID123
+INFO:werkzeug:127.0.0.1 - - [17/Jan/2026 10:13:29] "[33mPOST /run-analysis HTTP/1.1[0m" 404 -
+INFO:app:============================================================
+INFO:app:Stock Analysis Request
+INFO:app:============================================================
+INFO:app:Ticker: RELIANCE.NS
+INFO:app:Analysis Types: ['technical']
+INFO:app:Metric Weights: {'pe_ratio': 0.0, 'roe': 0.0, 'debt_equity': 0.0, 'rsi': 0.0, 'moving_average': 0.0, 'revenue_growth': 0.0}
+INFO:app:[1/4] Fetching stock data for RELIANCE.NS...
+INFO:app.services.data_fetcher:DataFetcher service initialized
+INFO:app.services.data_fetcher:Starting data fetch for ticker: RELIANCE.NS
+INFO:app.services.data_fetcher:Fetching company information for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched company info for RELIANCE.NS
+INFO:app.services.data_fetcher:Fetching historical price data for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched 1239 days of historical data for RELIANCE.NS
+INFO:app.services.data_fetcher:Fetching financial statements for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched income statement for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched balance sheet for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched cash flow statement for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched all data for RELIANCE.NS
+INFO:app:[2/4] Normalizing stock data...
+INFO:app.services.data_normalizer:DataNormalizer service initialized
+INFO:app.services.data_normalizer:Starting normalization for ticker: RELIANCE.NS
+INFO:app.services.data_normalizer:Normalizing price data for RELIANCE.NS
+INFO:app.services.data_normalizer:Normalized 1239 price records from 2021-01-18 00:00:00+05:30 to 2026-01-16 00:00:00+05:30
+INFO:app.services.data_normalizer:Normalizing income statement for RELIANCE.NS
+INFO:app.services.data_normalizer:Converted income_statement columns to datetime and sorted
+INFO:app.services.data_normalizer:income_statement has 53 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized income_statement: 50 metrics across 5 periods
+INFO:app.services.data_normalizer:Normalizing balance sheet for RELIANCE.NS
+INFO:app.services.data_normalizer:Converted balance_sheet columns to datetime and sorted
+INFO:app.services.data_normalizer:balance_sheet has 77 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized balance_sheet: 77 metrics across 5 periods
+INFO:app.services.data_normalizer:Normalizing cash flow for RELIANCE.NS
+INFO:app.services.data_normalizer:Converted cash_flow columns to datetime and sorted
+INFO:app.services.data_normalizer:cash_flow has 53 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized cash_flow: 47 metrics across 5 periods
+INFO:app.services.data_normalizer:Extracted metadata: Reliance Industries Limited (INR)
+INFO:app.services.data_normalizer:DataSnapshot created for RELIANCE.NS at 2026-01-17 10:13:29.698101
+INFO:app.services.data_normalizer:Successfully normalized data for RELIANCE.NS
+INFO:app:[3/4] Running technical analysis...
+INFO:app.services.technical_analyzer:TechnicalAnalyzer service initialized
+INFO:app.services.technical_analyzer:Starting technical analysis for RELIANCE.NS
+WARNING:app.services.technical_analyzer:Missing required columns for RELIANCE.NS
+WARNING:app.services.technical_analyzer:Returning empty results for RELIANCE.NS: Missing required price columns
+INFO:app:[4/4] Generating technical attribution...
+INFO:app.services.insight_attributor:InsightAttributor service initialized
+INFO:app.services.insight_attributor:Starting technical attribution analysis
+WARNING:app.services.insight_attributor:No technical indicators available for attribution
+INFO:app:Analysis completed successfully for RELIANCE.NS
+INFO:app:============================================================
+INFO:werkzeug:127.0.0.1 - - [17/Jan/2026 10:13:29] "POST /run-analysis HTTP/1.1" 200 -
+INFO:app:============================================================
+INFO:app:Stock Analysis Request
+INFO:app:============================================================
+INFO:app:Ticker: TCS.NS
+INFO:app:Analysis Types: ['fundamental', 'technical']
+INFO:app:Metric Weights: {'pe_ratio': 80.0, 'roe': 70.0, 'debt_equity': 60.0, 'rsi': 0.0, 'moving_average': 0.0, 'revenue_growth': 0.0}
+INFO:app:[1/7] Fetching stock data for TCS.NS...
+INFO:app.services.data_fetcher:DataFetcher service initialized
+INFO:app.services.data_fetcher:Starting data fetch for ticker: TCS.NS
+INFO:app.services.data_fetcher:Fetching company information for TCS.NS
+INFO:app.services.data_fetcher:Successfully fetched company info for TCS.NS
+INFO:app.services.data_fetcher:Fetching historical price data for TCS.NS
+INFO:app.services.data_fetcher:Successfully fetched 1239 days of historical data for TCS.NS
+INFO:app.services.data_fetcher:Fetching financial statements for TCS.NS
+INFO:app.services.data_fetcher:Successfully fetched income statement for TCS.NS
+INFO:app.services.data_fetcher:Successfully fetched balance sheet for TCS.NS
+INFO:app.services.data_fetcher:Successfully fetched cash flow statement for TCS.NS
+INFO:app.services.data_fetcher:Successfully fetched all data for TCS.NS
+INFO:app:[2/7] Normalizing stock data...
+INFO:app.services.data_normalizer:DataNormalizer service initialized
+INFO:app.services.data_normalizer:Starting normalization for ticker: TCS.NS
+INFO:app.services.data_normalizer:Normalizing price data for TCS.NS
+INFO:app.services.data_normalizer:Normalized 1239 price records from 2021-01-18 00:00:00+05:30 to 2026-01-16 00:00:00+05:30
+INFO:app.services.data_normalizer:Normalizing income statement for TCS.NS
+INFO:app.services.data_normalizer:Converted income_statement columns to datetime and sorted
+INFO:app.services.data_normalizer:Normalized income_statement: 47 metrics across 4 periods
+INFO:app.services.data_normalizer:Normalizing balance sheet for TCS.NS
+INFO:app.services.data_normalizer:Converted balance_sheet columns to datetime and sorted
+INFO:app.services.data_normalizer:balance_sheet has 85 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized balance_sheet: 79 metrics across 5 periods
+INFO:app.services.data_normalizer:Normalizing cash flow for TCS.NS
+INFO:app.services.data_normalizer:Converted cash_flow columns to datetime and sorted
+INFO:app.services.data_normalizer:cash_flow has 53 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized cash_flow: 46 metrics across 5 periods
+INFO:app.services.data_normalizer:Extracted metadata: Tata Consultancy Services Limited (INR)
+INFO:app.services.data_normalizer:DataSnapshot created for TCS.NS at 2026-01-17 10:13:30.608718
+INFO:app.services.data_normalizer:Successfully normalized data for TCS.NS
+INFO:app:[3/7] Running fundamental analysis...
+INFO:app.services.fundamental_analyzer:FundamentalAnalyzer service initialized
+INFO:app.services.fundamental_analyzer:Starting fundamental analysis for TCS.NS
+INFO:app.services.fundamental_analyzer:Analyzing ROE for TCS.NS
+INFO:app.services.fundamental_analyzer:ROE calculated: 51.24% (trend: stable, confidence: high)
+INFO:app.services.fundamental_analyzer:Analyzing Debt-to-Equity for TCS.NS
+INFO:app.services.fundamental_analyzer:D/E Ratio calculated: 0.10 (trend: declining)
+INFO:app.services.fundamental_analyzer:Generating fundamental analysis summary
+INFO:app.services.fundamental_analyzer:Fundamental analysis completed for TCS.NS
+INFO:app:[4/7] Generating insight attribution...
+INFO:app.services.insight_attributor:InsightAttributor service initialized
+INFO:app.services.insight_attributor:Starting insight attribution analysis
+INFO:app.services.insight_attributor:Attribution analysis complete: 1 primary drivers, 1 secondary, 0 drag factors
+INFO:app:[5/7] Running technical analysis...
+INFO:app.services.technical_analyzer:TechnicalAnalyzer service initialized
+INFO:app.services.technical_analyzer:Starting technical analysis for TCS.NS
+WARNING:app.services.technical_analyzer:Missing required columns for TCS.NS
+WARNING:app.services.technical_analyzer:Returning empty results for TCS.NS: Missing required price columns
+INFO:app:[6/7] Generating technical attribution...
+INFO:app.services.insight_attributor:InsightAttributor service initialized
+INFO:app.services.insight_attributor:Starting technical attribution analysis
+WARNING:app.services.insight_attributor:No technical indicators available for attribution
+INFO:app:[7/7] Aligning signals across domains...
+INFO:app.services.signal_aligner:SignalAligner initialized
+INFO:app.services.signal_aligner:Starting signal alignment analysis
+INFO:app.services.signal_aligner:Signal alignment complete: insufficient_data (F: neutral, T: neutral)
+INFO:app:Analysis completed successfully for TCS.NS
+INFO:app:============================================================
+INFO:werkzeug:127.0.0.1 - - [17/Jan/2026 10:13:30] "POST /run-analysis HTTP/1.1" 200 -
+INFO:app:============================================================
+INFO:app:Stock Analysis Request
+INFO:app:============================================================
+INFO:app:Ticker: INFY.NS
+INFO:app:Analysis Types: ['fundamental', 'technical']
+INFO:app:Metric Weights: {'pe_ratio': 70.0, 'roe': 80.0, 'debt_equity': 0.0, 'rsi': 0.0, 'moving_average': 0.0, 'revenue_growth': 0.0}
+INFO:app:[1/7] Fetching stock data for INFY.NS...
+INFO:app.services.data_fetcher:DataFetcher service initialized
+INFO:app.services.data_fetcher:Starting data fetch for ticker: INFY.NS
+INFO:app.services.data_fetcher:Fetching company information for INFY.NS
+INFO:app.services.data_fetcher:Successfully fetched company info for INFY.NS
+INFO:app.services.data_fetcher:Fetching historical price data for INFY.NS
+INFO:app.services.data_fetcher:Successfully fetched 1239 days of historical data for INFY.NS
+INFO:app.services.data_fetcher:Fetching financial statements for INFY.NS
+INFO:app.services.data_fetcher:Successfully fetched income statement for INFY.NS
+INFO:app.services.data_fetcher:Successfully fetched balance sheet for INFY.NS
+INFO:app.services.data_fetcher:Successfully fetched cash flow statement for INFY.NS
+INFO:app.services.data_fetcher:Successfully fetched all data for INFY.NS
+INFO:app:[2/7] Normalizing stock data...
+INFO:app.services.data_normalizer:DataNormalizer service initialized
+INFO:app.services.data_normalizer:Starting normalization for ticker: INFY.NS
+INFO:app.services.data_normalizer:Normalizing price data for INFY.NS
+INFO:app.services.data_normalizer:Normalized 1239 price records from 2021-01-18 00:00:00+05:30 to 2026-01-16 00:00:00+05:30
+INFO:app.services.data_normalizer:Normalizing income statement for INFY.NS
+INFO:app.services.data_normalizer:Converted income_statement columns to datetime and sorted
+INFO:app.services.data_normalizer:income_statement has 63 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized income_statement: 55 metrics across 5 periods
+INFO:app.services.data_normalizer:Normalizing balance sheet for INFY.NS
+INFO:app.services.data_normalizer:Converted balance_sheet columns to datetime and sorted
+INFO:app.services.data_normalizer:balance_sheet has 94 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized balance_sheet: 91 metrics across 5 periods
+INFO:app.services.data_normalizer:Normalizing cash flow for INFY.NS
+INFO:app.services.data_normalizer:Converted cash_flow columns to datetime and sorted
+INFO:app.services.data_normalizer:cash_flow has 64 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized cash_flow: 54 metrics across 5 periods
+INFO:app.services.data_normalizer:Extracted metadata: Infosys Limited (INR)
+INFO:app.services.data_normalizer:DataSnapshot created for INFY.NS at 2026-01-17 10:13:31.594607
+INFO:app.services.data_normalizer:Successfully normalized data for INFY.NS
+INFO:app:[3/7] Running fundamental analysis...
+INFO:app.services.fundamental_analyzer:FundamentalAnalyzer service initialized
+INFO:app.services.fundamental_analyzer:Starting fundamental analysis for INFY.NS
+INFO:app.services.fundamental_analyzer:Analyzing ROE for INFY.NS
+INFO:app.services.fundamental_analyzer:ROE calculated: 28.18% (trend: declining, confidence: high)
+INFO:app.services.fundamental_analyzer:Generating fundamental analysis summary
+INFO:app.services.fundamental_analyzer:Fundamental analysis completed for INFY.NS
+INFO:app:[4/7] Generating insight attribution...
+INFO:app.services.insight_attributor:InsightAttributor service initialized
+INFO:app.services.insight_attributor:Starting insight attribution analysis
+INFO:app.services.insight_attributor:Attribution analysis complete: 1 primary drivers, 0 secondary, 0 drag factors
+INFO:app:[5/7] Running technical analysis...
+INFO:app.services.technical_analyzer:TechnicalAnalyzer service initialized
+INFO:app.services.technical_analyzer:Starting technical analysis for INFY.NS
+WARNING:app.services.technical_analyzer:Missing required columns for INFY.NS
+WARNING:app.services.technical_analyzer:Returning empty results for INFY.NS: Missing required price columns
+INFO:app:[6/7] Generating technical attribution...
+INFO:app.services.insight_attributor:InsightAttributor service initialized
+INFO:app.services.insight_attributor:Starting technical attribution analysis
+WARNING:app.services.insight_attributor:No technical indicators available for attribution
+INFO:app:[7/7] Aligning signals across domains...
+INFO:app.services.signal_aligner:SignalAligner initialized
+INFO:app.services.signal_aligner:Starting signal alignment analysis
+INFO:app.services.signal_aligner:Signal alignment complete: insufficient_data (F: neutral, T: neutral)
+INFO:app:Analysis completed successfully for INFY.NS
+INFO:app:============================================================
+INFO:werkzeug:127.0.0.1 - - [17/Jan/2026 10:13:31] "POST /run-analysis HTTP/1.1" 200 -
+INFO:app:============================================================
+INFO:app:Stock Analysis Request
+INFO:app:============================================================
+INFO:app:Ticker: RELIANCE.NS
+INFO:app:Analysis Types: ['fundamental']
+INFO:app:Metric Weights: {'pe_ratio': 70.0, 'roe': 80.0, 'debt_equity': 60.0, 'rsi': 0.0, 'moving_average': 0.0, 'revenue_growth': 75.0}
+INFO:app:[1/4] Fetching stock data for RELIANCE.NS...
+INFO:app.services.data_fetcher:DataFetcher service initialized
+INFO:app.services.data_fetcher:Starting data fetch for ticker: RELIANCE.NS
+INFO:app.services.data_fetcher:Fetching company information for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched company info for RELIANCE.NS
+INFO:app.services.data_fetcher:Fetching historical price data for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched 1239 days of historical data for RELIANCE.NS
+INFO:app.services.data_fetcher:Fetching financial statements for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched income statement for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched balance sheet for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched cash flow statement for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched all data for RELIANCE.NS
+INFO:app:[2/4] Normalizing stock data...
+INFO:app.services.data_normalizer:DataNormalizer service initialized
+INFO:app.services.data_normalizer:Starting normalization for ticker: RELIANCE.NS
+INFO:app.services.data_normalizer:Normalizing price data for RELIANCE.NS
+INFO:app.services.data_normalizer:Normalized 1239 price records from 2021-01-18 00:00:00+05:30 to 2026-01-16 00:00:00+05:30
+INFO:app.services.data_normalizer:Normalizing income statement for RELIANCE.NS
+INFO:app.services.data_normalizer:Converted income_statement columns to datetime and sorted
+INFO:app.services.data_normalizer:income_statement has 53 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized income_statement: 50 metrics across 5 periods
+INFO:app.services.data_normalizer:Normalizing balance sheet for RELIANCE.NS
+INFO:app.services.data_normalizer:Converted balance_sheet columns to datetime and sorted
+INFO:app.services.data_normalizer:balance_sheet has 77 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized balance_sheet: 77 metrics across 5 periods
+INFO:app.services.data_normalizer:Normalizing cash flow for RELIANCE.NS
+INFO:app.services.data_normalizer:Converted cash_flow columns to datetime and sorted
+INFO:app.services.data_normalizer:cash_flow has 53 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized cash_flow: 47 metrics across 5 periods
+INFO:app.services.data_normalizer:Extracted metadata: Reliance Industries Limited (INR)
+INFO:app.services.data_normalizer:DataSnapshot created for RELIANCE.NS at 2026-01-17 10:13:51.605079
+INFO:app.services.data_normalizer:Successfully normalized data for RELIANCE.NS
+INFO:app:[3/4] Running fundamental analysis...
+INFO:app.services.fundamental_analyzer:FundamentalAnalyzer service initialized
+INFO:app.services.fundamental_analyzer:Starting fundamental analysis for RELIANCE.NS
+INFO:app.services.fundamental_analyzer:Analyzing ROE for RELIANCE.NS
+INFO:app.services.fundamental_analyzer:ROE calculated: 8.26% (trend: declining, confidence: high)
+INFO:app.services.fundamental_analyzer:Analyzing Revenue Growth for RELIANCE.NS
+INFO:app.services.fundamental_analyzer:Revenue Growth calculated: 11.95% avg (trend: declining)
+INFO:app.services.fundamental_analyzer:Analyzing Debt-to-Equity for RELIANCE.NS
+INFO:app.services.fundamental_analyzer:D/E Ratio calculated: 0.44 (trend: stable)
+INFO:app.services.fundamental_analyzer:Generating fundamental analysis summary
+INFO:app.services.fundamental_analyzer:Fundamental analysis completed for RELIANCE.NS
+INFO:app:[4/4] Generating insight attribution...
+INFO:app.services.insight_attributor:InsightAttributor service initialized
+INFO:app.services.insight_attributor:Starting insight attribution analysis
+INFO:app.services.insight_attributor:Attribution analysis complete: 2 primary drivers, 0 secondary, 1 drag factors
+INFO:app:Analysis completed successfully for RELIANCE.NS
+INFO:app:============================================================
+INFO:werkzeug:127.0.0.1 - - [17/Jan/2026 10:13:51] "POST /run-analysis HTTP/1.1" 200 -
+INFO:app:============================================================
+INFO:app:Stock Analysis Request
+INFO:app:============================================================
+INFO:app:Ticker: RELIANCE.NS
+INFO:app:Analysis Types: ['technical']
+INFO:app:Metric Weights: {'pe_ratio': 0.0, 'roe': 0.0, 'debt_equity': 0.0, 'rsi': 70.0, 'moving_average': 80.0, 'revenue_growth': 0.0}
+INFO:app:[1/4] Fetching stock data for RELIANCE.NS...
+INFO:app.services.data_fetcher:DataFetcher service initialized
+INFO:app.services.data_fetcher:Starting data fetch for ticker: RELIANCE.NS
+INFO:app.services.data_fetcher:Fetching company information for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched company info for RELIANCE.NS
+INFO:app.services.data_fetcher:Fetching historical price data for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched 1239 days of historical data for RELIANCE.NS
+INFO:app.services.data_fetcher:Fetching financial statements for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched income statement for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched balance sheet for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched cash flow statement for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched all data for RELIANCE.NS
+INFO:app:[2/4] Normalizing stock data...
+INFO:app.services.data_normalizer:DataNormalizer service initialized
+INFO:app.services.data_normalizer:Starting normalization for ticker: RELIANCE.NS
+INFO:app.services.data_normalizer:Normalizing price data for RELIANCE.NS
+INFO:app.services.data_normalizer:Normalized 1239 price records from 2021-01-18 00:00:00+05:30 to 2026-01-16 00:00:00+05:30
+INFO:app.services.data_normalizer:Normalizing income statement for RELIANCE.NS
+INFO:app.services.data_normalizer:Converted income_statement columns to datetime and sorted
+INFO:app.services.data_normalizer:income_statement has 53 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized income_statement: 50 metrics across 5 periods
+INFO:app.services.data_normalizer:Normalizing balance sheet for RELIANCE.NS
+INFO:app.services.data_normalizer:Converted balance_sheet columns to datetime and sorted
+INFO:app.services.data_normalizer:balance_sheet has 77 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized balance_sheet: 77 metrics across 5 periods
+INFO:app.services.data_normalizer:Normalizing cash flow for RELIANCE.NS
+INFO:app.services.data_normalizer:Converted cash_flow columns to datetime and sorted
+INFO:app.services.data_normalizer:cash_flow has 53 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized cash_flow: 47 metrics across 5 periods
+INFO:app.services.data_normalizer:Extracted metadata: Reliance Industries Limited (INR)
+INFO:app.services.data_normalizer:DataSnapshot created for RELIANCE.NS at 2026-01-17 10:13:51.903587
+INFO:app.services.data_normalizer:Successfully normalized data for RELIANCE.NS
+INFO:app:[3/4] Running technical analysis...
+INFO:app.services.technical_analyzer:TechnicalAnalyzer service initialized
+INFO:app.services.technical_analyzer:Starting technical analysis for RELIANCE.NS
+WARNING:app.services.technical_analyzer:Missing required columns for RELIANCE.NS
+WARNING:app.services.technical_analyzer:Returning empty results for RELIANCE.NS: Missing required price columns
+INFO:app:[4/4] Generating technical attribution...
+INFO:app.services.insight_attributor:InsightAttributor service initialized
+INFO:app.services.insight_attributor:Starting technical attribution analysis
+WARNING:app.services.insight_attributor:No technical indicators available for attribution
+INFO:app:Analysis completed successfully for RELIANCE.NS
+INFO:app:============================================================
+INFO:werkzeug:127.0.0.1 - - [17/Jan/2026 10:13:51] "POST /run-analysis HTTP/1.1" 200 -
+INFO:app:============================================================
+INFO:app:Stock Analysis Request
+INFO:app:============================================================
+INFO:app:Ticker: RELIANCE.NS
+INFO:app:Analysis Types: ['fundamental', 'technical']
+INFO:app:Metric Weights: {'pe_ratio': 70.0, 'roe': 80.0, 'debt_equity': 60.0, 'rsi': 70.0, 'moving_average': 80.0, 'revenue_growth': 75.0}
+INFO:app:[1/7] Fetching stock data for RELIANCE.NS...
+INFO:app.services.data_fetcher:DataFetcher service initialized
+INFO:app.services.data_fetcher:Starting data fetch for ticker: RELIANCE.NS
+INFO:app.services.data_fetcher:Fetching company information for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched company info for RELIANCE.NS
+INFO:app.services.data_fetcher:Fetching historical price data for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched 1239 days of historical data for RELIANCE.NS
+INFO:app.services.data_fetcher:Fetching financial statements for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched income statement for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched balance sheet for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched cash flow statement for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched all data for RELIANCE.NS
+INFO:app:[2/7] Normalizing stock data...
+INFO:app.services.data_normalizer:DataNormalizer service initialized
+INFO:app.services.data_normalizer:Starting normalization for ticker: RELIANCE.NS
+INFO:app.services.data_normalizer:Normalizing price data for RELIANCE.NS
+INFO:app.services.data_normalizer:Normalized 1239 price records from 2021-01-18 00:00:00+05:30 to 2026-01-16 00:00:00+05:30
+INFO:app.services.data_normalizer:Normalizing income statement for RELIANCE.NS
+INFO:app.services.data_normalizer:Converted income_statement columns to datetime and sorted
+INFO:app.services.data_normalizer:income_statement has 53 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized income_statement: 50 metrics across 5 periods
+INFO:app.services.data_normalizer:Normalizing balance sheet for RELIANCE.NS
+INFO:app.services.data_normalizer:Converted balance_sheet columns to datetime and sorted
+INFO:app.services.data_normalizer:balance_sheet has 77 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized balance_sheet: 77 metrics across 5 periods
+INFO:app.services.data_normalizer:Normalizing cash flow for RELIANCE.NS
+INFO:app.services.data_normalizer:Converted cash_flow columns to datetime and sorted
+INFO:app.services.data_normalizer:cash_flow has 53 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized cash_flow: 47 metrics across 5 periods
+INFO:app.services.data_normalizer:Extracted metadata: Reliance Industries Limited (INR)
+INFO:app.services.data_normalizer:DataSnapshot created for RELIANCE.NS at 2026-01-17 10:13:52.478310
+INFO:app.services.data_normalizer:Successfully normalized data for RELIANCE.NS
+INFO:app:[3/7] Running fundamental analysis...
+INFO:app.services.fundamental_analyzer:FundamentalAnalyzer service initialized
+INFO:app.services.fundamental_analyzer:Starting fundamental analysis for RELIANCE.NS
+INFO:app.services.fundamental_analyzer:Analyzing ROE for RELIANCE.NS
+INFO:app.services.fundamental_analyzer:ROE calculated: 8.26% (trend: declining, confidence: high)
+INFO:app.services.fundamental_analyzer:Analyzing Revenue Growth for RELIANCE.NS
+INFO:app.services.fundamental_analyzer:Revenue Growth calculated: 11.95% avg (trend: declining)
+INFO:app.services.fundamental_analyzer:Analyzing Debt-to-Equity for RELIANCE.NS
+INFO:app.services.fundamental_analyzer:D/E Ratio calculated: 0.44 (trend: stable)
+INFO:app.services.fundamental_analyzer:Generating fundamental analysis summary
+INFO:app.services.fundamental_analyzer:Fundamental analysis completed for RELIANCE.NS
+INFO:app:[4/7] Generating insight attribution...
+INFO:app.services.insight_attributor:InsightAttributor service initialized
+INFO:app.services.insight_attributor:Starting insight attribution analysis
+INFO:app.services.insight_attributor:Attribution analysis complete: 2 primary drivers, 0 secondary, 1 drag factors
+INFO:app:[5/7] Running technical analysis...
+INFO:app.services.technical_analyzer:TechnicalAnalyzer service initialized
+INFO:app.services.technical_analyzer:Starting technical analysis for RELIANCE.NS
+WARNING:app.services.technical_analyzer:Missing required columns for RELIANCE.NS
+WARNING:app.services.technical_analyzer:Returning empty results for RELIANCE.NS: Missing required price columns
+INFO:app:[6/7] Generating technical attribution...
+INFO:app.services.insight_attributor:InsightAttributor service initialized
+INFO:app.services.insight_attributor:Starting technical attribution analysis
+WARNING:app.services.insight_attributor:No technical indicators available for attribution
+INFO:app:[7/7] Aligning signals across domains...
+INFO:app.services.signal_aligner:SignalAligner initialized
+INFO:app.services.signal_aligner:Starting signal alignment analysis
+INFO:app.services.signal_aligner:Signal alignment complete: fundamental_led (F: bullish, T: neutral)
+INFO:app:Analysis completed successfully for RELIANCE.NS
+INFO:app:============================================================
+INFO:werkzeug:127.0.0.1 - - [17/Jan/2026 10:13:52] "POST /run-analysis HTTP/1.1" 200 -
+INFO:app:============================================================
+INFO:app:Stock Analysis Request
+INFO:app:============================================================
+INFO:app:Ticker: INVALID123
+INFO:app:Analysis Types: ['fundamental', 'technical']
+INFO:app:Metric Weights: {'pe_ratio': 0.0, 'roe': 0.0, 'debt_equity': 0.0, 'rsi': 0.0, 'moving_average': 0.0, 'revenue_growth': 0.0}
+INFO:app:[1/7] Fetching stock data for INVALID123...
+INFO:app.services.data_fetcher:DataFetcher service initialized
+INFO:app.services.data_fetcher:Starting data fetch for ticker: INVALID123
+INFO:app.services.data_fetcher:Fetching company information for INVALID123
+ERROR:yfinance:HTTP Error 404: {"quoteSummary":{"result":null,"error":{"code":"Not Found","description":"Quote not found for symbol: INVALID123"}}}
+INFO:app.services.data_fetcher:Successfully fetched company info for INVALID123
+INFO:app.services.data_fetcher:Fetching historical price data for INVALID123
+ERROR:yfinance:$INVALID123: possibly delisted; no timezone found
+WARNING:app.services.data_fetcher:No historical data available for INVALID123
+INFO:app.services.data_fetcher:Fetching financial statements for INVALID123
+WARNING:app.services.data_fetcher:No income statement data available for INVALID123
+WARNING:app.services.data_fetcher:No balance sheet data available for INVALID123
+WARNING:app.services.data_fetcher:No cash flow data available for INVALID123
+WARNING:app.services.data_fetcher:No historical data found for INVALID123
+ERROR:app:Failed to fetch data for INVALID123
+INFO:werkzeug:127.0.0.1 - - [17/Jan/2026 10:13:53] "[33mPOST /run-analysis HTTP/1.1[0m" 404 -
+INFO:app:============================================================
+INFO:app:Stock Analysis Request
+INFO:app:============================================================
+INFO:app:Ticker: RELIANCE.NS
+INFO:app:Analysis Types: ['technical']
+INFO:app:Metric Weights: {'pe_ratio': 0.0, 'roe': 0.0, 'debt_equity': 0.0, 'rsi': 0.0, 'moving_average': 0.0, 'revenue_growth': 0.0}
+INFO:app:[1/4] Fetching stock data for RELIANCE.NS...
+INFO:app.services.data_fetcher:DataFetcher service initialized
+INFO:app.services.data_fetcher:Starting data fetch for ticker: RELIANCE.NS
+INFO:app.services.data_fetcher:Fetching company information for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched company info for RELIANCE.NS
+INFO:app.services.data_fetcher:Fetching historical price data for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched 1239 days of historical data for RELIANCE.NS
+INFO:app.services.data_fetcher:Fetching financial statements for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched income statement for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched balance sheet for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched cash flow statement for RELIANCE.NS
+INFO:app.services.data_fetcher:Successfully fetched all data for RELIANCE.NS
+INFO:app:[2/4] Normalizing stock data...
+INFO:app.services.data_normalizer:DataNormalizer service initialized
+INFO:app.services.data_normalizer:Starting normalization for ticker: RELIANCE.NS
+INFO:app.services.data_normalizer:Normalizing price data for RELIANCE.NS
+INFO:app.services.data_normalizer:Normalized 1239 price records from 2021-01-18 00:00:00+05:30 to 2026-01-16 00:00:00+05:30
+INFO:app.services.data_normalizer:Normalizing income statement for RELIANCE.NS
+INFO:app.services.data_normalizer:Converted income_statement columns to datetime and sorted
+INFO:app.services.data_normalizer:income_statement has 53 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized income_statement: 50 metrics across 5 periods
+INFO:app.services.data_normalizer:Normalizing balance sheet for RELIANCE.NS
+INFO:app.services.data_normalizer:Converted balance_sheet columns to datetime and sorted
+INFO:app.services.data_normalizer:balance_sheet has 77 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized balance_sheet: 77 metrics across 5 periods
+INFO:app.services.data_normalizer:Normalizing cash flow for RELIANCE.NS
+INFO:app.services.data_normalizer:Converted cash_flow columns to datetime and sorted
+INFO:app.services.data_normalizer:cash_flow has 53 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized cash_flow: 47 metrics across 5 periods
+INFO:app.services.data_normalizer:Extracted metadata: Reliance Industries Limited (INR)
+INFO:app.services.data_normalizer:DataSnapshot created for RELIANCE.NS at 2026-01-17 10:13:53.695355
+INFO:app.services.data_normalizer:Successfully normalized data for RELIANCE.NS
+INFO:app:[3/4] Running technical analysis...
+INFO:app.services.technical_analyzer:TechnicalAnalyzer service initialized
+INFO:app.services.technical_analyzer:Starting technical analysis for RELIANCE.NS
+WARNING:app.services.technical_analyzer:Missing required columns for RELIANCE.NS
+WARNING:app.services.technical_analyzer:Returning empty results for RELIANCE.NS: Missing required price columns
+INFO:app:[4/4] Generating technical attribution...
+INFO:app.services.insight_attributor:InsightAttributor service initialized
+INFO:app.services.insight_attributor:Starting technical attribution analysis
+WARNING:app.services.insight_attributor:No technical indicators available for attribution
+INFO:app:Analysis completed successfully for RELIANCE.NS
+INFO:app:============================================================
+INFO:werkzeug:127.0.0.1 - - [17/Jan/2026 10:13:53] "POST /run-analysis HTTP/1.1" 200 -
+INFO:app:============================================================
+INFO:app:Stock Analysis Request
+INFO:app:============================================================
+INFO:app:Ticker: TCS.NS
+INFO:app:Analysis Types: ['fundamental', 'technical']
+INFO:app:Metric Weights: {'pe_ratio': 80.0, 'roe': 70.0, 'debt_equity': 60.0, 'rsi': 0.0, 'moving_average': 0.0, 'revenue_growth': 0.0}
+INFO:app:[1/7] Fetching stock data for TCS.NS...
+INFO:app.services.data_fetcher:DataFetcher service initialized
+INFO:app.services.data_fetcher:Starting data fetch for ticker: TCS.NS
+INFO:app.services.data_fetcher:Fetching company information for TCS.NS
+INFO:app.services.data_fetcher:Successfully fetched company info for TCS.NS
+INFO:app.services.data_fetcher:Fetching historical price data for TCS.NS
+INFO:app.services.data_fetcher:Successfully fetched 1239 days of historical data for TCS.NS
+INFO:app.services.data_fetcher:Fetching financial statements for TCS.NS
+INFO:app.services.data_fetcher:Successfully fetched income statement for TCS.NS
+INFO:app.services.data_fetcher:Successfully fetched balance sheet for TCS.NS
+INFO:app.services.data_fetcher:Successfully fetched cash flow statement for TCS.NS
+INFO:app.services.data_fetcher:Successfully fetched all data for TCS.NS
+INFO:app:[2/7] Normalizing stock data...
+INFO:app.services.data_normalizer:DataNormalizer service initialized
+INFO:app.services.data_normalizer:Starting normalization for ticker: TCS.NS
+INFO:app.services.data_normalizer:Normalizing price data for TCS.NS
+INFO:app.services.data_normalizer:Normalized 1239 price records from 2021-01-18 00:00:00+05:30 to 2026-01-16 00:00:00+05:30
+INFO:app.services.data_normalizer:Normalizing income statement for TCS.NS
+INFO:app.services.data_normalizer:Converted income_statement columns to datetime and sorted
+INFO:app.services.data_normalizer:Normalized income_statement: 47 metrics across 4 periods
+INFO:app.services.data_normalizer:Normalizing balance sheet for TCS.NS
+INFO:app.services.data_normalizer:Converted balance_sheet columns to datetime and sorted
+INFO:app.services.data_normalizer:balance_sheet has 85 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized balance_sheet: 79 metrics across 5 periods
+INFO:app.services.data_normalizer:Normalizing cash flow for TCS.NS
+INFO:app.services.data_normalizer:Converted cash_flow columns to datetime and sorted
+INFO:app.services.data_normalizer:cash_flow has 53 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized cash_flow: 46 metrics across 5 periods
+INFO:app.services.data_normalizer:Extracted metadata: Tata Consultancy Services Limited (INR)
+INFO:app.services.data_normalizer:DataSnapshot created for TCS.NS at 2026-01-17 10:13:54.244701
+INFO:app.services.data_normalizer:Successfully normalized data for TCS.NS
+INFO:app:[3/7] Running fundamental analysis...
+INFO:app.services.fundamental_analyzer:FundamentalAnalyzer service initialized
+INFO:app.services.fundamental_analyzer:Starting fundamental analysis for TCS.NS
+INFO:app.services.fundamental_analyzer:Analyzing ROE for TCS.NS
+INFO:app.services.fundamental_analyzer:ROE calculated: 51.24% (trend: stable, confidence: high)
+INFO:app.services.fundamental_analyzer:Analyzing Debt-to-Equity for TCS.NS
+INFO:app.services.fundamental_analyzer:D/E Ratio calculated: 0.10 (trend: declining)
+INFO:app.services.fundamental_analyzer:Generating fundamental analysis summary
+INFO:app.services.fundamental_analyzer:Fundamental analysis completed for TCS.NS
+INFO:app:[4/7] Generating insight attribution...
+INFO:app.services.insight_attributor:InsightAttributor service initialized
+INFO:app.services.insight_attributor:Starting insight attribution analysis
+INFO:app.services.insight_attributor:Attribution analysis complete: 1 primary drivers, 1 secondary, 0 drag factors
+INFO:app:[5/7] Running technical analysis...
+INFO:app.services.technical_analyzer:TechnicalAnalyzer service initialized
+INFO:app.services.technical_analyzer:Starting technical analysis for TCS.NS
+WARNING:app.services.technical_analyzer:Missing required columns for TCS.NS
+WARNING:app.services.technical_analyzer:Returning empty results for TCS.NS: Missing required price columns
+INFO:app:[6/7] Generating technical attribution...
+INFO:app.services.insight_attributor:InsightAttributor service initialized
+INFO:app.services.insight_attributor:Starting technical attribution analysis
+WARNING:app.services.insight_attributor:No technical indicators available for attribution
+INFO:app:[7/7] Aligning signals across domains...
+INFO:app.services.signal_aligner:SignalAligner initialized
+INFO:app.services.signal_aligner:Starting signal alignment analysis
+INFO:app.services.signal_aligner:Signal alignment complete: insufficient_data (F: neutral, T: neutral)
+INFO:app:Analysis completed successfully for TCS.NS
+INFO:app:============================================================
+INFO:werkzeug:127.0.0.1 - - [17/Jan/2026 10:13:54] "POST /run-analysis HTTP/1.1" 200 -
+INFO:app:============================================================
+INFO:app:Stock Analysis Request
+INFO:app:============================================================
+INFO:app:Ticker: INFY.NS
+INFO:app:Analysis Types: ['fundamental', 'technical']
+INFO:app:Metric Weights: {'pe_ratio': 70.0, 'roe': 80.0, 'debt_equity': 0.0, 'rsi': 0.0, 'moving_average': 0.0, 'revenue_growth': 0.0}
+INFO:app:[1/7] Fetching stock data for INFY.NS...
+INFO:app.services.data_fetcher:DataFetcher service initialized
+INFO:app.services.data_fetcher:Starting data fetch for ticker: INFY.NS
+INFO:app.services.data_fetcher:Fetching company information for INFY.NS
+INFO:app.services.data_fetcher:Successfully fetched company info for INFY.NS
+INFO:app.services.data_fetcher:Fetching historical price data for INFY.NS
+INFO:app.services.data_fetcher:Successfully fetched 1239 days of historical data for INFY.NS
+INFO:app.services.data_fetcher:Fetching financial statements for INFY.NS
+INFO:app.services.data_fetcher:Successfully fetched income statement for INFY.NS
+INFO:app.services.data_fetcher:Successfully fetched balance sheet for INFY.NS
+INFO:app.services.data_fetcher:Successfully fetched cash flow statement for INFY.NS
+INFO:app.services.data_fetcher:Successfully fetched all data for INFY.NS
+INFO:app:[2/7] Normalizing stock data...
+INFO:app.services.data_normalizer:DataNormalizer service initialized
+INFO:app.services.data_normalizer:Starting normalization for ticker: INFY.NS
+INFO:app.services.data_normalizer:Normalizing price data for INFY.NS
+INFO:app.services.data_normalizer:Normalized 1239 price records from 2021-01-18 00:00:00+05:30 to 2026-01-16 00:00:00+05:30
+INFO:app.services.data_normalizer:Normalizing income statement for INFY.NS
+INFO:app.services.data_normalizer:Converted income_statement columns to datetime and sorted
+INFO:app.services.data_normalizer:income_statement has 63 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized income_statement: 55 metrics across 5 periods
+INFO:app.services.data_normalizer:Normalizing balance sheet for INFY.NS
+INFO:app.services.data_normalizer:Converted balance_sheet columns to datetime and sorted
+INFO:app.services.data_normalizer:balance_sheet has 94 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized balance_sheet: 91 metrics across 5 periods
+INFO:app.services.data_normalizer:Normalizing cash flow for INFY.NS
+INFO:app.services.data_normalizer:Converted cash_flow columns to datetime and sorted
+INFO:app.services.data_normalizer:cash_flow has 64 missing values (kept as NaN)
+INFO:app.services.data_normalizer:Normalized cash_flow: 54 metrics across 5 periods
+INFO:app.services.data_normalizer:Extracted metadata: Infosys Limited (INR)
+INFO:app.services.data_normalizer:DataSnapshot created for INFY.NS at 2026-01-17 10:13:54.838744
+INFO:app.services.data_normalizer:Successfully normalized data for INFY.NS
+INFO:app:[3/7] Running fundamental analysis...
+INFO:app.services.fundamental_analyzer:FundamentalAnalyzer service initialized
+INFO:app.services.fundamental_analyzer:Starting fundamental analysis for INFY.NS
+INFO:app.services.fundamental_analyzer:Analyzing ROE for INFY.NS
+INFO:app.services.fundamental_analyzer:ROE calculated: 28.18% (trend: declining, confidence: high)
+INFO:app.services.fundamental_analyzer:Generating fundamental analysis summary
+INFO:app.services.fundamental_analyzer:Fundamental analysis completed for INFY.NS
+INFO:app:[4/7] Generating insight attribution...
+INFO:app.services.insight_attributor:InsightAttributor service initialized
+INFO:app.services.insight_attributor:Starting insight attribution analysis
+INFO:app.services.insight_attributor:Attribution analysis complete: 1 primary drivers, 0 secondary, 0 drag factors
+INFO:app:[5/7] Running technical analysis...
+INFO:app.services.technical_analyzer:TechnicalAnalyzer service initialized
+INFO:app.services.technical_analyzer:Starting technical analysis for INFY.NS
+WARNING:app.services.technical_analyzer:Missing required columns for INFY.NS
+WARNING:app.services.technical_analyzer:Returning empty results for INFY.NS: Missing required price columns
+INFO:app:[6/7] Generating technical attribution...
+INFO:app.services.insight_attributor:InsightAttributor service initialized
+INFO:app.services.insight_attributor:Starting technical attribution analysis
+WARNING:app.services.insight_attributor:No technical indicators available for attribution
+INFO:app:[7/7] Aligning signals across domains...
+INFO:app.services.signal_aligner:SignalAligner initialized
+INFO:app.services.signal_aligner:Starting signal alignment analysis
+INFO:app.services.signal_aligner:Signal alignment complete: insufficient_data (F: neutral, T: neutral)
+INFO:app:Analysis completed successfully for INFY.NS
+INFO:app:============================================================
+INFO:werkzeug:127.0.0.1 - - [17/Jan/2026 10:13:54] "POST /run-analysis HTTP/1.1" 200 -
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/multiprocessing/resource_tracker.py:301: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-wexhjum1'}
+  warnings.warn(
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/multiprocessing/resource_tracker.py:301: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-2505h9we'}
+  warnings.warn(

@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EquityLab - Educational Stock Analysis</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link href="{{ url_for('static', filename='css/custom.css') }}" rel="stylesheet">
+    
+</head>
+<body>
+    <div class="main-container">
+        <div class="card">
+            <div class="card-header">
+                <h1>EquityLab</h1>
+                <p>Educational platform for explainable stock analysis in Indian markets</p>
+            </div>
+            
+            <div class="card-body">
+                <form id="analysisForm" method="POST" action="/run-analysis">
+                    
+                    <!-- Stock Ticker Input -->
+                    <div class="mb-4">
+                        <label for="stock_ticker" class="form-label section-label">Stock Ticker Symbol</label>
+                        <input 
+                            type="text" 
+                            class="form-control form-control-lg" 
+                            id="stock_ticker" 
+                            name="stock_ticker" 
+                            placeholder="e.g., RELIANCE.NS, TCS.NS, INFY.NS"
+                            required
+                        >
+                        <div class="form-text">Enter the NSE ticker symbol for Indian stocks</div>
+                    </div>
+                    
+                    <!-- Analysis Types -->
+                    <div class="mb-4">
+                        <label class="section-label">Analysis Types</label>
+                        <div class="checkbox-group">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="fundamental" name="analysis_types" value="fundamental" checked>
+                                <label class="form-check-label" for="fundamental">
+                                    Fundamental Analysis
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="technical" name="analysis_types" value="technical" checked>
+                                <label class="form-check-label" for="technical">
+                                    Technical Analysis
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="industry" name="analysis_types" value="industry" checked>
+                                <label class="form-check-label" for="industry">
+                                    Industry Analysis
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Metrics with Weight Sliders -->
+                    <div class="mb-4">
+                        <label class="section-label">Select Metrics & Assign Weights (0-100)</label>
+                        <div class="form-text callout-warning">
+                            <strong>Why weights matter:</strong> Weights let you control which metrics influence the analysis most. Higher weights = more emphasis. The system uses your weights to calculate impact scores, not to recommend actions. This is a learning tool to see how different priorities affect synthesis.
+                        </div>
+                        <div class="checkbox-group">
+                            
+                            <!-- ROE Metric -->
+                            <div class="metric-card">
+                                <div class="form-check">
+                                    <input class="form-check-input metric-checkbox" type="checkbox" id="roe" name="metrics" value="roe" checked>
+                                    <label class="form-check-label" for="roe">
+                                        ROE (Return on Equity)
+                                    </label>
+                                </div>
+                                <div class="range-container">
+                                    <div class="range-label">
+                                        <span>Weight:</span>
+                                        <span class="range-value" id="roe_value">50</span>
+                                    </div>
+                                    <input type="range" class="form-range" id="weight_roe" name="weight_roe" min="0" max="100" value="50" aria-label="ROE weight" oninput="document.getElementById('roe_value').textContent = this.value">
+                                </div>
+                            </div>
+                            
+                            <!-- Revenue Growth Metric -->
+                            <div class="metric-card">
+                                <div class="form-check">
+                                    <input class="form-check-input metric-checkbox" type="checkbox" id="revenue_growth" name="metrics" value="revenue_growth" checked>
+                                    <label class="form-check-label" for="revenue_growth">
+                                        Revenue Growth
+                                    </label>
+                                </div>
+                                <div class="range-container">
+                                    <div class="range-label">
+                                        <span>Weight:</span>
+                                        <span class="range-value" id="revenue_growth_value">50</span>
+                                    </div>
+                                    <input type="range" class="form-range" id="weight_revenue_growth" name="weight_revenue_growth" min="0" max="100" value="50" aria-label="Revenue Growth weight" oninput="document.getElementById('revenue_growth_value').textContent = this.value">
+                                </div>
+                            </div>
+                            
+                            <!-- Debt to Equity Metric -->
+                            <div class="metric-card">
+                                <div class="form-check">
+                                    <input class="form-check-input metric-checkbox" type="checkbox" id="debt_equity" name="metrics" value="debt_equity" checked>
+                                    <label class="form-check-label" for="debt_equity">
+                                        Debt to Equity
+                                    </label>
+                                </div>
+                                <div class="range-container">
+                                    <div class="range-label">
+                                        <span>Weight:</span>
+                                        <span class="range-value" id="debt_equity_value">50</span>
+                                    </div>
+                                    <input type="range" class="form-range" id="weight_debt_equity" name="weight_debt_equity" min="0" max="100" value="50" aria-label="Debt to Equity weight" oninput="document.getElementById('debt_equity_value').textContent = this.value">
+                                </div>
+                            </div>
+                            
+                            <!-- RSI Metric -->
+                            <div class="metric-card">
+                                <div class="form-check">
+                                    <input class="form-check-input metric-checkbox" type="checkbox" id="rsi" name="metrics" value="rsi" checked>
+                                    <label class="form-check-label" for="rsi">
+                                        RSI (Relative Strength Index)
+                                    </label>
+                                </div>
+                                <div class="range-container">
+                                    <div class="range-label">
+                                        <span>Weight:</span>
+                                        <span class="range-value" id="rsi_value">50</span>
+                                    </div>
+                                    <input type="range" class="form-range" id="weight_rsi" name="weight_rsi" min="0" max="100" value="50" aria-label="RSI weight" oninput="document.getElementById('rsi_value').textContent = this.value">
+                                </div>
+                            </div>
+                            
+                            <!-- Moving Averages Metric -->
+                            <div class="metric-card">
+                                <div class="form-check">
+                                    <input class="form-check-input metric-checkbox" type="checkbox" id="moving_avg" name="metrics" value="moving_avg" checked>
+                                    <label class="form-check-label" for="moving_avg">
+                                        Moving Averages
+                                    </label>
+                                </div>
+                                <div class="range-container">
+                                    <div class="range-label">
+                                        <span>Weight:</span>
+                                        <span class="range-value" id="moving_avg_value">50</span>
+                                    </div>
+                                    <input type="range" class="form-range" id="weight_moving_avg" name="weight_moving_avg" min="0" max="100" value="50" aria-label="Moving Averages weight" oninput="document.getElementById('moving_avg_value').textContent = this.value">
+                                </div>
+                            </div>
+                            
+                        </div>
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-analyze">Run Analysis</button>
+                    </div>
+                    
+                </form>
+                
+                <!-- Response Area -->
+                <div id="responseArea" class="response-area">
+                    <!-- Results will be dynamically inserted here -->
+                </div>
+                
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Handle form submission with AJAX
+        document.getElementById('analysisForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const responseArea = document.getElementById('responseArea');
+            
+            // Show loading state
+            responseArea.innerHTML = `
+                <div class="alert alert-info">
+                    <div class="d-flex align-items-center">
+                        <div class="spinner-border spinner-border-sm me-3" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <div>
+                            <strong>Analyzing...</strong> Fetching and processing stock data. This may take a few seconds.
+                        </div>
+                    </div>
+                </div>
+            `;
+            responseArea.classList.add('show');
+            
+            fetch('/run-analysis', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Clear previous results
+                responseArea.innerHTML = '';
+                
+                // Check for errors
+                if (data.status === 'error') {
+                    renderError(data.message || 'An error occurred during analysis');
+                    return;
+                }
+                
+                // Render results
+                renderResults(data);
+                
+                // Show response area (no scroll - view-based navigation)
+                responseArea.classList.add('show');
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                renderError('Network error: Unable to connect to the server. Please try again.');
+            });
+        });
+        
+        /**
+         * Render error message
+         */
+        function renderError(message) {
+            const responseArea = document.getElementById('responseArea');
+            responseArea.innerHTML = `
+                <div class="alert alert-danger" role="alert">
+                    <h5 class="alert-heading"><i class="bi bi-exclamation-triangle"></i> Analysis Failed</h5>
+                    <p class="mb-0">${escapeHtml(message)}</p>
+                </div>
+            `;
+        }
+        
+        /**
+         * Render analysis results (VIEW-BASED: only one section at a time)
+         */
+        function renderResults(data) {
+            // Store data globally for view switching
+            analysisData = data;
+            
+            // Determine available sections
+            const sections = [];
+            if (data.industry_context) sections.push('section-industry');
+            if (data.fundamental_analysis) sections.push('section-fundamental');
+            if (data.insight_attribution) sections.push('section-attribution');
+            if (data.current_affairs_context) sections.push('section-affairs');
+            if (data.technical_analysis) sections.push('section-technical');
+            if (data.signal_alignment) sections.push('section-alignment');
+            if (data.fundamental_analysis || data.technical_analysis || data.signal_alignment) {
+                sections.push('section-judgment');
+            }
+            
+            // Initialize currentView if not set
+            if (!currentView && sections.length > 0) {
+                currentView = sections[0];
+            }
+            
+            const responseArea = document.getElementById('responseArea');
+            let html = '';
+            
+            // Results header
+            html += `
+                <div class="results-header">
+                    <h4>${escapeHtml(data.ticker || 'Stock Analysis')}</h4>
+                    <p class="text-muted">Analysis completed at ${formatTimestamp(data.analysis_timestamp)}</p>
+                </div>
+            `;
+            
+            // Phase 7B: Section navigator (sticky)
+            html += renderSectionNavigator(data);
+            
+            // Phase 6.1: Analysis Journey Indicator
+            html += `
+                <div class="analysis-journey">
+                    You're currently exploring this company's profile through multiple lenses.
+                    <div class="journey-path">
+                        <span class="journey-step">Context</span>
+                        <span class="journey-arrow">→</span>
+                        <span class="journey-step">Analysis</span>
+                        <span class="journey-arrow">→</span>
+                        <span class="journey-step">Synthesis</span>
+                        <span class="journey-arrow">→</span>
+                        <span class="journey-step">Judgment</span>
+                    </div>
+                </div>
+            `;
+            
+            // Render ONLY the current view section
+            if (currentView === 'section-industry' && data.industry_context) {
+                html += renderIndustryContext(data.industry_context);
+                
+                // Sprint 4.4: Bridge from industry context to fundamental analysis
+                if (data.fundamental_analysis) {
+                    html += renderIndustryToFundamentalBridge(data.industry_context, data.fundamental_analysis);
+                }
+            }
+            
+            else if (currentView === 'section-fundamental' && data.fundamental_analysis) {
+                html += renderFundamentalAnalysis(data.fundamental_analysis);
+                
+                // System boundary reminder
+                html += '<div class="boundary-reminder">';
+                html += '<span class="boundary-reminder-icon">ℹ️</span>';
+                html += '<strong>Remember:</strong> This analysis describes metrics and patterns. It does not recommend buying, selling, or holding.';
+                html += '</div>';
+            }
+            
+            else if (currentView === 'section-attribution' && data.insight_attribution) {
+                html += renderAttribution(data.insight_attribution);
+                
+                // Render industry vs company attribution if available (Sprint 4.2)
+                if (data.industry_company_attribution) {
+                    html += renderIndustryCompanyAttribution(data.industry_company_attribution);
+                }
+            }
+            
+            else if (currentView === 'section-affairs' && data.current_affairs_context) {
+                html += renderCurrentAffairsContext(data.current_affairs_context);
+                
+                // Sprint 4.4: Bridge from current affairs to analysis sections
+                html += renderCurrentAffairsToAnalysisBridge(data.current_affairs_context, data);
+            }
+            
+            else if (currentView === 'section-technical' && data.technical_analysis) {
+                html += renderTechnicalAnalysis(data.technical_analysis);
+                
+                // System boundary reminder
+                html += '<div class="boundary-reminder">';
+                html += '<span class="boundary-reminder-icon">ℹ️</span>';
+                html += '<strong>Remember:</strong> Technical indicators show price patterns, not future predictions. No signal guarantees outcomes.';
+                html += '</div>';
+                
+                // Render technical attribution if available
+                if (data.technical_attribution) {
+                    html += renderTechnicalAttribution(data.technical_attribution);
+                }
+            }
+            
+            else if (currentView === 'section-alignment' && data.signal_alignment) {
+                html += renderSignalAlignment(data.signal_alignment);
+            }
+            
+            else if (currentView === 'section-judgment') {
+                // Render Analyst Judgment Workspace (Sprint 3.0) - FINAL SECTION
+                if (data.fundamental_analysis || data.technical_analysis || data.signal_alignment) {
+                    html += renderAnalystJudgmentWorkspace(data);
+                }
+                
+                // Phase 7B: Analysis completion message
+                if (data.fundamental_analysis || data.technical_analysis || data.signal_alignment) {
+                    html += renderCompletionMessage(data);
+                }
+            }
+            
+            // If no analysis sections are present
+            if (sections.length === 0) {
+                html += `
+                    <div class="alert alert-warning">
+                        <p class="mb-0">No analysis results available. Please select at least one analysis type.</p>
+                    </div>
+                `;
+            }
+            
+            responseArea.innerHTML = html;
+        }
+        
+        /**
+         * Sprint 4.4: Bridge from industry context to fundamental metrics
+         * Links industry norms to specific fundamental metrics
+         */
+        function renderIndustryToFundamentalBridge(industryData, fundamentalData) {
+            let html = '<div class="context-bridge-box">';
+            html += '<h6>🔗 How Industry Context Relates to Fundamental Metrics</h6>';
+            
+            const metricResults = fundamentalData.metric_results || [];
+            const hasMargins = metricResults.some(m => 
+                m.metric_name && (m.metric_name.toLowerCase().includes('margin') || 
+                                 m.metric_name.toLowerCase().includes('profitability')));
+            const hasROE = metricResults.some(m => 
+                m.metric_name && m.metric_name.toLowerCase().includes('roe'));
+            const hasRevenue = metricResults.some(m => 
+                m.metric_name && (m.metric_name.toLowerCase().includes('revenue') || 
+                                 m.metric_name.toLowerCase().includes('growth')));
+            
+            html += '<p>Consider how the industry characteristics above might relate to this company\'s specific metrics:</p>';
+            html += '<ul>';
+            
+            // Margin-related bridges
+            if (hasMargins && industryData.industry_snapshot?.margin_profile) {
+                html += '<li>Does this company\'s <span class="bridge-emphasis">margin performance</span> align with typical industry ranges, or diverge? What might explain the difference?</li>';
+            }
+            
+            // ROE/efficiency bridges
+            if (hasROE && industryData.industry_snapshot?.capital_intensity) {
+                const intensity = industryData.industry_snapshot.capital_intensity.level || '';
+                html += `<li>In a <span class="bridge-emphasis">${escapeHtml(intensity)}</span> capital intensity industry, what ROE or efficiency levels might be considered typical vs. exceptional?</li>`;
+            }
+            
+            // Revenue/growth bridges
+            if (hasRevenue && industryData.industry_snapshot?.cyclicality) {
+                const nature = industryData.industry_snapshot.cyclicality.nature || 'this';
+                html += `<li>Given the industry's <span class="bridge-emphasis">${escapeHtml(nature)}</span> cyclicality, are the revenue trends you see company-specific or sector-wide?</li>`;
+            }
+            
+            // Key value drivers bridge
+            if (industryData.industry_snapshot?.key_value_drivers && 
+                industryData.industry_snapshot.key_value_drivers.length > 0) {
+                html += '<li>Which fundamental metrics directly reflect the industry\'s key value drivers (e.g., ';
+                html += escapeHtml(industryData.industry_snapshot.key_value_drivers.slice(0, 2).join(', '));
+                html += ')?</li>';
+            }
+            
+            // Generic bridge if no specific matches
+            if (!hasMargins && !hasROE && !hasRevenue) {
+                html += '<li>How do the calculated metrics compare to what you would expect given this industry\'s typical characteristics?</li>';
+            }
+            
+            html += '</ul>';
+            html += '</div>';
+            return html;
+        }
+
+        /**
+         * Sprint 4.4: Bridge from current affairs to analysis sections
+         * Links events to risks, assumptions, and fragility points
+         */
+        function renderCurrentAffairsToAnalysisBridge(contextData, allData) {
+            let html = '<div class="context-bridge-box">';
+            html += '<h6>🔗 How Current Events Relate to Your Analysis</h6>';
+            
+            const hasCompanyEvents = contextData.company_events && contextData.company_events.length > 0;
+            const hasSectorEvents = contextData.sector_events && contextData.sector_events.length > 0;
+            const hasMacroEvents = contextData.macro_events && contextData.macro_events.length > 0;
+            
+            if (!hasCompanyEvents && !hasSectorEvents && !hasMacroEvents) {
+                return ''; // No bridge if no events
+            }
+            
+            html += '<p>The events above provide context for evaluating assumptions and fragility points in your analysis:</p>';
+            html += '<ul>';
+            
+            // Company events → company-specific risks and assumptions
+            if (hasCompanyEvents) {
+                html += '<li><span class="bridge-emphasis">Company events</span> may signal changes to company-specific assumptions about execution, strategy, or operational capabilities. Which of your revenue or margin assumptions depend on these factors?</li>';
+            }
+            
+            // Sector events → industry-wide vs company-specific distinction
+            if (hasSectorEvents) {
+                html += '<li><span class="bridge-emphasis">Sector events</span> affect all industry players. Are your metrics reflecting company-specific performance or sector-wide tailwinds/headwinds?</li>';
+            }
+            
+            // Macro events → external fragility points
+            if (hasMacroEvents) {
+                html += '<li><span class="bridge-emphasis">Macro events</span> create external uncertainties. Which parts of your analysis are most sensitive to economic conditions, currency movements, or policy changes?</li>';
+            }
+            
+            // Risk and assumption connections
+            html += '<li>If any of these events materialize differently than expected, which specific metrics or projections would require re-evaluation?</li>';
+            
+            // Fragility point
+            html += '<li>Where is your analysis most <span class="bridge-emphasis">fragile</span> to changes in the context described above? Which assumptions are most critical?</li>';
+            
+            html += '</ul>';
+            html += '</div>';
+            return html;
+        }
+        
+        /**
+         * Phase 7B: Render section navigator (sticky) - VIEW-BASED
+         */
+        function renderSectionNavigator(data) {
+            const sections = [];
+            
+            if (data.industry_context) sections.push({ id: 'section-industry', label: 'Industry', icon: '🏭' });
+            if (data.fundamental_analysis) sections.push({ id: 'section-fundamental', label: 'Fundamentals', icon: '📊' });
+            if (data.insight_attribution) sections.push({ id: 'section-attribution', label: 'Attribution', icon: '🎯' });
+            if (data.current_affairs_context) sections.push({ id: 'section-affairs', label: 'Context', icon: '📰' });
+            if (data.technical_analysis) sections.push({ id: 'section-technical', label: 'Technical', icon: '📈' });
+            if (data.signal_alignment) sections.push({ id: 'section-alignment', label: 'Alignment', icon: '⚖️' });
+            if (data.fundamental_analysis || data.technical_analysis || data.signal_alignment) {
+                sections.push({ id: 'section-judgment', label: 'Judgment', icon: '✍️' });
+            }
+            
+            if (sections.length === 0) return '';
+            
+            let html = '<div class="section-navigator">';
+            html += '<div class="nav-sections">';
+            
+            sections.forEach((section) => {
+                const activeClass = (currentView === section.id) ? 'active' : '';
+                html += `<button class="nav-section-btn ${activeClass}" data-section="${section.id}" onclick="navigateToSection('${section.id}')" aria-label="Navigate to ${section.label}">`;
+                html += `${section.icon} ${section.label}`;
+                html += '</button>';
+            });
+            
+            html += '</div>';
+            html += '</div>';
+            
+            return html;
+        }
+        
+        /**
+         * Phase 7B: Render completion message
+         */
+        function renderCompletionMessage(data) {
+            let html = '<div class="analysis-complete-message feature-reveal">';
+            html += '<h5>✓ Analysis Complete</h5>';
+            html += '<p>You\'ve reviewed all available perspectives for this stock.</p>';
+            html += '<ul class="next-steps-list">';
+            html += '<li>Review any section using the navigation above</li>';
+            html += '<li>Revisit your judgment notes to refine your thinking</li>';
+            html += '<li>Consider how new information might change your view</li>';
+            html += '<li>Run a fresh analysis to see updated data</li>';
+            html += '</ul>';
+            html += '</div>';
+            return html;
+        }
+        
+        /**
+         * Sprint 4.1: Render Industry Context section
+         * Purpose: Educational context about industry norms and characteristics
+         */
+        function renderIndustryContext(industryData) {
+            let html = '<div id="section-industry" class="analysis-section feature-reveal industry-context-section">';
+            html += '<h5>🏭 Industry Context</h5>';
+            html += '<div class="section-role">This section provides context about typical industry norms and how this company compares.</div>';
+            
+            // Industry header with sector/sub-sector
+            html += '<div class="industry-header">';
+            html += `<h6>${escapeHtml(industryData.sector)}</h6>`;
+            html += `<p>${escapeHtml(industryData.sub_sector)}</p>`;
+            html += '</div>';
+            
+            // Industry snapshot
+            if (industryData.industry_snapshot) {
+                html += '<div class="industry-snapshot">';
+                html += '<h6>Typical Industry Characteristics</h6>';
+                
+                const snapshot = industryData.industry_snapshot;
+                
+                // Cyclicality
+                if (snapshot.cyclicality) {
+                    html += '<div class="industry-characteristic">';
+                    html += '<div class="industry-characteristic-label">Cyclicality</div>';
+                    html += `<div class="industry-characteristic-value">${escapeHtml(snapshot.cyclicality.nature)}</div>`;
+                    html += `<div class="industry-characteristic-note">${escapeHtml(snapshot.cyclicality.explanation)}</div>`;
+                    html += '</div>';
+                }
+                
+                // Margin profile
+                if (snapshot.margin_profile) {
+                    html += '<div class="industry-characteristic">';
+                    html += '<div class="industry-characteristic-label">Typical Margin Profile</div>';
+                    html += `<div class="industry-characteristic-value">Gross Margin: ${escapeHtml(snapshot.margin_profile.typical_gross_margin_range)}</div>`;
+                    html += `<div class="industry-characteristic-value">Operating Margin: ${escapeHtml(snapshot.margin_profile.typical_operating_margin_range)}</div>`;
+                    if (snapshot.margin_profile.context) {
+                        html += `<div class="industry-characteristic-note">${escapeHtml(snapshot.margin_profile.context)}</div>`;
+                    }
+                    html += '</div>';
+                }
+                
+                // Capital intensity
+                if (snapshot.capital_intensity) {
+                    html += '<div class="industry-characteristic">';
+                    html += '<div class="industry-characteristic-label">Capital Intensity</div>';
+                    html += `<div class="industry-characteristic-value">${escapeHtml(snapshot.capital_intensity.level)}</div>`;
+                    html += `<div class="industry-characteristic-note">${escapeHtml(snapshot.capital_intensity.explanation)}</div>`;
+                    html += '</div>';
+                }
+                
+                // Key value drivers
+                if (snapshot.key_value_drivers && snapshot.key_value_drivers.length > 0) {
+                    html += '<div class="industry-characteristic">';
+                    html += '<div class="industry-characteristic-label">Key Value Drivers in This Industry</div>';
+                    html += '<ul class="industry-list">';
+                    snapshot.key_value_drivers.forEach(driver => {
+                        html += `<li>${escapeHtml(driver)}</li>`;
+                    });
+                    html += '</ul>';
+                    html += '</div>';
+                }
+                
+                html += '</div>'; // Close industry-snapshot
+            }
+            
+            // Company context (peer range comparisons)
+            if (industryData.company_context && industryData.company_context.metrics && 
+                industryData.company_context.metrics.length > 0) {
+                html += '<div class="company-context-box">';
+                html += '<h6>📊 This Company vs. Industry Norms</h6>';
+                
+                if (industryData.company_context.note) {
+                    html += `<div class="context-note">${escapeHtml(industryData.company_context.note)}</div>`;
+                }
+                
+                industryData.company_context.metrics.forEach(metric => {
+                    html += '<div class="context-metric">';
+                    html += '<div class="context-metric-info">';
+                    html += `<div class="context-metric-name">${escapeHtml(metric.metric_name)}</div>`;
+                    html += `<div class="context-metric-value">Company: ${escapeHtml(metric.company_value)} | Industry Range: ${escapeHtml(metric.industry_typical_range)}</div>`;
+                    html += `<div class="context-metric-observation">${escapeHtml(metric.observation)}</div>`;
+                    html += '</div>';
+                    html += '</div>';
+                });
+                
+                html += '</div>'; // Close company-context-box
+            }
+            
+            // Inference prompts
+            if (industryData.inference_prompts && industryData.inference_prompts.length > 0) {
+                html += '<div class="industry-inference-prompts">';
+                html += '<h6>🤔 Industry Context Prompts</h6>';
+                html += '<ul>';
+                industryData.inference_prompts.forEach(prompt => {
+                    html += `<li>${escapeHtml(prompt)}</li>`;
+                });
+                html += '</ul>';
+                html += '</div>';
+            }
+            
+            html += '</div>'; // Close industry-context-section
+            return html;
+        }
+        
+        /**
+         * Render fundamental analysis section with progressive disclosure
+         */
+        function renderFundamentalAnalysis(fundamentalData) {
+            let html = '<div id="section-fundamental" class="analysis-section feature-reveal mb-4">';
+            html += '<h5 class="mb-3 section-header-dark">📊 Fundamental Analysis</h5>';
+            html += '<div class="section-role">This section describes financial metrics and their recent trends.</div>';
+            
+            const metricResults = fundamentalData.metric_results || [];
+            
+            // SECTION OVERVIEW: High-level summary
+            if (fundamentalData.summary && fundamentalData.summary.overall_fundamental_quality) {
+                html += '<div class="section-overview">';
+                html += `<strong>Quick Overview:</strong> ${escapeHtml(fundamentalData.summary.overall_fundamental_quality)}`;
+                html += '</div>';
+            }
+            
+            // KEY SIGNALS: Bulleted list
+            if (metricResults.length > 0) {
+                html += '<div class="key-signals-list">';
+                html += '<strong>Key signals:</strong>';
+                html += '<ul>';
+                metricResults.slice(0, 3).forEach(metric => {
+                    const name = escapeHtml(metric.metric_name || 'Unknown');
+                    const trend = metric.trend_direction || 'unavailable';
+                    html += `<li>${name}: <span class="trend-badge trend-${trend}">${trend}</span></li>`;
+                });
+                html += '</ul>';
+                html += '</div>';
+            }
+            
+            // Render each metric with details
+            if (metricResults.length > 0) {
+                metricResults.forEach(metric => {
+                    html += renderMetricCard(metric);
+                });
+            } else {
+                html += `
+                    <div class="alert alert-info">
+                        <p class="mb-0">No fundamental metrics were calculated. Please adjust your metric weights.</p>
+                    </div>
+                `;
+            }
+            
+            // Render summary with collapsible strengths/risks
+            if (fundamentalData.summary) {
+                html += renderSummary(fundamentalData.summary);
+            }
+            
+            // Phase 6.5: Simplified transition
+            html += `<div class="section-transition">`;
+            html += `Next: market behavior and price patterns`;
+            html += `</div>`;
+            
+            html += '</div>';
+            return html;
+        }
+        
+        /**
+         * Render a single metric card with progressive disclosure
+         */
+        function renderMetricCard(metric) {
+            const metricName = escapeHtml(metric.metric_name || 'Unknown Metric');
+            const computedValue = metric.computed_value !== null && metric.computed_value !== undefined 
+                ? metric.computed_value 
+                : 'N/A';
+            const unit = escapeHtml(metric.unit || '');
+            const trendDirection = metric.trend_direction || 'unavailable';
+            const confidenceLevel = metric.confidence_level || 'low';
+            const explanation = escapeHtml(metric.explanation || 'No explanation available');
+            const trendExplanation = escapeHtml(metric.trend_explanation || '');
+            
+            let html = '<div class="metric-result-card">';
+            
+            // OVERVIEW: Metric name and key value
+            html += '<div class="section-overview">';
+            html += `<div class="metric-name">${metricName}</div>`;
+            
+            // Value row with key badges
+            html += '<div class="metric-value-row">';
+            if (computedValue !== 'N/A') {
+                html += `<div class="metric-value">${computedValue}${unit}</div>`;
+            } else {
+                html += '<div class="metric-value value-muted">N/A</div>';
+            }
+            html += `<span class="trend-badge trend-${trendDirection}">${trendDirection}</span>`;
+            html += `<span class="confidence-badge confidence-${confidenceLevel}">${confidenceLevel} confidence</span>`;
+            html += '</div>';
+            html += '</div>';
+            
+            // WHY THIS MATTERS: Plain language interpretation
+            if (trendExplanation) {
+                html += `<div class="why-matters-box">`;
+                html += `<strong>Why this matters:</strong> ${trendExplanation}`;
+                html += '</div>';
+            }
+            
+            // HOW AN ANALYST MIGHT THINK: Reflective prompt
+            html += `<div class="analyst-thinking-box">`;
+            html += `<strong>💭 How an analyst might think about this:</strong> `;
+            html += `Consider how this ${metricName.toLowerCase()} trend compares to industry peers. What business conditions could explain this pattern? What might change this trajectory?`;
+            html += '</div>';
+            
+            // COLLAPSIBLE DETAILS: Full calculation and methodology
+            let detailsContent = `<div class="metric-explanation">${explanation}</div>`;
+            
+            // METRIC TRANSPARENCY: Dynamic role classification
+            detailsContent += '<div class="metric-transparency-box">';
+            detailsContent += '<strong>Metric role classification:</strong>';
+            detailsContent += '<div class="detail-text">';
+            
+            // Determine role based on confidence and trend
+            const isDriver = confidenceLevel === 'high' || confidenceLevel === 'medium';
+            const isDrag = trendDirection === 'declining' || trendDirection === 'negative';
+            
+            if (isDriver && !isDrag) {
+                detailsContent += '<span class="metric-tag driver">Primary driver</span>';
+                detailsContent += '<p class="detail-paragraph">';
+                detailsContent += `This metric has <strong>${confidenceLevel} confidence</strong> and shows a <strong>${trendDirection}</strong> trend, making it a key factor in the overall analysis.`;
+                detailsContent += '</p>';
+            } else if (isDrag) {
+                detailsContent += '<span class="metric-tag drag">Drag factor</span>';
+                detailsContent += '<p class="detail-paragraph">';
+                detailsContent += `This metric's <strong>${trendDirection}</strong> trend may offset positive signals elsewhere in the analysis.`;
+                detailsContent += '</p>';
+            } else {
+                detailsContent += '<span class="metric-tag contributor">Supporting contributor</span>';
+                detailsContent += '<p class="detail-paragraph">';
+                detailsContent += `This metric provides context with <strong>${confidenceLevel} confidence</strong>, supporting the overall analysis without being a primary driver.`;
+                detailsContent += '</p>';
+            }
+            
+            detailsContent += '</div></div>';
+            html += createCollapsibleSection(detailsContent, 'Show calculation details', 'fundamental');
+            
+            html += '</div>';
+            return html;
+        }
+        
+        /**
+         * Render current affairs context section (Sprint 4.3)
+         */
+        function renderCurrentAffairsContext(contextData) {
+            if (!contextData) return '';
+            
+            let html = '<div id="section-affairs" class="analysis-section feature-reveal current-affairs-section">';
+            
+            // Section title
+            html += '<h5><span>📰</span> Current Context</h5>';
+            
+            // Educational note
+            if (contextData.educational_note) {
+                html += `
+                    <div class="educational-note-box">
+                        ${escapeHtml(contextData.educational_note)}
+                    </div>
+                `;
+            }
+            
+            const hasCompany = contextData.company_events && contextData.company_events.length > 0;
+            const hasSector = contextData.sector_events && contextData.sector_events.length > 0;
+            const hasMacro = contextData.macro_events && contextData.macro_events.length > 0;
+            
+            if (!hasCompany && !hasSector && !hasMacro) {
+                html += '<div class="no-content-message">No recent events available for this ticker.</div>';
+            }
+            
+            // Company events
+            if (hasCompany) {
+                html += '<div class="event-category">';
+                html += '<div class="event-category-title company">🏢 Company Events</div>';
+                contextData.company_events.forEach(event => {
+                    html += renderEventCard(event);
+                });
+                html += '</div>';
+            }
+            
+            // Sector events
+            if (hasSector) {
+                html += '<div class="event-category">';
+                html += '<div class="event-category-title sector">🏭 Sector Events</div>';
+                contextData.sector_events.forEach(event => {
+                    html += renderEventCard(event);
+                });
+                html += '</div>';
+            }
+            
+            // Macro events
+            if (hasMacro) {
+                html += '<div class="event-category">';
+                html += '<div class="event-category-title macro">🌍 Macro Events</div>';
+                contextData.macro_events.forEach(event => {
+                    html += renderEventCard(event);
+                });
+                html += '</div>';
+            }
+            
+            // Reflection questions
+            if (contextData.reflection_questions && contextData.reflection_questions.length > 0) {
+                html += '<div class="context-reflection-questions">';
+                html += '<h6>🤔 Reflection Questions</h6>';
+                html += '<ul>';
+                contextData.reflection_questions.forEach(question => {
+                    html += `<li>${escapeHtml(question)}</li>`;
+                });
+                html += '</ul>';
+                html += '</div>';
+            }
+            
+            html += '</div>';
+            return html;
+        }
+        
+        /**
+         * Render individual event card
+         */
+        function renderEventCard(event) {
+            let html = '<div class="event-card">';
+            
+            // Headline
+            html += `<div class="event-headline">${escapeHtml(event.headline || 'Unknown event')}</div>`;
+            
+            // Meta (type and date)
+            html += '<div class="event-meta">';
+            if (event.event_type) {
+                html += `<span class="event-type-badge">${escapeHtml(event.event_type)}</span>`;
+            }
+            if (event.date) {
+                html += `<span>📅 ${escapeHtml(event.date)}</span>`;
+            }
+            html += '</div>';
+            
+            // Affected areas
+            if (event.affected_areas && event.affected_areas.length > 0) {
+                html += '<div class="event-affected-areas">';
+                html += '<h6>Analysis areas this affects:</h6>';
+                html += '<ul>';
+                event.affected_areas.forEach(area => {
+                    html += `<li>${escapeHtml(area)}</li>`;
+                });
+                html += '</ul>';
+                html += '</div>';
+            }
+            
+            // Context note
+            if (event.context_note) {
+                html += `<div class="event-context-note">${escapeHtml(event.context_note)}</div>`;
+            }
+            
+            html += '</div>';
+            return html;
+        }
+        
+        /**
+         * Render summary section
+         */
+        function renderSummary(summary) {
+            let html = '<div class="summary-section">';
+            
+            html += '<h5>Summary</h5>';
+            
+            // Overall quality
+            if (summary.overall_fundamental_quality) {
+                html += `
+                    <div class="summary-narrative">
+                        ${escapeHtml(summary.overall_fundamental_quality)}
+                    </div>
+                `;
+            }
+            
+            // Key strengths
+            if (summary.key_strengths && summary.key_strengths.length > 0) {
+                html += '<div class="summary-subsection">';
+                html += '<h6>✓ Key Strengths</h6>';
+                html += '<ul class="summary-list">';
+                summary.key_strengths.forEach(strength => {
+                    html += `<li class="strength-item">${escapeHtml(strength)}</li>`;
+                });
+                html += '</ul>';
+                html += '</div>';
+            }
+            
+            // Key risks
+            if (summary.key_risks && summary.key_risks.length > 0) {
+                html += '<div class="summary-subsection">';
+                html += '<h6>⚠ Key Risks</h6>';
+                html += '<ul class="summary-list">';
+                summary.key_risks.forEach(risk => {
+                    html += `<li class="risk-item">${escapeHtml(risk)}</li>`;
+                });
+                html += '</ul>';
+                html += '</div>';
+            }
+            
+            // Data availability note
+            if (summary.data_availability && summary.data_availability.note) {
+                html += `
+                    <div class="educational-note-divider">
+                        <em>${escapeHtml(summary.data_availability.note)}</em>
+                    </div>
+                `;
+            }
+            
+            html += '</div>';
+            return html;
+        }
+        
+        /**
+         * Format ISO timestamp to readable format
+         */
+        function formatTimestamp(isoString) {
+            if (!isoString) return 'Unknown time';
+            try {
+                const date = new Date(isoString);
+                return date.toLocaleString('en-IN', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    timeZoneName: 'short'
+                });
+            } catch (e) {
+                return isoString;
+            }
+        }
+        
+        /**
+         * Render attribution section
+         */
+        function renderIndustryCompanyAttribution(attribution) {
+            if (!attribution) return '';
+            
+            let html = '<div class="industry-company-attribution-section">';
+            
+            // Section title
+            html += '<h5><span>🏭</span> Industry vs Company Attribution</h5>';
+            
+            // Attribution summary
+            if (attribution.attribution_summary) {
+                html += `
+                    <div class="attribution-summary-text">
+                        ${escapeHtml(attribution.attribution_summary)}
+                    </div>
+                `;
+            }
+            
+            const hasIndustry = attribution.industry_aligned_signals && attribution.industry_aligned_signals.length > 0;
+            const hasCompany = attribution.company_specific_signals && attribution.company_specific_signals.length > 0;
+            
+            if (!hasIndustry && !hasCompany) {
+                html += '<div class="attribution-empty">No signals classified for attribution.</div>';
+                html += '</div>';
+                return html;
+            }
+            
+            // Industry-aligned signals
+            if (hasIndustry) {
+                html += '<div class="industry-signals-container">';
+                html += '<div class="industry-signals-header">📊 Industry-Aligned Signals</div>';
+                html += '<div class="industry-signals-subheader">Performance consistent with sector norms</div>';
+                attribution.industry_aligned_signals.forEach(signal => {
+                    html += `<div class="signal-item-row">`;
+                    html += `<div class="signal-item-name">${escapeHtml(signal.metric_name || 'Unknown')}</div>`;
+                    if (signal.attribution_explanation) {
+                        html += `<div class="signal-item-explanation">${escapeHtml(signal.attribution_explanation)}</div>`;
+                    }
+                    html += `</div>`;
+                });
+                html += '</div>';
+            }
+            
+            // Company-specific signals
+            if (hasCompany) {
+                html += '<div class="company-signals-container">';
+                html += '<div class="company-signals-header">⚡ Company-Specific Signals</div>';
+                html += '<div class="company-signals-subheader">Unique factors diverging from industry norms</div>';
+                attribution.company_specific_signals.forEach(signal => {
+                    html += `<div class="signal-item-row">`;
+                    html += `<div class="signal-item-name">${escapeHtml(signal.metric_name || 'Unknown')}</div>`;
+                    if (signal.attribution_explanation) {
+                        html += `<div class="signal-item-explanation">${escapeHtml(signal.attribution_explanation)}</div>`;
+                    }
+                    html += `</div>`;
+                });
+                html += '</div>';
+            }
+            
+            html += '</div>';
+            return html;
+        }
+        
+        function renderAttribution(attribution) {
+            if (!attribution) return '';
+            
+            let html = '<div id="section-attribution" class="analysis-section feature-reveal attribution-section">';
+            
+            // Section title
+            html += '<h5><span>🔍</span> What Drove This Analysis?</h5>';
+            
+            // Attribution summary
+            if (attribution.attribution_summary) {
+                html += `
+                    <div class="attribution-summary-text">
+                        ${escapeHtml(attribution.attribution_summary)}
+                    </div>
+                `;
+            }
+            
+            // Check if we have any drivers
+            const hasPrimary = attribution.primary_drivers && attribution.primary_drivers.length > 0;
+            const hasSecondary = attribution.secondary_contributors && attribution.secondary_contributors.length > 0;
+            const hasDrag = attribution.drag_factors && attribution.drag_factors.length > 0;
+            
+            if (!hasPrimary && !hasSecondary && !hasDrag) {
+                html += '<div class="attribution-empty">No specific drivers identified for this analysis.</div>';
+                html += '</div>';
+                return html;
+            }
+            
+            // Primary drivers
+            if (hasPrimary) {
+                html += '<div class="driver-category">';
+                html += '<div class="driver-category-title primary">✓ Primary Drivers</div>';
+                attribution.primary_drivers.forEach(driver => {
+                    html += renderDriverItem(driver, 'primary');
+                });
+                html += '</div>';
+            }
+            
+            // Secondary contributors
+            if (hasSecondary) {
+                html += '<div class="driver-category">';
+                html += '<div class="driver-category-title secondary">→ Secondary Contributors</div>';
+                attribution.secondary_contributors.forEach(driver => {
+                    html += renderDriverItem(driver, 'secondary');
+                });
+                html += '</div>';
+            }
+            
+            // Drag factors
+            if (hasDrag) {
+                html += '<div class="driver-category">';
+                html += '<div class="driver-category-title drag">⚠ Drag Factors / Risks</div>';
+                attribution.drag_factors.forEach(driver => {
+                    html += renderDriverItem(driver, 'drag');
+                });
+                html += '</div>';
+            }
+            
+            html += '</div>';
+            return html;
+        }
+        
+        /**
+         * Render individual driver item
+         */
+        function renderDriverItem(driver, category) {
+            let html = `<div class="driver-item ${category}">`;
+            
+            // OVERVIEW: Metric name and impact
+            html += `<div class="section-overview section-overview-${category}">`;
+            html += `<div class="driver-metric-name">${escapeHtml(driver.metric_name || 'Unknown Metric')}</div>`;
+            if (driver.impact_score !== undefined && driver.impact_score !== null) {
+                html += `<div class="driver-impact-score ${category}">Impact: ${Math.abs(driver.impact_score).toFixed(1)}</div>`;
+            }
+            html += '</div>';
+            
+            // WHY THIS MATTERS: Reasoning with role explanation
+            if (driver.reasoning) {
+                html += `<div class="why-matters-box">`;
+                html += `<strong>Why this matters:</strong> ${escapeHtml(driver.reasoning)}`;
+                html += `</div>`;
+            }
+            
+            // WEIGHT REFERENCE: Show user-assigned weight
+            if (driver.weight_applied !== undefined && driver.weight_applied !== null) {
+                html += `<div class="weight-reference">`;
+                html += `📊 <strong>Your assigned weight:</strong> ${driver.weight_applied}/100 — This metric had ${driver.weight_applied > 70 ? 'high' : driver.weight_applied > 40 ? 'moderate' : 'low'} priority in your analysis configuration.`;
+                html += `</div>`;
+            }
+            
+            // ROLE CLARITY: Explain why it's classified this way
+            html += `<div class="attribution-explanation-box">`;
+            if (category === 'primary') {
+                html += `<span class="attribution-primary-label">Primary driver:</span> This metric has a significant impact score (${driver.impact_score ? Math.abs(driver.impact_score).toFixed(1) : 'N/A'}) and strongly influences the overall assessment.`;
+            } else if (category === 'drag') {
+                html += `<span class="attribution-drag-label">Drag factor:</span> This metric's negative influence (impact ${driver.impact_score ? driver.impact_score.toFixed(1) : 'N/A'}) offsets positive signals in the analysis.`;
+            } else {
+                html += `<span class="attribution-secondary-label">Supporting contributor:</span> This metric provides context with moderate impact (${driver.impact_score ? Math.abs(driver.impact_score).toFixed(1) : 'N/A'}), supporting but not dominating the analysis.`;
+            }
+            html += `</div>`;
+            
+            // COLLAPSIBLE DETAILS: Full metrics
+            let detailsContent = '<div class="driver-details">';
+            
+            if (driver.computed_value !== undefined && driver.computed_value !== null && driver.computed_value !== 'N/A') {
+                const unit = driver.unit || '';
+                detailsContent += `<div class="driver-detail-item"><span class="driver-detail-label">Value:</span><span>${driver.computed_value}${unit}</span></div>`;
+            }
+            
+            if (driver.trend_direction) {
+                detailsContent += `<div class="driver-detail-item"><span class="driver-detail-label">Trend:</span><span>${escapeHtml(driver.trend_direction)}</span></div>`;
+            }
+            
+            if (driver.confidence_level) {
+                detailsContent += `<div class="driver-detail-item"><span class="driver-detail-label">Confidence:</span><span>${escapeHtml(driver.confidence_level)}</span></div>`;
+            }
+            
+            if (driver.weight_applied !== undefined && driver.weight_applied !== null) {
+                detailsContent += `<div class="driver-detail-item"><span class="driver-detail-label">Weight:</span><span>${driver.weight_applied}</span></div>`;
+            }
+            
+            detailsContent += '</div>';
+            html += createCollapsibleSection(detailsContent, 'Show metric details', 'fundamental');
+            
+            html += '</div>';
+            return html;
+        }
+        
+        /**
+         * Render technical attribution section
+         */
+        function renderTechnicalAttribution(attribution) {
+            let html = '<div class="technical-attribution-section">';
+            
+            html += '<h5>📊 What Drove the Technical View?</h5>';
+            
+            // Attribution summary
+            if (attribution.attribution_summary) {
+                html += `
+                    <div class="attribution-summary-text">
+                        ${escapeHtml(attribution.attribution_summary)}
+                    </div>
+                `;
+            }
+            
+            // Check if we have any signals
+            const hasPrimary = attribution.primary_drivers && attribution.primary_drivers.length > 0;
+            const hasSecondary = attribution.secondary_contributors && attribution.secondary_contributors.length > 0;
+            const hasDrag = attribution.drag_factors && attribution.drag_factors.length > 0;
+            
+            if (!hasPrimary && !hasSecondary && !hasDrag) {
+                html += '<div class="attribution-empty">No specific technical signals identified for attribution.</div>';
+                html += '</div>';
+                return html;
+            }
+            
+            // Primary drivers (bullish signals)
+            if (hasPrimary) {
+                html += '<div class="driver-category">';
+                html += '<div class="driver-category-title primary">✓ Dominant Bullish Signals</div>';
+                attribution.primary_drivers.forEach(driver => {
+                    html += renderTechnicalDriverItem(driver, 'primary');
+                });
+                html += '</div>';
+            }
+            
+            // Secondary contributors
+            if (hasSecondary) {
+                html += '<div class="driver-category">';
+                html += '<div class="driver-category-title secondary">→ Supporting Signals</div>';
+                attribution.secondary_contributors.forEach(driver => {
+                    html += renderTechnicalDriverItem(driver, 'secondary');
+                });
+                html += '</div>';
+            }
+            
+            // Drag factors (bearish/conflicting signals)
+            if (hasDrag) {
+                html += '<div class="driver-category">';
+                html += '<div class="driver-category-title drag">⚠ Bearish / Conflicting Signals</div>';
+                attribution.drag_factors.forEach(driver => {
+                    html += renderTechnicalDriverItem(driver, 'drag');
+                });
+                html += '</div>';
+            }
+            
+            html += '</div>';
+            return html;
+        }
+        
+        /**
+         * Render individual technical driver item
+         */
+        function renderTechnicalDriverItem(driver, category) {
+            let html = `<div class="driver-item ${category}">`;
+            
+            // Header with metric name and impact score
+            html += '<div class="driver-header">';
+            html += `<div class="driver-metric-name">${escapeHtml(driver.metric_name || 'Unknown Metric')}</div>`;
+            if (driver.impact_score !== undefined && driver.impact_score !== null) {
+                html += `<div class="driver-impact-score ${category}">Impact: ${Math.abs(driver.impact_score).toFixed(1)}</div>`;
+            }
+            html += '</div>';
+            
+            // Details row
+            html += '<div class="driver-details">';
+            
+            if (driver.computed_value !== undefined && driver.computed_value !== null && driver.computed_value !== 'N/A') {
+                const unit = driver.unit || '';
+                html += `<div class="driver-detail-item"><span class="driver-detail-label">Value:</span><span>${driver.computed_value}${unit}</span></div>`;
+            }
+            
+            if (driver.trend_direction) {
+                html += `<div class="driver-detail-item"><span class="driver-detail-label">Trend:</span><span>${escapeHtml(driver.trend_direction)}</span></div>`;
+            }
+            
+            if (driver.confidence_level) {
+                html += `<div class="driver-detail-item"><span class="driver-detail-label">Confidence:</span><span>${escapeHtml(driver.confidence_level)}</span></div>`;
+            }
+            
+            if (driver.weight_applied !== undefined && driver.weight_applied !== null) {
+                html += `<div class="driver-detail-item"><span class="driver-detail-label">Weight:</span><span>${driver.weight_applied}</span></div>`;
+            }
+            
+            html += '</div>';
+            
+            // Reasoning text
+            if (driver.reasoning) {
+                html += `<div class="driver-reasoning">${escapeHtml(driver.reasoning)}</div>`;
+            }
+            
+            html += '</div>';
+            return html;
+        }
+        
+        /**
+         * Render technical analysis section
+         */
+        function renderTechnicalAnalysis(technicalData) {
+            let html = '<div id="section-technical" class="analysis-section feature-reveal technical-section">';
+            html += '<h5>📈 Technical Analysis Overview</h5>';
+            html += '<div class="section-role">This section describes price patterns and market behavior indicators.</div>';
+            
+            const metricResults = technicalData.metric_results || [];
+            
+            // SECTION OVERVIEW: High-level summary
+            if (technicalData.summary && technicalData.summary.overall_technical_outlook) {
+                html += `<div class="section-overview section-overview-technical">`;
+                html += `<strong>Quick Overview:</strong> ${escapeHtml(technicalData.summary.overall_technical_outlook)}`;
+                html += '</div>';
+            }
+            
+            // KEY SIGNALS: Bulleted list of main indicators
+            if (metricResults.length > 0) {
+                html += '<div class="key-signals-list">';
+                html += '<strong>Key signals:</strong>';
+                html += '<ul>';
+                metricResults.slice(0, 3).forEach(indicator => {
+                    const name = escapeHtml(indicator.indicator_name || 'Unknown');
+                    const signal = indicator.signal || 'neutral';
+                    html += `<li>${name}: <span class="trend-badge trend-${signal}">${signal}</span></li>`;
+                });
+                html += '</ul>';
+                html += '</div>';
+            }
+            
+            // Render each technical indicator with details
+            if (metricResults.length > 0) {
+                metricResults.forEach(indicator => {
+                    html += renderTechnicalIndicator(indicator);
+                });
+            } else {
+                html += '<div class="technical-empty">No technical indicators available. Insufficient price data.</div>';
+            }
+            
+            // Render technical summary
+            if (technicalData.summary) {
+                html += renderTechnicalSummary(technicalData.summary);
+            }
+            
+            // INFERENCE ANCHOR: Neutral thinking starting point
+            html += `<div class="inference-anchor-box technical">`;
+            html += `<strong>🧠 Inference Anchor:</strong> `;
+            html += `At this stage, an analyst would ask: Is the price action confirming strength or showing divergence? What's the risk/reward profile at current levels?`;
+            html += `</div>`;
+            
+            // CROSS-SECTION BRIDGE: Guide to alignment and risk
+            html += `<div class="cross-section-bridge">`;
+            html += `At this stage, attention usually shifts to: How do fundamental and technical views align? Where are the conflicts?`;
+            html += `</div>`;
+            
+            html += '</div>';
+            return html;
+        }
+        
+        /**
+         * Render signal alignment section
+         */
+        function renderSignalAlignment(alignment) {
+            let html = '<div id="section-alignment" class="analysis-section feature-reveal signal-alignment-section">';
+            
+            html += '<h5>🎯 Analyst Judgement: Signal Alignment</h5>';
+            html += '<div class="section-role">This section highlights where signals agree, diverge, or show mixed patterns.</div>';
+            
+            // Alignment classification badge
+            const classification = alignment.alignment_classification || 'insufficient_data';
+            const classificationLabel = formatAlignmentClassification(classification);
+            html += `<div class="alignment-classification-badge ${classification}">${classificationLabel}</div>`;
+            
+            // Stance grid (fundamental vs technical)
+            html += '<div class="stance-grid">';
+            
+            // Fundamental stance
+            html += '<div class="stance-card fundamental">';
+            html += '<div class="stance-card-title">Fundamental View</div>';
+            const fStance = alignment.fundamental_stance || 'neutral';
+            html += `<div class="stance-value ${fStance}">${fStance.toUpperCase()}</div>`;
+            html += `<div class="stance-confidence">Confidence: ${alignment.fundamental_confidence || 'low'}</div>`;
+            html += '</div>';
+            
+            // Technical stance
+            html += '<div class="stance-card technical">';
+            html += '<div class="stance-card-title">Technical View</div>';
+            const tStance = alignment.technical_stance || 'neutral';
+            html += `<div class="stance-value ${tStance}">${tStance.toUpperCase()}</div>`;
+            html += `<div class="stance-confidence">Confidence: ${alignment.technical_confidence || 'low'}</div>`;
+            html += '</div>';
+            
+            html += '</div>';
+            
+            // Alignment summary
+            if (alignment.alignment_summary) {
+                html += `
+                    <div class="alignment-summary-text">
+                        ${escapeHtml(alignment.alignment_summary)}
+                    </div>
+                `;
+            }
+            
+            // Dominant signals
+            if (alignment.dominant_signals && alignment.dominant_signals.length > 0) {
+                html += '<div class="signal-list">';
+                html += '<div class="signal-list-title dominant">✓ Dominant Signals</div>';
+                alignment.dominant_signals.forEach(signal => {
+                    html += renderSignalItem(signal, 'dominant');
+                });
+                html += '</div>';
+            }
+            
+            // Conflicting signals
+            if (alignment.conflicting_signals && alignment.conflicting_signals.length > 0) {
+                html += '<div class="signal-list">';
+                html += '<div class="signal-list-title conflicting">⚠ Conflicting Signals</div>';
+                alignment.conflicting_signals.forEach(signal => {
+                    html += renderSignalItem(signal, 'conflicting');
+                });
+                html += '</div>';
+            }
+            
+            // INFERENCE ANCHOR: Neutral thinking starting point
+            html += `<div class="inference-anchor-box section-overview-judgment">`;
+            html += `<strong>🧠 Inference Anchor:</strong> `;
+            html += `An analyst would now weigh: Which signals carry more weight given the current market context? What could change this alignment?`;
+            html += `</div>`;
+            
+            html += '</div>';
+            return html;
+        }
+        
+        /**
+         * Render individual signal item
+         */
+        function renderSignalItem(signal, type) {
+            let html = `<div class="signal-item ${type}">`;
+            
+            // Signal name and domain
+            html += '<div>';
+            html += `<span class="signal-name">${escapeHtml(signal.metric_name || 'Unknown')}</span>`;
+            html += `<span class="signal-domain">[${escapeHtml(signal.domain || 'unknown')}]</span>`;
+            html += '</div>';
+            
+            // Impact score
+            if (signal.impact_score !== undefined && signal.impact_score !== null) {
+                const absImpact = Math.abs(signal.impact_score).toFixed(1);
+                html += `<div class="signal-impact">${absImpact}</div>`;
+            }
+            
+            html += '</div>';
+            return html;
+        }
+        
+        /**
+         * Render Analyst Judgment Workspace (Sprint 3.0 - FINAL SECTION)
+         * Purpose: Synthesis and independent judgment formation
+         */
+        function renderAnalystJudgmentWorkspace(data) {
+            let html = '<div id="section-judgment" class="analysis-section feature-reveal judgment-workspace">';
+            html += '<h5>🎓 Analyst Judgment Workspace</h5>';
+            html += '<div class="section-role">This section helps you reflect on the analysis and form your own independent view.</div>';
+            
+            // Phase 6.4: System Transparency Cue (Enhanced)
+            html += '<div class="system-transparency">';
+            html += '<strong>What this system does:</strong> Describes metrics, highlights patterns, provides context. ';
+            html += '<strong>What it does not do:</strong> Give advice, make predictions, or tell you what to decide.';
+            html += '</div>';
+            
+            html += '<div class="boundary-reminder boundary-reminder-learning">';
+            html += '<span class="boundary-reminder-icon">🎓</span>';
+            html += '<strong>This is a learning space:</strong> Your reflections help you practice judgment formation. They are not stored, evaluated, or used to generate recommendations.';
+            html += '</div>';
+            
+            // 1. Judgment Framing (Sprint 3.0)
+            html += renderJudgmentFraming(data);
+            
+            // 2. Initial Impression (Sprint 3.1 - renamed from Initial Take)
+            html += renderInitialTake();
+            
+            // 3. Scenario Thinking Prompts (Sprint 3.0)
+            html += renderScenarioThinkingPrompts(data);
+            
+            // 4. Reflection Check (Sprint 3.1 - renamed from Judgment Drift Check)
+            html += renderDriftCheckMirror();
+            
+            // 5. Drift Articulation Toggle (Sprint 3.1)
+            html += renderDriftArticulationToggle();
+            
+            // 6. Assumption Awareness (Sprint 3.2)
+            html += renderAssumptionAwareness();
+            
+            // 7. Fragility Check (Sprint 3.2)
+            html += renderFragilityCheck();
+            
+            // 8. User Judgment Box (Sprint 3.0)
+            html += renderUserJudgmentBox();
+            
+            html += '</div>';
+            return html;
+        }
+        
+        /**
+         * Render Judgment Framing block - neutral synthesis of trade-offs
+         */
+        function renderJudgmentFraming(data) {
+            let html = '<div class="judgment-framing-block">';
+            html += '<h6>🧩 Analyst Judgment Framing</h6>';
+            html += '<p>Based on the analysis so far:</p>';
+            
+            html += '<ul>';
+            
+            // Strongest supporting signals
+            html += '<li><strong>Strongest supporting signals:</strong></li>';
+            const dominantSignals = getDominantSignals(data);
+            if (dominantSignals.length > 0) {
+                dominantSignals.forEach(signal => {
+                    html += `<li class="sub-item">${escapeHtml(signal.name)} — ${escapeHtml(signal.reason)}</li>`;
+                });
+            } else {
+                html += '<li class="sub-item">No high-confidence signals identified</li>';
+            }
+            
+            // Key offsets or tensions
+            html += '<li class="spaced-item"><strong>Key offsets or tensions:</strong></li>';
+            const conflicts = getConflictsAndRisks(data);
+            if (conflicts.length > 0) {
+                conflicts.forEach(conflict => {
+                    html += `<li class="sub-item">${escapeHtml(conflict)}</li>`;
+                });
+            } else {
+                html += '<li class="sub-item">No significant conflicts detected</li>';
+            }
+            
+            // Current balance of evidence
+            html += '<li class="spaced-item"><strong>Current balance of evidence:</strong></li>';
+            const balance = getEvidenceBalance(data);
+            html += `<li class="sub-item">${balance}</li>`;
+            
+            // Confidence level
+            html += '<li class="spaced-item"><strong>Confidence level of this picture:</strong></li>';
+            const confidenceAssessment = getOverallConfidence(data);
+            html += `<li class="sub-item">${confidenceAssessment}</li>`;
+            
+            html += '</ul>';
+            html += '</div>';
+            return html;
+        }
+        
+        /**
+         * Extract dominant signals from analysis data
+         */
+        function getDominantSignals(data) {
+            const signals = [];
+            
+            // From signal alignment dominant signals
+            if (data.signal_alignment && data.signal_alignment.dominant_signals) {
+                data.signal_alignment.dominant_signals.slice(0, 2).forEach(signal => {
+                    signals.push({
+                        name: signal.metric_name || 'Unknown metric',
+                        reason: `High impact in ${signal.domain || 'analysis'} (${Math.abs(signal.impact_score || 0).toFixed(1)})`
+                    });
+                });
+            }
+            
+            // Fallback: use high-confidence fundamental metrics
+            if (signals.length === 0 && data.fundamental_analysis && data.fundamental_analysis.metric_results) {
+                data.fundamental_analysis.metric_results
+                    .filter(m => m.confidence_level === 'high' || m.confidence_level === 'medium')
+                    .slice(0, 2)
+                    .forEach(metric => {
+                        signals.push({
+                            name: metric.metric_name || 'Unknown',
+                            reason: `${metric.trend_direction || 'stable'} trend with ${metric.confidence_level || 'low'} confidence`
+                        });
+                    });
+            }
+            
+            return signals;
+        }
+        
+        /**
+         * Extract conflicts and risk factors
+         */
+        function getConflictsAndRisks(data) {
+            const conflicts = [];
+            
+            // From signal alignment conflicting signals
+            if (data.signal_alignment && data.signal_alignment.conflicting_signals) {
+                data.signal_alignment.conflicting_signals.slice(0, 2).forEach(signal => {
+                    conflicts.push(`${signal.metric_name || 'Signal'} shows divergence from dominant view`);
+                });
+            }
+            
+            // From fundamental risks
+            if (data.fundamental_analysis && data.fundamental_analysis.summary && data.fundamental_analysis.summary.key_risks) {
+                const risks = data.fundamental_analysis.summary.key_risks.slice(0, 1);
+                conflicts.push(...risks);
+            }
+            
+            // From attribution drag factors
+            if (data.insight_attribution && data.insight_attribution.drag_factors && data.insight_attribution.drag_factors.length > 0) {
+                const topDrag = data.insight_attribution.drag_factors[0];
+                if (topDrag.metric_name) {
+                    conflicts.push(`${topDrag.metric_name} acts as offsetting factor`);
+                }
+            }
+            
+            return conflicts;
+        }
+        
+        /**
+         * Determine balance of evidence (fundamental vs technical vs mixed)
+         */
+        function getEvidenceBalance(data) {
+            if (!data.signal_alignment) {
+                return 'Insufficient data for balance assessment';
+            }
+            
+            const alignment = data.signal_alignment;
+            const classification = alignment.alignment_classification || '';
+            
+            if (classification.includes('fundamental_led')) {
+                return 'Fundamentals dominant — technical signals weaker or lagging';
+            } else if (classification.includes('technical_led')) {
+                return 'Technicals dominant — fundamental signals weaker or slower';
+            } else if (classification.includes('aligned_bullish')) {
+                return 'Aligned bullish — both fundamental and technical signals agree';
+            } else if (classification.includes('aligned_bearish')) {
+                return 'Aligned bearish — both fundamental and technical signals agree';
+            } else if (classification.includes('conflicted')) {
+                return 'Mixed — fundamental and technical signals in conflict';
+            } else {
+                return 'Neutral — signals are balanced or inconclusive';
+            }
+        }
+        
+        /**
+         * Assess overall confidence level
+         */
+        function getOverallConfidence(data) {
+            let highConfCount = 0;
+            let lowConfCount = 0;
+            let totalMetrics = 0;
+            
+            // Count fundamental confidence levels
+            if (data.fundamental_analysis && data.fundamental_analysis.metric_results) {
+                data.fundamental_analysis.metric_results.forEach(metric => {
+                    totalMetrics++;
+                    if (metric.confidence_level === 'high') highConfCount++;
+                    if (metric.confidence_level === 'low') lowConfCount++;
+                });
+            }
+            
+            // Count technical confidence levels
+            if (data.technical_analysis && data.technical_analysis.metric_results) {
+                data.technical_analysis.metric_results.forEach(indicator => {
+                    totalMetrics++;
+                    if (indicator.confidence_level === 'high') highConfCount++;
+                    if (indicator.confidence_level === 'low') lowConfCount++;
+                });
+            }
+            
+            // Assess based on signal alignment confidence
+            const fundConf = data.signal_alignment?.fundamental_confidence || 'low';
+            const techConf = data.signal_alignment?.technical_confidence || 'low';
+            
+            if (fundConf === 'high' && techConf === 'high') {
+                return 'High — both fundamental and technical views have strong confidence';
+            } else if (fundConf === 'high' || techConf === 'high') {
+                return 'Medium — one domain shows high confidence, other is uncertain';
+            } else if (lowConfCount > highConfCount) {
+                return 'Low — majority of signals have low confidence or data limitations';
+            } else {
+                return 'Medium — mixed confidence across signals, exercise caution';
+            }
+        }
+        
+        /**
+         * Render Scenario Thinking Prompts - conditional reasoning questions
+         */
+        function renderScenarioThinkingPrompts(data) {
+            let html = '<div class="scenario-prompts">';
+            html += '<h6>🧠 Scenario Thinking Prompts</h6>';
+            html += '<ul>';
+            
+            // Dynamic questions based on what analysis is available
+            const questions = generateScenarioQuestions(data);
+            questions.forEach(question => {
+                html += `<li>${escapeHtml(question)}</li>`;
+            });
+            
+            html += '</ul>';
+            html += '</div>';
+            return html;
+        }
+        
+        /**
+         * Generate scenario questions dynamically based on analysis data
+         */
+        function generateScenarioQuestions(data) {
+            const questions = [];
+            
+            // Question 1: Based on alignment
+            if (data.signal_alignment) {
+                const alignment = data.signal_alignment.alignment_classification || '';
+                if (alignment.includes('fundamental_led')) {
+                    questions.push('If price momentum reverses while fundamentals remain strong, how would that affect your view?');
+                } else if (alignment.includes('technical_led')) {
+                    questions.push('If fundamental metrics deteriorate while technicals stay bullish, which signal would you trust?');
+                } else if (alignment.includes('aligned')) {
+                    questions.push('What could break this alignment? Which domain is more vulnerable to change?');
+                } else {
+                    questions.push('Given the conflicting signals, what new information would tip the balance?');
+                }
+            }
+            
+            // Question 2: Based on fundamental trends
+            if (data.fundamental_analysis && data.fundamental_analysis.metric_results && data.fundamental_analysis.metric_results.length > 0) {
+                const firstMetric = data.fundamental_analysis.metric_results[0];
+                const metricName = firstMetric.metric_name || 'key metric';
+                if (firstMetric.trend_direction === 'increasing' || firstMetric.trend_direction === 'improving') {
+                    questions.push(`If ${metricName.toLowerCase()} reverses next quarter, which part of this analysis breaks first?`);
+                } else {
+                    questions.push(`If ${metricName.toLowerCase()} improves, would that change the overall picture materially?`);
+                }
+            }
+            
+            // Question 3: About reliability
+            questions.push('Which signal here would you rely on last, and why?');
+            
+            // Question 4: About invalidation
+            questions.push('What new information would most challenge the current balance of evidence?');
+            
+            return questions;
+        }
+        
+        /**
+         * Render optional user judgment articulation box
+         */
+        function renderUserJudgmentBox() {
+            let html = '<div class="user-judgment-box">';
+            html += '<h6>✍️ Your Take (Optional)</h6>';
+            html += '<p>In 3–5 lines, describe your current view. What convinces you most? What concerns you most?</p>';
+            html += '<textarea placeholder="This is for your own practice. Your input is not stored or analyzed." ';
+            html += 'aria-label="Your judgment notes" ';
+            html += 'oninput="showReflectionAcknowledgment(this)"></textarea>';
+            html += '<div class="reflection-acknowledged">✓ Reflection noted</div>';
+            html += '</div>';
+            return html;
+        }
+        
+        /**
+         * Sprint 3.1: Render Initial Take input (before scenario prompts)
+         * Purpose: Capture first instinct without storage or later reference
+         */
+        function renderInitialTake() {
+            let html = '<div class="initial-take-box">';
+            html += '<h6>💭 Initial Impression</h6>';
+            html += '<p>Before reviewing the scenarios, what\'s your first instinct? (1 sentence)</p>';
+            html += '<input type="text" placeholder="Your immediate impression. Not stored or referenced later." ';
+            html += 'aria-label="Initial take" maxlength="200" ';
+            html += 'oninput="showReflectionAcknowledgment(this)">';
+            html += '<div class="reflection-acknowledged">✓ Reflection noted</div>';
+            html += '</div>';
+            return html;
+        }
+        
+        /**
+         * Sprint 3.1: Render Judgment Drift Check mirror (after scenario prompts)
+         * Purpose: Static reflective questions to help notice judgment shifts
+         */
+        function renderDriftCheckMirror() {
+            let html = '<div class="drift-check-mirror">';
+            html += '<h6>🔄 Reflection Check</h6>';
+            html += '<ul>';
+            html += '<li>Did your initial instinct shift after reviewing the scenarios?</li>';
+            html += '<li>Which scenario question influenced your thinking most, if any?</li>';
+            html += '<li>Are you more or less certain now than when you started?</li>';
+            html += '<li>What aspect of the analysis feels most unclear to you at this moment?</li>';
+            html += '</ul>';
+            html += '</div>';
+            return html;
+        }
+        
+        /**
+         * Sprint 3.1: Render drift articulation toggle (optional multiple-choice)
+         * Purpose: Simple meta-cognition reflection without logic or storage
+         */
+        function renderDriftArticulationToggle() {
+            let html = '<div class="drift-articulation-toggle">';
+            html += '<h6>🧭 What changed most, if anything?</h6>';
+            html += '<div class="drift-options">';
+            
+            const options = [
+                'My confidence level shifted',
+                'I weighted different signals differently',
+                'I noticed new tensions or risks',
+                'My view remained essentially the same',
+                'I\'m less certain than before'
+            ];
+            
+            options.forEach((option, index) => {
+                html += `<div class="drift-option">`;
+                html += `<input type="radio" name="drift-toggle" id="drift-${index}" value="${escapeHtml(option)}">`;
+                html += `<label for="drift-${index}">${escapeHtml(option)}</label>`;
+                html += `</div>`;
+            });
+            
+            html += '</div>';
+            html += '</div>';
+            return html;
+        }
+        
+        /**
+         * Sprint 3.2: Render Assumption Awareness block
+         * Purpose: Help users notice implicit dependencies in their judgment
+         */
+        function renderAssumptionAwareness() {
+            let html = '<div class="assumption-awareness">';
+            html += '<h6>🧩 Assumption Awareness</h6>';
+            html += '<ul>';
+            html += '<li>Which part of your current view relies most on things staying as they are?</li>';
+            html += '<li>What condition are you implicitly assuming will continue?</li>';
+            html += '<li>Which signal matters only if a certain trend persists?</li>';
+            html += '<li>What assumption feels least tested right now?</li>';
+            html += '</ul>';
+            html += '</div>';
+            return html;
+        }
+        
+        /**
+         * Sprint 3.2: Render Fragility Check block
+         * Purpose: Teach users to identify where judgment could break easily
+         */
+        function renderFragilityCheck() {
+            let html = '<div class="fragility-check">';
+            html += '<h6>🧨 Fragility Check</h6>';
+            html += '<ul>';
+            html += '<li>Which part of your view would change with the smallest new piece of information?</li>';
+            html += '<li>What signal, if weakened, would most undermine your confidence?</li>';
+            html += '<li>Is your view robust to small changes, or dependent on one key factor?</li>';
+            html += '<li>Where does your judgment feel least stable?</li>';
+            html += '</ul>';
+            html += '</div>';
+            return html;
+        }
+        
+        /**
+         * Format alignment classification to human-readable label
+         */
+        function formatAlignmentClassification(classification) {
+            const labelMap = {
+                'aligned_bullish': '✓ Aligned Bullish',
+                'aligned_bearish': '✓ Aligned Bearish',
+                'fundamental_led': '→ Fundamental Led',
+                'technical_led': '→ Technical Led',
+                'conflicted': '⚡ Conflicted Signals',
+                'insufficient_data': '? Insufficient Data'
+            };
+            return labelMap[classification] || 'Unknown';
+        }
+        
+        /**
+         * Render individual technical indicator card
+         */
+        function renderTechnicalIndicator(indicator) {
+            const indicatorName = escapeHtml(indicator.indicator_name || 'Unknown Indicator');
+            const regime = indicator.regime || 'unavailable';
+            const confidenceLevel = indicator.confidence_level || 'low';
+            const explanation = escapeHtml(indicator.explanation || 'No explanation available');
+            const computedValues = indicator.computed_values || {};
+            
+            let html = '<div class="technical-indicator-card">';
+            
+            // OVERVIEW: Indicator name and regime
+            html += `<div class="section-overview section-overview-technical">`;
+            html += `<div class="technical-indicator-name">${indicatorName}</div>`;
+            html += '<div>';
+            html += `<span class="technical-regime-badge regime-${regime}">${regime}</span>`;
+            html += `<span class="technical-confidence ${confidenceLevel}">${confidenceLevel} confidence</span>`;
+            html += '</div>';
+            html += '</div>';
+            
+            // WHY THIS MATTERS
+            html += `<div class="why-matters-box">`;
+            html += `<strong>Why this matters:</strong> ${explanation}`;
+            html += '</div>';
+            
+            // HOW AN ANALYST MIGHT THINK
+            html += `<div class="analyst-thinking-box">`;
+            html += `<strong>💭 How an analyst might think about this:</strong> `;
+            html += `Is this ${regime} regime confirmed by volume or other indicators? How long do such regimes typically last? What would invalidate this signal?`;
+            html += '</div>';
+            
+            // COLLAPSIBLE DETAILS: Computed values and methodology
+            if (Object.keys(computedValues).length > 0) {
+                let detailsContent = '<div class="technical-values-row">';
+                
+                for (const [key, value] of Object.entries(computedValues)) {
+                    if (value !== null && value !== undefined) {
+                        const label = formatTechnicalLabel(key);
+                        const formattedValue = formatTechnicalValue(key, value);
+                        
+                        detailsContent += '<div class="technical-value-item">';
+                        detailsContent += `<span class="technical-value-label">${label}</span>`;
+                        detailsContent += `<span class="technical-value-number">${formattedValue}</span>`;
+                        detailsContent += '</div>';
+                    }
+                }
+                
+                detailsContent += '</div>';
+                html += createCollapsibleSection(detailsContent, 'Show indicator calculations', 'technical');
+            }
+            
+            html += '</div>';
+            return html;
+        }
+        
+        /**
+         * Render technical summary
+         */
+        function renderTechnicalSummary(summary) {
+            let html = '<div class="technical-summary">';
+            
+            html += '<h6>Technical Summary</h6>';
+            
+            // Overall technical state
+            if (summary.overall_technical_state) {
+                html += `<div class="technical-summary-text">${escapeHtml(summary.overall_technical_state)}</div>`;
+            }
+            
+            // Key observations
+            if (summary.key_observations && summary.key_observations.length > 0) {
+                html += '<ul class="technical-observations">';
+                summary.key_observations.forEach(observation => {
+                    html += `<li>${escapeHtml(observation)}</li>`;
+                });
+                html += '</ul>';
+            }
+            
+            html += '</div>';
+            return html;
+        }
+        
+        /**
+         * Format technical indicator label
+         */
+        function formatTechnicalLabel(key) {
+            const labelMap = {
+                'sma_50': '50-Day SMA',
+                'sma_200': '200-Day SMA',
+                'current_price': 'Current Price',
+                'rsi': 'RSI',
+                'period': 'Period',
+                'trend_direction': 'Trend',
+                'change_1d': '1-Day Change',
+                'change_5d': '5-Day Change',
+                'change_20d': '20-Day Change'
+            };
+            
+            return labelMap[key] || key.replace(/_/g, ' ').toUpperCase();
+        }
+        
+        /**
+         * Format technical indicator value
+         */
+        function formatTechnicalValue(key, value) {
+            // Percentage changes
+            if (key.startsWith('change_')) {
+                return `${value >= 0 ? '+' : ''}${value.toFixed(2)}%`;
+            }
+            
+            // RSI
+            if (key === 'rsi') {
+                return value.toFixed(2);
+            }
+            
+            // Prices and moving averages
+            if (key.includes('price') || key.includes('sma')) {
+                return `₹${value.toFixed(2)}`;
+            }
+            
+            // Period (integer)
+            if (key === 'period') {
+                return value.toString();
+            }
+            
+            // Trend direction (capitalize)
+            if (key === 'trend_direction') {
+                return value.charAt(0).toUpperCase() + value.slice(1);
+            }
+            
+            // Default: 2 decimal places
+            if (typeof value === 'number') {
+                return value.toFixed(2);
+            }
+            
+            return escapeHtml(value.toString());
+        }
+        
+        /**
+         * Escape HTML to prevent XSS
+         */
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            const div = document.createElement('div');
+            div.textContent = text.toString();
+            return div.innerHTML;
+        }
+        
+        /**
+         * Toggle collapsible section
+         */
+        function toggleCollapsible(buttonId, contentId) {
+            const button = document.getElementById(buttonId);
+            const content = document.getElementById(contentId);
+            
+            if (button && content) {
+                button.classList.toggle('expanded');
+                content.classList.toggle('expanded');
+            }
+        }
+        
+        /**
+         * Generate unique ID for collapsible sections
+         */
+        let collapsibleCounter = 0;
+        function getUniqueId(prefix) {
+            return `${prefix}_${collapsibleCounter++}`;
+        }
+        
+        /**
+         * Show reflection acknowledgment when user types
+         */
+        function showReflectionAcknowledgment(element) {
+            const acknowledgment = element.nextElementSibling;
+            if (acknowledgment && acknowledgment.classList.contains('reflection-acknowledged')) {
+                if (element.value.trim().length > 0) {
+                    acknowledgment.classList.add('show');
+                } else {
+                    acknowledgment.classList.remove('show');
+                }
+            }
+        }
+        
+        // Global state for current view
+        let currentView = null;
+        let analysisData = null;
+        
+        /**
+         * Phase 7B: Section navigation - view-based (no scrolling)
+         */
+        function navigateToSection(sectionId) {
+            currentView = sectionId;
+            
+            // Update active nav button
+            document.querySelectorAll('.nav-section-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            const activeBtn = document.querySelector(`[data-section="${sectionId}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+            }
+            
+            // Re-render with new currentView
+            if (analysisData) {
+                renderResults(analysisData);
+            }
+        }
+        
+        /**
+         * Phase 7B: View-based navigation (no IntersectionObserver needed)
+         * Sections are rendered one at a time based on currentView state
+         */
+        
+        /**
+         * Create collapsible section HTML
+         */
+        function createCollapsibleSection(content, buttonText = 'Show details', theme = '') {
+            const buttonId = getUniqueId('toggle_btn');
+            const contentId = getUniqueId('toggle_content');
+            
+            let html = `
+                <button class="collapsible-toggle ${theme}" id="${buttonId}" onclick="toggleCollapsible('${buttonId}', '${contentId}')">
+                    <span class="collapsible-icon">▼</span>
+                    <span>${buttonText}</span>
+                </button>
+                <div class="collapsible-content" id="${contentId}">
+                    ${content}
+                </div>
+            `;
+            return html;
+        }
+    </script>
+</body>
+</html>

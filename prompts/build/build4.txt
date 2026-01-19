@@ -1,0 +1,39 @@
+# EquityLab /run-analysis Integration - Phase 3
+#
+# Update the existing POST route '/run-analysis' so that it:
+#
+# 1. Extracts user input from the request:
+#    - stock ticker
+#    - selected analysis types
+#    - metric weights (0–100 scale)
+#
+# 2. If 'fundamental' analysis is selected:
+#    - Fetch raw stock data using the DataFetcher service
+#    - Normalize the data into a DataSnapshot using DataNormalizer
+#    - Run the FundamentalAnalyzer using the snapshot and user weights
+#
+# 3. Construct a clean JSON response containing:
+#    - ticker
+#    - analysis_timestamp
+#    - fundamental_analysis:
+#         - metric_results
+#         - summary
+#
+# 4. Handle errors gracefully:
+#    - Invalid ticker
+#    - Missing data
+#    - Analysis failure
+#
+# Constraints:
+# - Do NOT add technical or industry analysis yet
+# - Do NOT change the frontend form
+# - Do NOT add buy/sell recommendations
+#
+# Logging:
+# - Log each major step (fetch, normalize, analyze)
+#
+# IMPORTANT:
+# After implementation:
+# - Add route integration explanation in code_explanations/
+# - Add progress log entry in logs/
+# - Make a separate minimal log under the logs folder for just this step.

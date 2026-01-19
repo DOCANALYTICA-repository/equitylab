@@ -1,0 +1,116 @@
+You are acting as a senior frontend/UI engineer.
+
+Goal:
+Ensure the EquityLab UI renders with correct visuals, spacing, hierarchy, and readability after recent CSS refactoring.
+
+Context:
+- The inline <style> block in index.html has been removed.
+- All styling is now expected to come from:
+  - Bootstrap 5
+  - static/css/custom.css (CSS variables + theme system)
+- Current issue: UI renders functionally but looks visually broken, flat, misaligned, and lacks visual hierarchy (see screenshot).
+
+Tasks (do ALL):
+
+1. VISUAL AUDIT
+   - Load the page and identify:
+     - Missing spacing between sections
+     - Lack of card separation
+     - Missing background contrast between major sections
+     - Buttons, tabs, sliders appearing unstyled or default
+     - Sections visually blending into each other
+   - Compare expected intent:
+     - Card-based analytical UI
+     - Clear separation between input area and results
+     - Distinct navigation pills/tabs
+     - Readable hierarchy (titles > subtitles > body > helper text)
+
+2. ROOT CAUSE IDENTIFICATION
+   - Determine which styles were previously handled by inline CSS and are now missing.
+   - Confirm whether:
+     - Required layout styles (padding, margin, border-radius, box-shadow) are absent
+     - Bootstrap utility classes are not sufficient on their own
+     - custom.css defines colors but not layout primitives
+
+3. FIX STRATEGY (IMPORTANT)
+   - Do NOT reintroduce inline CSS.
+   - Do NOT hardcode colors.
+   - All fixes must:
+     - Live in custom.css
+     - Use existing CSS variables
+     - Be minimal and composable
+
+4. IMPLEMENT THE FOLLOWING VISUAL STRUCTURE
+
+   A. PAGE STRUCTURE
+   - Add a clear visual container for:
+     - Input section (ticker, analysis types, weights)
+     - Results section
+   - Use background contrast to separate them.
+
+   B. CARDS & SECTIONS
+   - Ensure all logical sections are rendered as cards:
+     - Industry
+     - Fundamentals
+     - Attribution
+     - Context
+     - Technical
+     - Alignment
+     - Judgment
+   - Cards must have:
+     - Padding
+     - Border radius
+     - Subtle shadow
+     - Distinct background from page
+
+   C. TYPOGRAPHY HIERARCHY
+   - Explicitly style:
+     - Page title
+     - Section headers
+     - Subsection headers
+     - Body text
+     - Helper / meta text
+   - Ensure font sizes and spacing clearly indicate hierarchy.
+
+   D. NAVIGATION PILLS / TABS
+   - Style section navigation buttons so that:
+     - Active state is visually obvious
+     - Inactive state still looks clickable
+     - Buttons are evenly spaced and centered
+   - Avoid default Bootstrap “flat” look.
+
+   E. INPUT CONTROLS (WEIGHTS, CHECKBOXES, SLIDERS)
+   - Ensure sliders:
+     - Are visible
+     - Have sufficient spacing
+     - Clearly show value and purpose
+   - Group each metric into a visually distinct block.
+
+   F. RESULTS READABILITY
+   - Long text blocks must:
+     - Have line-height > 1.6
+     - Be constrained in width
+     - Use background containers to avoid wall-of-text effect
+
+5. VALIDATION CHECKLIST (MUST PASS)
+   - No text overlaps or blends into background
+   - Clear separation between every major section
+   - UI looks intentional, not “unstyled HTML”
+   - Consistent spacing throughout the page
+   - No regression in functionality
+
+6. DELIVERABLE
+   - Update custom.css with:
+     - Layout primitives (section, card, container styles)
+     - Typography scale
+     - Spacing system
+   - If needed, add minimal semantic wrapper classes in index.html
+     (e.g., .analysis-card, .input-section, .results-section)
+   - Do NOT add inline styles.
+
+7. FINAL STEP
+   - Re-render the page
+   - Verify visually that it resembles a modern analytical dashboard
+   - Stop only once UI looks clean, readable, and professional.
+
+Proceed methodically. Explain fixes briefly in comments if needed.

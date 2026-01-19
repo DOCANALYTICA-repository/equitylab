@@ -1,0 +1,34 @@
+# EquityLab Technical Analysis Integration - Phase 5
+#
+# Extend the /run-analysis pipeline to support technical analysis.
+#
+# Requirements:
+# 1. If 'technical' is included in analysis_types:
+#    - Run the TechnicalAnalyzer using the DataSnapshot
+#    - Capture its output
+#    - Add it to the response JSON under 'technical_analysis'
+#
+# 2. The response structure should now support:
+# {
+#   "fundamental_analysis": {...},      # if selected
+#   "insight_attribution": {...},        # if fundamentals selected
+#   "technical_analysis": {
+#       "metric_results": [...],
+#       "summary": {...}
+#   }
+# }
+#
+# Constraints:
+# - Do NOT modify the TechnicalAnalyzer
+# - Do NOT modify attribution logic
+# - Technical analysis must be additive and optional
+#
+# Logging:
+# - Add a new step counter for technical analysis
+# - Log start and completion of technical analysis
+#
+# IMPORTANT:
+# After implementation:
+# - Add backend technical integration explanation in code_explanations/
+# - Add progress log entry in logs/
+# - Make a separate minimal log under the logs folder, under the technical folder for just this step.

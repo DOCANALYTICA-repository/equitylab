@@ -1,0 +1,32 @@
+# EquityLab Attribution Integration - Phase 4
+#
+# Extend the /run-analysis response so that:
+# - After fundamental analysis is completed,
+#   the Insight Attribution Engine is invoked.
+# - The attribution output is added to the response JSON
+#   under a new key: 'insight_attribution'
+#
+# The response structure should now include:
+# {
+#   "fundamental_analysis": {...},
+#   "insight_attribution": {
+#       "primary_drivers": [...],
+#       "secondary_contributors": [...],
+#       "drag_factors": [...],
+#       "attribution_summary": "..."
+#   }
+# }
+#
+# Constraints:
+# - Do NOT modify the FundamentalAnalyzer
+# - Do NOT change existing response keys
+# - Attribution is additive only
+#
+# Logging:
+# - Log attribution generation start and completion
+#
+# IMPORTANT:
+# After implementation:
+# - Add backend attribution integration explanation in code_explanations/
+# - Add progress log entry in logs/
+# - Make a separate minimal log under the logs folder, under the reasoning_layer folder for just this step.

@@ -1,0 +1,49 @@
+# EquityLab Insight Attribution Engine
+#
+# Create a service that explains *why* a fundamental analysis
+# arrived at its conclusions by attributing impact to individual metrics.
+#
+# This service should:
+# - Accept the output of the FundamentalAnalyzer
+# - Analyze each metric's:
+#     - weight_applied
+#     - trend_direction
+#     - confidence_level
+#     - qualitative assessment (strength / weakness)
+#
+# Core Responsibilities:
+# 1. Compute an impact_score for each metric based on:
+#    - user-defined weight (0–100)
+#    - metric strength (positive / neutral / negative)
+#    - trend direction (improving / declining / stable)
+#
+# 2. Classify metrics into:
+#    - primary_drivers (high positive impact)
+#    - secondary_contributors (moderate impact)
+#    - drag_factors (negative impact)
+#
+# 3. Generate human-readable reasoning for each classification.
+#
+# Output Requirements:
+# Return a structured dictionary containing:
+# - driver_breakdown (ranked list with impact scores)
+# - primary_drivers (list with reasons)
+# - secondary_contributors (list with reasons)
+# - drag_factors (list with reasons)
+# - attribution_summary (analyst-style paragraph)
+#
+# Constraints:
+# - Do NOT re-run any financial calculations
+# - Do NOT introduce randomness
+# - Do NOT generate buy/sell recommendations
+#
+# Design philosophy:
+# - Teach prioritization and trade-offs
+# - Make reasoning auditable and understandable
+# - This engine is central to EquityLab's learning USP
+#
+# IMPORTANT:
+# After implementation:
+# - Add service explanation in code_explanations/
+# - Add progress log entry in logs/
+# - Make a separate minimal log under the logs folder, under the reasoning_layer folder for just this step.

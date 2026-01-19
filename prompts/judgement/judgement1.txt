@@ -1,0 +1,170 @@
+# 🧠 Copilot Scaffold Prompts — Sprint 3.0
+## Judgment Synthesis & Analyst Reasoning Layer
+
+==================================================
+SUB-PROMPT 0 — GLOBAL CONTEXT (READ FIRST)
+==================================================
+
+You are working on **EquityLab**, an educational investment analysis platform.
+
+The system already includes:
+- Fundamental analysis + attribution
+- Technical analysis + attribution
+- Signal alignment
+- Progressive disclosure (Sprint 2.1)
+- Inference scaffolding & cognitive bridges (Sprint 2.2)
+
+Core philosophy:
+- Teach **how analysts think**
+- NEVER tell users **what to do**
+- No buy/sell/hold language
+- No predictions or recommendations
+- No backend changes
+
+This sprint is **frontend-only**.
+
+--------------------------------------------------
+ABSOLUTE NON-GOALS
+--------------------------------------------------
+❌ No backend services  
+❌ No new analytics or indicators  
+❌ No API changes  
+❌ No storing user input  
+❌ No AI-generated opinions  
+❌ No advice or outcomes  
+
+==================================================
+SUB-PROMPT 1 — SECTION CREATION
+Purpose: Add the final synthesis container
+==================================================
+
+Create a **new final section** rendered AFTER Signal Alignment.
+
+Section title:
+🎓 **Analyst Judgment Workspace**
+
+Rules:
+- This must be the LAST section in the analysis flow
+- Use the same layout conventions as prior sections
+- Visually quieter than analysis sections
+- No collapsible wrapper for the section itself
+
+This section represents:
+> The transition from analysis → independent judgment
+
+==================================================
+SUB-PROMPT 2 — JUDGMENT FRAMING (SYSTEM-GENERATED)
+Purpose: Neutral synthesis of trade-offs
+==================================================
+
+Inside the Analyst Judgment Workspace, add a **Judgment Framing block**.
+
+Requirements:
+- Bullet points only
+- No conclusions
+- No advice
+- Explicit uncertainty
+- Neutral professional tone
+
+Structure (adapt wording, preserve intent):
+
+🧩 Analyst Judgment Framing
+
+Based on the analysis so far:
+
+• Strongest supporting signals:
+  – [Signal name] — why it matters
+  – [Signal name]
+
+• Key offsets or tensions:
+  – [Conflicting signal or risk]
+  – [Uncertainty or limitation]
+
+• Current balance of evidence:
+  – Fundamentals dominant / Technicals dominant / Mixed
+
+• Confidence level of this picture:
+  – High / Medium / Low (with explanation)
+
+Use already-rendered data only.
+Do NOT infer new analytics.
+
+==================================================
+SUB-PROMPT 3 — SCENARIO THINKING PROMPTS
+Purpose: Teach conditional reasoning
+==================================================
+
+Below the Judgment Framing block, add **3–4 reflective questions**.
+
+Rules:
+- Questions only
+- Neutral language
+- Encourage “what would change my view?” thinking
+- No outcomes, no advice
+
+Example patterns (adapt dynamically):
+- “If margins weaken next quarter, which part of this analysis breaks first?”
+- “If price momentum reverses while fundamentals remain strong, how would that affect your view?”
+- “Which signal here would you rely on last, and why?”
+- “What new information would most challenge the current balance of evidence?”
+
+Label this section clearly:
+🧠 **Scenario Thinking Prompts**
+
+==================================================
+SUB-PROMPT 4 — USER JUDGMENT ARTICULATION (OPTIONAL)
+Purpose: Practice forming an opinion
+==================================================
+
+Add an OPTIONAL free-text area.
+
+Label:
+✍️ **Your Take (Optional)**
+
+Prompt text:
+“In 3–5 lines, describe your current view.
+What convinces you most? What concerns you most?”
+
+Rules:
+- Do NOT store input
+- Do NOT analyze input
+- Do NOT respond to input
+- Do NOT prefill or guide content
+- This is practice, not evaluation
+
+Make it visually calm and non-dominant.
+
+==================================================
+SUB-PROMPT 5 — UX & LANGUAGE CHECK
+Purpose: Enforce cognitive safety
+==================================================
+
+Before finishing, verify:
+
+- No buy / sell / hold language
+- No “should”, “recommend”, “suggest”
+- No price targets or predictions
+- No authority tone
+- No backend references
+- Progressive disclosure patterns remain intact
+- User agency is preserved
+
+==================================================
+SUB-PROMPT 6 — FINAL SELF-CHECK (MANDATORY)
+==================================================
+
+Confirm explicitly before stopping:
+
+[ ] Frontend-only changes  
+[ ] No analytics added  
+[ ] Judgment workspace is final section  
+[ ] Language is neutral and interrogative  
+[ ] User is guided, not directed  
+
+==================================================
+BEGIN IMPLEMENTATION
+==================================================
+
+Implement sub-prompts in order.
+Do NOT skip steps.
+Stop if rendering breaks at any stage.

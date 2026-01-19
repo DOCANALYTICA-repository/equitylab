@@ -1,0 +1,42 @@
+# EquityLab Data Normalizer & Snapshot Service
+#
+# Create a service responsible for:
+# - Normalizing raw stock data fetched from Yahoo Finance
+# - Creating a clean, explainable snapshot of data used for analysis
+#
+# This service should:
+# 1. Accept raw data returned by the DataFetcher service
+# 2. Normalize:
+#    - Price history:
+#        - Ensure datetime index
+#        - Standard column names (open, high, low, close, volume)
+#        - Sort chronologically
+#    - Financial statements:
+#        - Transpose where required
+#        - Standardize column naming
+#        - Ensure numeric types
+#        - Handle missing values explicitly
+# 3. Create a snapshot object containing:
+#    - ticker
+#    - fetch timestamp
+#    - normalized price data
+#    - normalized income statement
+#    - normalized balance sheet
+#    - normalized cash flow
+#    - metadata (currency, exchange if available)
+#
+# Requirements:
+# - No analysis or scoring logic
+# - Clear logging for each normalization step
+# - Deterministic behavior
+# - Clean, readable code with docstrings and type hints
+#
+# Design philosophy:
+# - This snapshot represents the "source of truth" for analysis
+# - Future explainability depends on this layer
+#
+# IMPORTANT:
+# After implementation:
+# - Add service explanation in code_explanations/
+# - Add progress log entry in logs/
+# - Make a separate minimal log under the logs folder for just this step.

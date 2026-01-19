@@ -1,0 +1,50 @@
+We are starting Sprint 2.2 — Inference Scaffolding for EquityLab.
+
+Objective:
+Help users move from understanding analysis sections to forming their own initial judgment — without giving recommendations or predictions.
+
+Rules:
+- Do NOT add buy/sell/hold language
+- Do NOT add new analytics or indicators
+- Do NOT modify backend logic
+- Focus ONLY on wording, UI structure, and cognitive guidance
+
+Sprint 2.2 Requirements:
+
+1. Add an “Inference Anchor” block at the end of:
+   - Fundamental Analysis
+   - Technical Analysis
+   - Signal Alignment
+   
+   This block should:
+   - Be 1–2 sentences
+   - Offer a neutral thinking starting point
+   - Use analyst-style language
+   - Never suggest an action
+
+2. Add cross-section bridges:
+   - After fundamental analysis, guide the user toward technical confirmation
+   - After technical analysis, guide the user toward alignment and risk interpretation
+   - Use phrases like:
+     “The next question analysts ask…”
+     “At this stage, attention usually shifts to…”
+
+3. Improve metric role clarity:
+   - Make metric tags (driver / contributor / drag) dynamic where possible
+   - Explain why a metric is classified as such in simple language
+   - Keep explanations short and collapsible
+
+4. Maintain progressive disclosure:
+   - Inference anchors visible by default
+   - Deeper explanations hidden behind toggles
+
+Process:
+- Implement changes incrementally
+- After each logical change:
+  - Update code_explanations/
+  - Update logs/
+- Do not refactor existing UI patterns
+- Preserve visual themes and hierarchy
+
+Start with:
+- Adding inference anchors to Fundamental Analysis

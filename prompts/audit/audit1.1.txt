@@ -1,0 +1,142 @@
+Perform a complete forensic diagnosis of the technical analysis pipeline and fix all remaining failures.
+
+This is a debugging and verification task, not feature development.
+
+Part 1: End-to-End Execution Trace
+
+Trace the full execution path for technical analysis starting from:
+
+/run-analysis route
+
+through TechnicalAnalyzer.analyze()
+
+through each indicator:
+
+Moving Averages
+
+RSI
+
+Trend Assessment
+
+through Technical Attribution
+
+through Signal Alignment
+
+For each step, identify:
+
+input data received
+
+assumptions made
+
+failure conditions
+
+return values
+
+Part 2: Instrumentation (MANDATORY)
+
+Add temporary, explicit debug logging at:
+
+Entry and exit of TechnicalAnalyzer.analyze()
+
+Before and after:
+
+SMA calculation
+
+RSI calculation
+
+Trend assessment
+
+Any except block that returns unavailable
+
+Before returning technical results
+
+Logs must include:
+
+data shape
+
+min/max values
+
+NaN counts
+
+computed indicator values
+
+Part 3: Identify ALL Failure Causes
+
+For each indicator, answer:
+
+Under what exact conditions does it return unavailable?
+
+Are those conditions valid for liquid NSE stocks?
+
+Is any exception being swallowed?
+
+If logic is overly strict or incorrect, fix it.
+
+Part 4: Fixes (Strict Constraints)
+
+Do NOT refactor architecture
+
+Do NOT change DataFetcher or DataNormalizer
+
+Fix only:
+
+faulty assumptions
+
+incorrect thresholds
+
+incorrect NaN handling
+
+incorrect rolling window logic
+
+incorrect index usage
+
+Ensure:
+
+SMA requires only 50 / 200 rows, not contiguous non-NaNs
+
+RSI handles zero-loss periods safely
+
+Trend logic handles timezone-aware indices correctly
+
+Part 5: Verification (MANDATORY)
+
+Run technical analysis for:
+
+ITC.NS
+
+RELIANCE.NS
+
+TCS.NS
+
+Confirm explicitly in code comments/logs:
+
+SMA values are computed
+
+RSI is finite and within [0, 100]
+
+Trend is not unavailable
+
+Technical Attribution is generated
+
+Signal Alignment consumes technical stance
+
+Deliverables
+
+After implementation:
+
+Add a detailed forensic log in logs/
+
+Add a root cause analysis document in code_explanations/
+
+List each issue found
+
+Why it caused failure
+
+How it was fixed
+
+Clearly state whether Sprint 1.1 is now complete
+
+⚠️ IMPORTANT:
+If technical analysis still fails for any of the three stocks, do NOT claim completion.
+
+Reminder: Add progress logs to the logs folder and code explanations to the code_explanations folder.
