@@ -25,7 +25,12 @@ def create_app():
     Returns:
         Flask: Configured Flask application instance
     """
-    app = Flask(__name__)
+    app = Flask(
+        __name__,
+        static_folder='static',
+        static_url_path='/static',
+        template_folder='templates'
+    )
     
     # Basic configuration
     app.config['SECRET_KEY'] = 'dev-secret-key-change-in-production'
