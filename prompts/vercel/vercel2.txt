@@ -1,0 +1,17 @@
+You are deploying a Flask app on Vercel and it is failing at runtime with:
+TypeError: issubclass() arg 1 must be a class
+
+Fix the deployment by:
+1. Creating api/index.py as the Vercel entry point
+2. Ensuring it exports a Flask app instance named `app`
+3. Refactoring the existing Flask app if needed (factory or direct)
+4. Ensuring compatibility with Vercel’s Flask runtime
+
+Do NOT change application logic.
+Do NOT add async frameworks.
+Only fix deployment structure.
+
+Show the final file structure and code.
+
+The error in vercel logs:
+2026-01-19 02:54:56.577 [error] Traceback (most recent call last): File "/var/task/vc__handler__python.py", line 463, in <module> if not issubclass(base, BaseHTTPRequestHandler): ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ TypeError: issubclass() arg 1 must be a class Python process exited with exit status: 1. The logs above can help with debugging the issue.
