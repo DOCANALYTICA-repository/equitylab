@@ -1,0 +1,16 @@
+Prepare this Flask project for deployment on Vercel.
+Create all required files and ensure compatibility with Vercel’s Python serverless runtime.
+
+Specifically:
+
+Create api/index.py that correctly exposes the Flask app as a serverless handler.
+
+Create vercel.json with proper build and routing configuration for Flask.
+
+Ensure requirements.txt exists and includes all runtime dependencies.
+
+Verify static files (/static) and templates render correctly on Vercel.
+
+Do not break local development.
+
+After implementation, briefly state what was added/changed and confirm the project is Vercel-ready.
