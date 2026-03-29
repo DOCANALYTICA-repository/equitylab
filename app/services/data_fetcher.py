@@ -15,6 +15,8 @@ import pandas as pd
 from typing import Dict, Optional, Any
 from datetime import datetime, timedelta
 
+from app.extensions import cache
+
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -249,9 +251,11 @@ class DataFetcher:
 
 
 # Convenience function for quick access
+@cache.memoize(timeout=3600)
 def fetch_stock_data(ticker: str) -> Dict[str, Any]:
     """
     Convenience function to fetch stock data without creating a DataFetcher instance.
+    Cached via Redis for 1 hour to prevent Yahoo Finance API rate limits and speed up response times.
     
     Args:
         ticker (str): Stock ticker symbol (e.g., 'RELIANCE.NS')

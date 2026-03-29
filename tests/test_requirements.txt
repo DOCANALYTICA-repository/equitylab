@@ -1,0 +1,11 @@
+# UI/UX Testing Requirements
+# Install with: pip3 install -r tests/test_requirements.txt
+
+# Core testing framework
+unittest2>=1.1.0
+
+# Selenium for browser automation
+selenium>=4.15.0
+
+# Additional utilities
+requests>=2.31.0

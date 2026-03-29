@@ -1,0 +1,23 @@
+Replace reflection questions with evaluated micro-quizlets:
+
+1. For each major section (Industry, Fundamentals, Technical):
+   - Add 1–3 multiple-choice quiz questions
+   - Questions must test understanding, not facts
+
+2. Quiz behavior:
+   - User selects an option
+   - Immediate feedback shown (correct/incorrect)
+   - Short explanation of WHY
+
+3. Store results per user:
+   - Attempted
+   - Correct / Incorrect
+
+4. UI rules:
+   - Quizzes appear at the END of a section
+   - Clean, minimal, non-intrusive design
+   - No modal popups
+
+5. Remove all existing free-text reflection questions
+
+Goal: Make EquityLab feel interactive and educational, not passive.

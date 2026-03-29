@@ -1,0 +1,33 @@
+We have a critical UI bug: only / and /app are styled correctly. 
+All other routes (/learn, /dashboard, /profile, /login, /register) render as unstyled HTML with unreadable text.
+
+TASK:
+1. Create a shared Jinja base template: templates/base.html
+   - Include:
+     - custom.css
+     - auth-components.css
+     - Bootstrap (if used)
+     - navbar include
+     - data-theme handling for dark mode
+   - Define {% block content %}{% endblock %}
+
+2. Refactor ALL templates (landing.html, index.html, learn.html, dashboard.html, profile.html, login.html, register.html)
+   - Make them extend base.html
+   - Remove duplicate <head>, <body>, and CSS imports
+
+3. Ensure:
+   - Dark mode CSS variables apply globally
+   - Text colors always use CSS variables (never hardcoded light colors)
+   - No page renders without custom.css loaded
+
+4. Add a temporary debug helper:
+   - Add a visible badge in base.html saying “CSS Loaded” to confirm it renders on all pages
+   - Remove it after confirmation
+
+5. Verify:
+   - /learn renders styled cards
+   - Navbar styling is consistent everywhere
+   - No white-on-white or low-contrast text remains
+
+Do NOT add new features.
+Focus only on fixing global styling consistency and readability.

@@ -4,4 +4,4 @@ venv/
 .env.*
 *.sqlite3
 *.db
-.pytest_cache/
+.pytest_cache/user_progress.json

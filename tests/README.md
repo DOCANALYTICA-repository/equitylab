@@ -153,6 +153,52 @@ exit $TEST_RESULT
 
 ---
 
+## UI/UX Testing (NEW)
+
+**See full documentation:** [UI_UX_TESTING_GUIDE.md](UI_UX_TESTING_GUIDE.md)
+
+### Quick Start
+
+**1. Install test dependencies:**
+```bash
+pip3 install -r tests/test_requirements.txt
+```
+
+**2. Run automated UI/UX tests:**
+```bash
+# Ensure Flask server is running first
+python3 tests/test_ui_ux.py
+```
+
+**3. Run manual testing checklist:**
+```bash
+python3 tests/test_ui_ux_manual.py
+```
+
+### What's Tested
+
+- ✅ **Onboarding & User Guidance** (13 tests)
+  - First-time user modal, help icons, keyboard shortcuts
+  
+- ✅ **Form Validation & Input** (15 tests)
+  - Real-time validation, autocomplete, recent searches
+  
+- ✅ **Interactivity** (12 tests)
+  - Tooltips, copy-to-clipboard, collapsible sections
+  
+- ✅ **Accessibility** (16 tests)
+  - ARIA labels, keyboard navigation, screen readers, WCAG 2.1
+  
+- ✅ **Mobile Responsiveness** (14 tests)
+  - Touch controls, swipe gestures, responsive layout
+  
+- ✅ **Progressive Disclosure** (13 tests)
+  - Quick summaries, collapsible content, information hierarchy
+
+**Total: 96 comprehensive UI/UX tests**
+
+---
+
 **Note:** Tests require real API calls to Yahoo Finance, so results may vary based on:
 - Internet connectivity
 - API availability
@@ -160,3 +206,4 @@ exit $TEST_RESULT
 - Market hours
 
 For offline testing, consider mocking the data_fetcher service.
+

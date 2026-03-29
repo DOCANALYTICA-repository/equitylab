@@ -1,0 +1,85 @@
+TASK: Refactor and format the Analysis Output UI for EquityLab to be visually structured, readable, and production-ready.
+
+GOAL:
+Transform the raw analysis text output into a clean, scannable, and visually appealing layout using the existing Tailwind CSS design system. The analysis must remain fully functional, readable in dark mode, and suitable for long-form educational content.
+
+SCOPE:
+- Apply ONLY UI/UX and formatting changes
+- Do NOT alter business logic, analysis content, or data flow
+- Do NOT reintroduce Bootstrap or inline styles
+- Use Tailwind utility classes and existing semantic tokens only
+
+REQUIREMENTS:
+
+1. STRUCTURE THE ANALYSIS OUTPUT
+   - Break the analysis into clear sections using semantic containers:
+     • Header (Ticker, timestamp, lenses used)
+     • Navigation/Breadcrumb (Context → Analysis → Synthesis → Judgment)
+     • Section blocks (Industry Context, Fundamentals, Technicals, Alignment, Judgment)
+   - Each section must be wrapped in a visually distinct card/container.
+
+2. TYPOGRAPHY & READABILITY
+   - Use a clear hierarchy:
+     • Section titles: large, bold, high-contrast
+     • Subsections: medium weight
+     • Body text: readable line-height (leading-relaxed)
+   - Limit line width (max-w-prose or max-w-3xl) for long text blocks.
+   - Convert long paragraphs into bullet lists where appropriate.
+
+3. VISUAL CALLOUTS & EMPHASIS
+   - Highlight key values (e.g., margins, cyclicality, capital intensity) using badges or pill components.
+   - Use subtle background panels for:
+     • Industry characteristics
+     • Key value drivers
+     • Prompt/reflection questions
+   - Use icons or emojis sparingly for section cues (already present).
+
+4. PROMPTS & QUESTIONS
+   - Render “Industry Context Prompts” as a distinct callout section:
+     • Softer background
+     • Clear heading
+     • Bullet list of questions
+   - Ensure strong contrast and spacing for easy reading.
+
+5. RESPONSIVENESS & UX
+   - Ensure layout works on desktop and mobile.
+   - Use vertical spacing (space-y-*) to avoid visual clutter.
+   - Ensure scrolling is smooth and sections are visually separated.
+
+6. ACCESSIBILITY & DARK MODE
+   - Ensure WCAG AA contrast using existing Tailwind color tokens.
+   - No hardcoded colors.
+   - All text must be readable against dark backgrounds.
+   - Avoid overly low-opacity text.
+
+7. FUNCTIONALITY SAFETY
+   - Preserve all dynamic rendering hooks and JS-driven content.
+   - Do NOT remove or rename IDs or classes used by JavaScript unless replaced safely.
+   - Ensure analysis still renders fully after refactor.
+
+8. TESTING & VALIDATION
+   - Manually verify:
+     • Analysis renders correctly
+     • No content is hidden or clipped
+     • Dark mode readability
+     • Mobile layout
+   - Add/update a UI validation test if applicable.
+
+9. LOGGING
+   - Log all UI/UX changes under:
+     /logs/uiux/analysis_output_formatting.log
+   - Include:
+     • Timestamp
+     • Files modified
+     • Summary of changes
+     • Validation steps performed
+
+OUTPUT EXPECTATION:
+A polished, structured analysis view that feels like a professional research report:
+- Easy to scan
+- Visually calm
+- Educational
+- Zero layout or readability issues
+- Fully production-ready
+
+Do not stop halfway. Implement completely and verify before finishing.

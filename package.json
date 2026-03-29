@@ -1,0 +1,11 @@
+{
+  "name": "equitylab",
+  "version": "1.0.0",
+  "description": "EquityLab build system",
+  "scripts": {
+    "build": "esbuild app/static/js/main.js --bundle --minify --outfile=app/static/dist/bundle.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.20.0"
+  }
+}

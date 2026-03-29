@@ -1,0 +1,66 @@
+<!-- Navigation Bar Component - Tailwind -->
+<nav class="bg-dark-surface border-b border-dark-border sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+            <!-- Brand -->
+            <a href="{{ url_for('landing') }}" class="flex items-center space-x-2 text-text-primary hover:text-accent-fundamental no-underline transition-colors">
+                <span class="text-2xl">📊</span>
+                <span class="text-xl font-bold">EquityLab</span>
+            </a>
+            
+            <!-- Navigation Links -->
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="{{ url_for('landing') }}" class="text-text-secondary hover:text-text-primary transition-colors no-underline {% if request.endpoint == 'landing' %}text-accent-fundamental font-semibold{% endif %}">Home</a>
+                <a href="{{ url_for('index') }}" class="text-text-secondary hover:text-text-primary transition-colors no-underline {% if request.endpoint == 'index' %}text-accent-fundamental font-semibold{% endif %}">Analysis</a>
+                <a href="{{ url_for('learn') }}" class="text-text-secondary hover:text-text-primary transition-colors no-underline {% if request.endpoint == 'learn' %}text-accent-fundamental font-semibold{% endif %}">Learn</a>
+                
+                {% if user %}
+                <a href="{{ url_for('dashboard') }}" class="text-text-secondary hover:text-text-primary transition-colors no-underline {% if request.endpoint == 'dashboard' %}text-accent-fundamental font-semibold{% endif %}">Dashboard</a>
+                <a href="{{ url_for('profile') }}" class="text-text-secondary hover:text-text-primary transition-colors no-underline {% if request.endpoint == 'profile' %}text-accent-fundamental font-semibold{% endif %}">Profile</a>
+                {% endif %}
+            </div>
+            
+            <!-- Actions -->
+            <div class="flex items-center space-x-4">
+                {% if user %}
+                <span class="text-text-secondary text-sm hidden sm:inline">{{ user.username }}</span>
+                <a href="{{ url_for('logout') }}" class="btn btn-secondary btn-sm no-underline">Logout</a>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-secondary btn-sm no-underline">Login</a>
+                <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm no-underline">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Flash Messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 space-y-2">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} flex items-center justify-between" role="alert">
+            <span>{{ message }}</span>
+            <button type="button" class="text-text-primary hover:text-text-secondary ml-4" onclick="this.parentElement.remove()" aria-label="Close">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+{% endwith %}
+
+<script>
+// Dark mode locked - Tailwind
+document.addEventListener('DOMContentLoaded', function() {
+    const html = document.documentElement;
+    html.classList.add('dark');
+    
+    // Auto-dismiss flash messages after 5 seconds
+    setTimeout(() => {
+        document.querySelectorAll('.alert').forEach(alert => {
+            alert.style.opacity = '0';
+            alert.style.transition = 'opacity 300ms';
+            setTimeout(() => alert.remove(), 300);
+        });
+    }, 5000);
+});
+</script>

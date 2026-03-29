@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Learn - EquityLab{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-dark-page py-8">
+    <div class="max-w-6xl mx-auto px-4">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-text-primary mb-3">Learning Hub</h1>
+            <p class="text-xl text-text-secondary">Master stock analysis concepts through interactive quizzes</p>
+        </div>
+        
+        <!-- Quiz Categories -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+            {% for category_key, category in categories.items() %}
+            <div class="bg-dark-surface border border-dark-border rounded-lg p-6">
+                <div class="flex items-start justify-between mb-3">
+                    <h3 class="text-xl font-semibold text-text-primary">{{ category.name }}</h3>
+                    <span class="px-3 py-1 rounded-full text-xs font-medium 
+                        {% if category.difficulty.lower() == 'beginner' %}bg-green-900 text-green-300
+                        {% elif category.difficulty.lower() == 'intermediate' %}bg-yellow-900 text-yellow-300
+                        {% else %}bg-red-900 text-red-300{% endif %}">
+                        {{ category.difficulty }}
+                    </span>
+                </div>
+                
+                <p class="text-text-secondary mb-4">{{ category.description }}</p>
+                
+                <div class="flex items-center gap-4 mb-4 text-sm text-text-muted">
+                    <span class="flex items-center gap-1">
+                        <span>📝</span>
+                        <span>{{ category.questions }} Questions</span>
+                    </span>
+                    
+                    {% if user and category_key in performance %}
+                    <span class="flex items-center gap-1">
+                        <span>✅</span>
+                        <span>{{ performance[category_key].accuracy }}%</span>
+                    </span>
+                    <span class="flex items-center gap-1">
+                        <span>🔄</span>
+                        <span>{{ performance[category_key].attempts }}</span>
+                    </span>
+                    {% endif %}
+                </div>
+                
+                <a href="{{ url_for('quiz', topic=category_key, difficulty=category.difficulty.lower()) }}" 
+                   class="block w-full bg-accent-fundamental text-white text-center px-4 py-2 rounded-lg font-medium hover:bg-blue-600 transition-colors">
+                    Take Quiz
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- How It Works -->
+        <div class="bg-dark-surface border border-dark-border rounded-lg p-8">
+            <h3 class="text-2xl font-semibold text-text-primary mb-6">How Quizzes Work</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="text-center">
+                    <div class="text-4xl mb-3">🎯</div>
+                    <h4 class="text-lg font-semibold text-text-primary mb-2">Contextual Learning</h4>
+                    <p class="text-text-secondary">Quizzes appear within analysis sections for immediate application</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="text-4xl mb-3">💡</div>
+                    <h4 class="text-lg font-semibold text-text-primary mb-2">Instant Feedback</h4>
+                    <p class="text-text-secondary">Get immediate explanations for both correct and incorrect answers</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="text-4xl mb-3">📈</div>
+                    <h4 class="text-lg font-semibold text-text-primary mb-2">Track Progress</h4>
+                    <p class="text-text-secondary">{% if user %}Your performance is tracked on your dashboard{% else %}Sign up to track your progress{% endif %}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

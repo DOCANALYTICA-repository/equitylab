@@ -1,0 +1,169 @@
+You are performing a FULL UI/UX REMODEL of an existing, production-ready web application that currently suffers from CSS conflicts, contrast bugs, overflow issues, and brittle Bootstrap overrides.
+
+THIS IS NOT A VISUAL EXPERIMENT.
+THIS IS A STABILITY + UX + ACCESSIBILITY REBUILD.
+
+========================
+CORE OBJECTIVES (MANDATORY)
+========================
+
+1. REMOVE BOOTSTRAP ENTIRELY
+   - Remove all Bootstrap CSS and JS imports from every template
+   - Remove all Bootstrap utility classes from HTML and JS render functions
+   - Do NOT retain Bootstrap-compatible patterns or naming
+
+2. REPLACE STYLING SYSTEM COMPLETELY
+   - Use Tailwind CSS as the ONLY styling system
+   - No global CSS inheritance
+   - No implicit text colors
+   - No framework conflicts
+   - Dark mode MUST be first-class and deterministic
+
+3. UI MUST BE:
+   - Fully readable in light and dark modes
+   - WCAG AA contrast compliant (minimum 4.5:1 for text)
+   - Explicit in color usage (no relying on browser defaults)
+   - Free of overflow, clipping, or layout spill issues
+   - Visually polished but conservative (production-grade, not flashy)
+
+4. UX MUST BE:
+   - Intuitive for first-time users
+   - Consistent across pages
+   - State-aware (loading, empty, error, success)
+   - Keyboard accessible
+   - Screen-reader friendly
+
+5. FUNCTIONALITY MUST NOT BREAK
+   - All existing business logic must continue to work
+   - No regression in forms, APIs, or dynamic rendering
+   - UI refactor must be non-destructive to backend logic
+
+========================
+TECH STACK TO USE
+========================
+
+- Tailwind CSS (utility-first, no custom global CSS)
+- Headless UI (for accessible components: toggles, modals, dropdowns)
+- Native CSS transitions OR Motion (opacity/transform only)
+- No inline styles
+- No legacy CSS reuse
+
+========================
+DESIGN SYSTEM RULES
+========================
+
+1. THEME CONTROL
+   - Implement theme switching via `class="dark"` on <html>
+   - All colors must be semantic tokens (bg, surface, text, muted, accent, warning, danger)
+   - No hardcoded hex values outside Tailwind config
+
+2. TEXT VISIBILITY (CRITICAL)
+   - Every text-bearing element MUST explicitly declare a text color
+   - No reliance on inheritance
+   - No same-color text/background combinations
+   - Validate contrast programmatically
+
+3. LAYOUT RULES
+   - No fixed widths for content blocks
+   - All components must be responsive by default
+   - Sliders, checkboxes, toggles MUST stay inside containers
+   - No negative margins
+   - No overflow hidden unless intentional
+
+4. COMPONENTIZATION
+   Build reusable components:
+   - AppShell
+   - Navbar
+   - PageSection
+   - MetricCard
+   - ToggleRow
+   - SliderRow
+   - Button (primary, secondary, danger)
+   - Alert (info, warning, error, success)
+   - LoadingSkeleton
+   - EmptyState
+
+========================
+UX & INTERACTION REQUIREMENTS
+========================
+
+- Add subtle transitions:
+  - hover: background-color, box-shadow
+  - state change: opacity, transform
+  - loading: skeleton shimmer
+- Respect `prefers-reduced-motion`
+- No layout-shifting animations
+- Clear focus states for keyboard navigation
+
+========================
+TESTING REQUIREMENTS (MANDATORY)
+========================
+
+Create automated tests to validate:
+
+1. FUNCTIONALITY
+   - Forms submit correctly
+   - Dynamic rendering still works
+   - API responses display correctly
+   - Error states render safely
+
+2. UI INTEGRITY
+   - No text color equals background color
+   - No horizontal overflow on any viewport
+   - Components stay within containers
+   - Dark and light modes render correctly
+
+3. ACCESSIBILITY
+   - All inputs have labels
+   - Focus order is logical
+   - ARIA attributes present where required
+   - Keyboard navigation works end-to-end
+
+4. REGRESSION SAFETY
+   - Snapshot tests for key pages
+   - Visual diff tolerance documented
+
+========================
+LOGGING REQUIREMENTS (MANDATORY)
+========================
+
+For EVERY meaningful change made:
+
+- Create a log entry under:
+  /logs/uiux/
+
+- Logs must include:
+  - Timestamp
+  - File(s) modified
+  - Type of change (UI, UX, Accessibility, Refactor, Bug Fix)
+  - Reason for change
+  - Risk assessment (Low / Medium / High)
+  - How it was tested
+
+Example log file naming:
+  uiux-YYYY-MM-DD-HHMM.md
+
+========================
+DELIVERABLES
+========================
+
+1. Fully rebuilt UI with Tailwind
+2. Bootstrap completely removed
+3. No CSS conflicts or overrides
+4. Clean, readable, accessible UI in light & dark modes
+5. All functionality preserved
+6. Automated tests added and passing
+7. Detailed UI/UX change logs created
+
+========================
+NON-NEGOTIABLE RULES
+========================
+
+- Do NOT stop halfway
+- Do NOT leave TODOs
+- Do NOT break functionality
+- Do NOT introduce visual regressions
+- Do NOT assume defaults
+- Do NOT prioritize aesthetics over correctness
+
+Proceed methodically, validate at every step, and only conclude once the application is visually stable, functionally correct, accessible, and production-ready.

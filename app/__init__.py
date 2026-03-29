@@ -2,9 +2,18 @@
 EquityLab - Flask Application Factory
 A data-driven web application for explainable stock analysis in Indian markets.
 """
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, session, redirect, url_for, flash
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta
+import uuid
+import json
+import os
+
+# Import database and models
+from app.models import db, User, UserProgress, QuizAttempt, AnalysisHistory
+
+# Import extensions
+from app.extensions import cache, make_celery
 
 # Import analysis services
 from app.services.data_fetcher import fetch_stock_data
@@ -16,6 +25,7 @@ from app.services.signal_aligner import align_signals
 from app.services.industry_analyzer import analyze_industry
 from app.services.industry_company_attributor import classify_industry_company_attribution
 from app.services.current_affairs_context import get_current_affairs_context
+from app.services.quiz_generator import QuizGenerator
 
 
 def create_app():
@@ -33,20 +43,404 @@ def create_app():
     )
     
     # Basic configuration
-    app.config['SECRET_KEY'] = 'dev-secret-key-change-in-production'
+    app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-secret-key-change-in-production')
     app.config['DEBUG'] = True
+    app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0  # Disable caching in development
+    
+    # Database configuration
+    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///equitylab.db'
+    app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    
+    # Initialize database
+    db.init_app(app)
+    
+    # Create tables
+    with app.app_context():
+        db.create_all()
+        
+    # Configure Celery
+    app.config['broker_url'] = 'redis://localhost:6379/0'
+    app.config['result_backend'] = 'redis://localhost:6379/1'
+    celery = make_celery(app)
+    
+    # Configure Cache
+    app.config['CACHE_TYPE'] = 'RedisCache'
+    app.config['CACHE_REDIS_URL'] = 'redis://localhost:6379/2'
+    app.config['CACHE_DEFAULT_TIMEOUT'] = 3600
+    cache.init_app(app)
     
     # Configure logging
     logging.basicConfig(level=logging.INFO)
     logger = logging.getLogger(__name__)
     
-    # Homepage route - renders the main analysis form
+    # Helper functions for authentication and user management
+    def get_current_user():
+        """Get current logged-in user or None"""
+        if 'user_id' in session:
+            return User.query.get(session['user_id'])
+        return None
+    
+    def login_user(user):
+        """Log in a user"""
+        session['user_id'] = user.id
+        session['username'] = user.username
+        session['authenticated'] = True
+        user.last_login = datetime.utcnow()
+        db.session.commit()
+    
+    def logout_user():
+        """Log out current user"""
+        session.clear()
+    
+    def get_or_create_progress(user_id):
+        """Get or create user progress record"""
+        progress = UserProgress.query.filter_by(user_id=user_id).first()
+        if not progress:
+            progress = UserProgress(user_id=user_id)
+            db.session.add(progress)
+            db.session.commit()
+        return progress
+    
+    def track_analysis(user_id, ticker, company_name=''):
+        """Track an analysis run"""
+        # Update progress
+        progress = get_or_create_progress(user_id)
+        progress.analyses_run += 1
+        
+        # Add to history
+        history = AnalysisHistory(
+            user_id=user_id,
+            ticker=ticker,
+            company_name=company_name
+        )
+        db.session.add(history)
+        db.session.commit()
+    
+    def track_section_visit(user_id, section_id):
+        """Track section visit"""
+        progress = get_or_create_progress(user_id)
+        progress.add_section_visited(section_id)
+        db.session.commit()
+    
+    def get_user_stats(user_id):
+        """Get user statistics"""
+        progress = get_or_create_progress(user_id)
+        return {
+            'analyses_run': progress.analyses_run,
+            'sections_visited': progress.get_sections_visited(),
+            'quiz_attempts': progress.quiz_total_attempts,
+            'quiz_accuracy': progress.get_quiz_accuracy()
+        }
+    
+    # ===================================================================
+    # AUTHENTICATION ROUTES
+    # ===================================================================
+    
+    @app.route('/register', methods=['GET', 'POST'])
+    def register():
+        """User registration"""
+        if request.method == 'POST':
+            username = request.form.get('username', '').strip()
+            password = request.form.get('password', '')
+            email = request.form.get('email', '').strip()
+            
+            # Validation
+            if not username or not password:
+                flash('Username and password are required', 'danger')
+                return render_template('register.html')
+            
+            if len(username) < 3:
+                flash('Username must be at least 3 characters', 'danger')
+                return render_template('register.html')
+            
+            if len(password) < 6:
+                flash('Password must be at least 6 characters', 'danger')
+                return render_template('register.html')
+            
+            # Check if username exists
+            existing_user = User.query.filter_by(username=username).first()
+            if existing_user:
+                flash('Username already taken', 'danger')
+                return render_template('register.html')
+            
+            # Create user
+            user = User(username=username, email=email if email else None)
+            user.set_password(password)
+            db.session.add(user)
+            db.session.commit()
+            
+            # Create progress record
+            get_or_create_progress(user.id)
+            
+            # Log in the user
+            login_user(user)
+            
+            flash(f'Welcome to EquityLab, {username}!', 'success')
+            return redirect(url_for('index'))
+        
+        return render_template('register.html')
+    
+    @app.route('/login', methods=['GET', 'POST'])
+    def login():
+        """User login"""
+        if request.method == 'POST':
+            username = request.form.get('username', '').strip()
+            password = request.form.get('password', '')
+            
+            if not username or not password:
+                flash('Username and password are required', 'danger')
+                return render_template('login.html')
+            
+            user = User.query.filter_by(username=username).first()
+            
+            if user and user.check_password(password):
+                login_user(user)
+                flash(f'Welcome back, {username}!', 'success')
+                
+                # Redirect to next page or dashboard
+                next_page = request.args.get('next')
+                return redirect(next_page if next_page else url_for('dashboard'))
+            else:
+                flash('Invalid username or password', 'danger')
+        
+        return render_template('login.html')
+    
+    @app.route('/logout')
+    def logout():
+        """User logout"""
+        logout_user()
+        flash('You have been logged out', 'info')
+        return redirect(url_for('landing'))
+    
+    @app.route('/dashboard')
+    def dashboard():
+        """User dashboard - requires authentication"""
+        user = get_current_user()
+        if not user:
+            flash('Please log in to view your dashboard', 'warning')
+            return redirect(url_for('login'))
+        
+        # Get user statistics
+        progress = get_or_create_progress(user.id)
+        
+        # Get recent analyses
+        recent_analyses = AnalysisHistory.query.filter_by(user_id=user.id)\
+            .order_by(AnalysisHistory.run_at.desc())\
+            .limit(10)\
+            .all()
+        
+        # Calculate 30-day streak data
+        thirty_days_ago = datetime.utcnow() - timedelta(days=30)
+        activity_records = AnalysisHistory.query.filter(
+            AnalysisHistory.user_id == user.id,
+            AnalysisHistory.run_at >= thirty_days_ago
+        ).all()
+        
+        # Build activity map (YYYY-MM-DD -> count)
+        activity_map = {}
+        for record in activity_records:
+            day_str = record.run_at.strftime('%Y-%m-%d')
+            activity_map[day_str] = activity_map.get(day_str, 0) + 1
+            
+        # Generate list of last 30 dates for the grid
+        last_30_days = []
+        for i in range(29, -1, -1):
+            d = datetime.utcnow() - timedelta(days=i)
+            last_30_days.append(d.strftime('%Y-%m-%d'))
+            
+        # Get quiz statistics
+        total_quizzes = QuizAttempt.query.filter_by(user_id=user.id).count()
+        correct_quizzes = QuizAttempt.query.filter_by(user_id=user.id, is_correct=True).count()
+        
+        stats = {
+            'analyses_run': progress.analyses_run,
+            'sections_visited': progress.get_sections_visited(),
+            'sections_mastered': len(progress.get_sections_visited()),
+            'quiz_attempts': progress.quiz_total_attempts,
+            'quiz_accuracy': progress.get_quiz_accuracy(),
+            'recent_analyses': recent_analyses,
+            'activity_map': activity_map,
+            'last_30_days': last_30_days
+        }
+        
+        return render_template('dashboard.html', user=user, stats=stats)
+    
+    @app.route('/learn')
+    def learn():
+        """Learning hub with categorized quizzes"""
+        user = get_current_user()
+        
+        # Quiz data organized by category
+        quiz_categories = {
+            'industry': {
+                'name': 'Industry Analysis',
+                'difficulty': 'Beginner',
+                'questions': 2,
+                'description': 'Learn about industry context, cyclicality, and sector norms'
+            },
+            'fundamental': {
+                'name': 'Fundamental Metrics',
+                'difficulty': 'Beginner',
+                'questions': 3,
+                'description': 'Master P/E ratios, ROIC, revenue growth, and financial health'
+            },
+            'technical': {
+                'name': 'Technical Indicators',
+                'difficulty': 'Intermediate',
+                'questions': 2,
+                'description': 'Understand RSI, moving averages, and price patterns'
+            }
+        }
+        
+        # Get user's quiz performance if logged in
+        quiz_performance = {}
+        if user:
+            for category in quiz_categories.keys():
+                attempts = QuizAttempt.query.filter_by(user_id=user.id, section=category).count()
+                correct = QuizAttempt.query.filter_by(user_id=user.id, section=category, is_correct=True).count()
+                quiz_performance[category] = {
+                    'attempts': attempts,
+                    'correct': correct,
+                    'accuracy': round((correct / attempts * 100) if attempts > 0 else 0, 1)
+                }
+        
+        return render_template('learn.html', user=user, categories=quiz_categories, performance=quiz_performance)
+    
+    @app.route('/learn/quiz')
+    def quiz():
+        """Interactive quiz page"""
+        user = get_current_user()
+        topic = request.args.get('topic', 'fundamental')
+        difficulty = request.args.get('difficulty', 'beginner')
+        
+        # Validate topic
+        valid_topics = ['industry', 'fundamental', 'technical']
+        if topic not in valid_topics:
+            topic = 'fundamental'
+        
+        # Validate difficulty
+        valid_difficulties = ['beginner', 'intermediate']
+        if difficulty not in valid_difficulties:
+            difficulty = 'beginner'
+        
+        return render_template('quiz.html', user=user, topic=topic, difficulty=difficulty)
+    
+    @app.route('/api/generate-quiz', methods=['POST'])
+    def api_generate_quiz():
+        """Generate a quiz using GenAI"""
+        data = request.json
+        topic = data.get('topic', 'fundamental')
+        difficulty = data.get('difficulty', 'beginner')
+        
+        # Get user context if logged in
+        context = None
+        user = get_current_user()
+        if user:
+            # Get user's recent analyses for context
+            recent_analyses = AnalysisHistory.query.filter_by(user_id=user.id).order_by(AnalysisHistory.run_at.desc()).limit(5).all()
+            if recent_analyses:
+                context = {
+                    'recent_tickers': [a.ticker for a in recent_analyses]
+                }
+        
+        # Generate quiz
+        quiz_gen = QuizGenerator()
+        questions = quiz_gen.generate_quiz(topic, difficulty, context)
+        
+        return jsonify({'questions': questions})
+    
+    @app.route('/api/submit-quiz-answer', methods=['POST'])
+    def api_submit_quiz_answer():
+        """Submit a quiz answer and track it"""
+        data = request.json
+        topic = data.get('topic')
+        question_index = data.get('question_index')
+        selected_answer = data.get('selected_answer')
+        correct_answer = data.get('correct_answer')
+        
+        is_correct = (selected_answer == correct_answer)
+        
+        user = get_current_user()
+        if user:
+            # Track quiz attempt in database
+            progress = get_or_create_progress(user.id)
+            progress.quiz_total_attempts += 1
+            if is_correct:
+                progress.quiz_correct_answers += 1
+            
+            # Store individual attempt
+            attempt = QuizAttempt(
+                user_id=user.id,
+                section=topic,
+                question_key=f"{topic}_q{question_index}",
+                selected_answer=selected_answer,
+                is_correct=is_correct
+            )
+            db.session.add(attempt)
+            db.session.commit()
+            
+            return jsonify({
+                'success': True,
+                'is_correct': is_correct,
+                'total_attempts': progress.quiz_total_attempts,
+                'accuracy': progress.get_quiz_accuracy()
+            })
+        else:
+            # Guest user - no persistence
+            return jsonify({
+                'success': True,
+                'is_correct': is_correct,
+                'guest': True
+            })
+    
+    @app.route('/profile', methods=['GET', 'POST'])
+    def profile():
+        """User profile and settings"""
+        user = get_current_user()
+        if not user:
+            flash('Please log in to view your profile', 'warning')
+            return redirect(url_for('login'))
+        
+        if request.method == 'POST':
+            # Update dark mode preference
+            dark_mode = request.form.get('dark_mode') == 'on'
+            user.dark_mode = dark_mode
+            db.session.commit()
+            flash('Settings updated successfully', 'success')
+        
+        return render_template('profile.html', user=user)
+    
+    # ===================================================================
+    # MAIN APPLICATION ROUTES
+    # ===================================================================
+    
+    # Landing page route
     @app.route('/')
+    def landing():
+        """
+        Render the landing page explaining EquityLab.
+        """
+        return render_template('landing.html')
+    
+    # Analysis app route - renders the main analysis form
+    @app.route('/app')
     def index():
         """
-        Render the homepage with stock analysis form.
+        Render the analysis application interface.
+        Allows both authenticated and guest users.
         """
-        return render_template('index.html')
+        user = get_current_user()
+        if user:
+            stats = get_user_stats(user.id)
+            return render_template('index.html', user=user, user_stats=stats)
+        else:
+            # Guest user
+            return render_template('index.html', user=None, user_stats={
+                'analyses_run': 0,
+                'sections_visited': [],
+                'quiz_attempts': 0,
+                'quiz_accuracy': 0
+            })
     
     # Analysis route - handles form submission
     @app.route('/run-analysis', methods=['POST'])
@@ -70,6 +464,13 @@ def create_app():
                     'message': 'Stock ticker is required',
                     'data': None
                 }), 400
+            
+            # Track user analysis
+            user = get_current_user()
+            if user:
+                # For authenticated users, track properly with company name
+                # We'll get company name from snapshot later
+                pass
             
             # Extract selected analysis types
             analysis_types = request.form.getlist('analysis_types')
@@ -108,195 +509,162 @@ def create_app():
             logger.info(f"Analysis Types: {analysis_types}")
             logger.info(f"Metric Weights: {metric_weights}")
             
-            # Initialize response structure
-            analysis_timestamp = datetime.utcnow().isoformat() + 'Z'
-            response_data = {
-                'status': 'success',
-                'ticker': stock_ticker,
-                'analysis_timestamp': analysis_timestamp
-            }
+            # Dispatch to Celery background task
+            from app.tasks import run_analysis_task
+            task = run_analysis_task.delay(stock_ticker, analysis_types, metric_weights)
             
-            # Check if any analysis types are selected
-            if not analysis_types:
-                logger.warning("No analysis types selected")
-                response_data['message'] = 'No analysis types selected'
-                return jsonify(response_data)
+            # Track analysis for authenticated users
+            if user:
+                track_analysis(user.id, stock_ticker, "")
             
-            # Determine total steps based on selected analysis types
-            total_steps = 2  # Fetch + Normalize (always needed)
-            if 'fundamental' in analysis_types:
-                total_steps += 2  # Fundamental + Attribution
-            if 'technical' in analysis_types:
-                total_steps += 2  # Technical + Attribution
-            if 'fundamental' in analysis_types and 'technical' in analysis_types:
-                total_steps += 1  # Signal Alignment
+            logger.info(f"Dispatched Celery task {task.id} for {stock_ticker}")
             
-            step_counter = 0
-            
-            # Step 1: Fetch stock data
-            step_counter += 1
-            logger.info(f"[{step_counter}/{total_steps}] Fetching stock data for {stock_ticker}...")
-            raw_data = fetch_stock_data(stock_ticker)
-            
-            if not raw_data or raw_data.get('status') == 'error':
-                logger.error(f"Failed to fetch data for {stock_ticker}")
-                return jsonify({
-                    'status': 'error',
-                    'message': f'Unable to fetch data for ticker {stock_ticker}. Please verify the ticker symbol.',
-                    'data': None
-                }), 404
-            
-            # Step 2: Normalize data into snapshot
-            step_counter += 1
-            logger.info(f"[{step_counter}/{total_steps}] Normalizing stock data...")
-            snapshot = normalize_stock_data(raw_data)
-            
-            if not snapshot:
-                logger.error(f"Failed to normalize data for {stock_ticker}")
-                return jsonify({
-                    'status': 'error',
-                    'message': 'Data normalization failed',
-                    'data': None
-                }), 500
-            
-            # Step 2.5: Analyze industry context (always run - provides educational context)
-            logger.info(f"Analyzing industry context for {stock_ticker}...")
-            industry_context = analyze_industry(stock_ticker, snapshot)
-            
-            # Add industry context to response
-            response_data['industry_context'] = industry_context
-            
-            # Step 2.6: Get current affairs context (Sprint 4.3)
-            logger.info(f"Fetching current affairs context for {stock_ticker}...")
-            current_context = get_current_affairs_context(
-                stock_ticker,
-                industry_context.get('sector', 'Unknown')
-            )
-            
-            # Add current affairs context to response
-            response_data['current_affairs_context'] = current_context
-            
-            # Run fundamental analysis if selected
-            if 'fundamental' in analysis_types:
-                step_counter += 1
-                logger.info(f"[{step_counter}/{total_steps}] Running fundamental analysis...")
-                fundamental_results = analyze_fundamentals(snapshot, metric_weights)
-                
-                if not fundamental_results:
-                    logger.error(f"Fundamental analysis failed for {stock_ticker}")
-                    return jsonify({
-                        'status': 'error',
-                        'message': 'Fundamental analysis failed',
-                        'data': None
-                    }), 500
-                
-                # Add fundamental analysis to response
-                response_data['fundamental_analysis'] = {
-                    'metric_results': fundamental_results.get('metric_results', []),
-                    'summary': fundamental_results.get('summary', {})
-                }
-                
-                # Generate insight attribution for fundamental analysis
-                step_counter += 1
-                logger.info(f"[{step_counter}/{total_steps}] Generating insight attribution...")
-                attribution = attribute_fundamental_insights(fundamental_results)
-                
-                # Add attribution to response
-                response_data['insight_attribution'] = {
-                    'primary_drivers': attribution.get('primary_drivers', []),
-                    'secondary_contributors': attribution.get('secondary_contributors', []),
-                    'drag_factors': attribution.get('drag_factors', []),
-                    'attribution_summary': attribution.get('attribution_summary', '')
-                }
-                
-                # Generate industry vs company attribution (Sprint 4.2)
-                logger.info("Classifying signals as industry-aligned vs company-specific...")
-                industry_company_attribution = classify_industry_company_attribution(
-                    fundamental_results,
-                    industry_context,
-                    snapshot
-                )
-                
-                # Add industry-company attribution to response
-                response_data['industry_company_attribution'] = {
-                    'industry_aligned_signals': industry_company_attribution.get('industry_aligned_signals', []),
-                    'company_specific_signals': industry_company_attribution.get('company_specific_signals', []),
-                    'attribution_summary': industry_company_attribution.get('attribution_summary', '')
-                }
-            
-            # Run technical analysis if selected
-            if 'technical' in analysis_types:
-                step_counter += 1
-                logger.info(f"[{step_counter}/{total_steps}] Running technical analysis...")
-                technical_results = analyze_technical(snapshot, metric_weights)
-                
-                if not technical_results:
-                    logger.warning(f"Technical analysis failed for {stock_ticker}")
-                    # Don't fail entire request, just skip technical
-                    response_data['technical_analysis'] = {
-                        'metric_results': [],
-                        'summary': {
-                            'overall_technical_state': 'Technical analysis unavailable',
-                            'key_observations': []
-                        }
-                    }
-                else:
-                    # Add technical analysis to response
-                    response_data['technical_analysis'] = {
-                        'metric_results': technical_results.get('metric_results', []),
-                        'summary': technical_results.get('summary', {})
-                    }
-                    
-                    # Generate technical attribution
-                    step_counter += 1
-                    logger.info(f"[{step_counter}/{total_steps}] Generating technical attribution...")
-                    technical_attribution = attribute_technical_insights(technical_results, metric_weights)
-                    
-                    # Add technical attribution to response
-                    response_data['technical_attribution'] = {
-                        'company_name': technical_attribution.get('company_name', ''),
-                        'primary_drivers': technical_attribution.get('primary_drivers', []),
-                        'secondary_contributors': technical_attribution.get('secondary_contributors', []),
-                        'drag_factors': technical_attribution.get('drag_factors', []),
-                        'attribution_summary': technical_attribution.get('attribution_summary', '')
-                    }
-            
-            # Run signal alignment if both analyses were performed
-            if 'fundamental' in analysis_types and 'technical' in analysis_types:
-                if fundamental_results and technical_results:
-                    step_counter += 1
-                    logger.info(f"[{step_counter}/{total_steps}] Aligning signals across domains...")
-                    alignment = align_signals(
-                        fundamental_results,
-                        attribution,
-                        technical_results,
-                        technical_attribution
-                    )
-                    
-                    # Add signal alignment to response
-                    response_data['signal_alignment'] = {
-                        'fundamental_stance': alignment.get('fundamental_stance'),
-                        'technical_stance': alignment.get('technical_stance'),
-                        'fundamental_confidence': alignment.get('fundamental_confidence'),
-                        'technical_confidence': alignment.get('technical_confidence'),
-                        'alignment_classification': alignment.get('alignment_classification'),
-                        'dominant_signals': alignment.get('dominant_signals', []),
-                        'conflicting_signals': alignment.get('conflicting_signals', []),
-                        'alignment_summary': alignment.get('alignment_summary', '')
-                    }
-            
-            logger.info(f"Analysis completed successfully for {stock_ticker}")
-            logger.info("=" * 60)
-            
-            return jsonify(response_data)
+            return jsonify({
+                'status': 'accepted',
+                'task_id': task.id,
+                'ticker': stock_ticker
+            }), 202
         
         except Exception as e:
-            logger.error(f"Error during analysis: {str(e)}", exc_info=True)
+            logger.error(f"Error starting analysis task: {str(e)}", exc_info=True)
             return jsonify({
                 'status': 'error',
-                'message': f'Analysis error: {str(e)}',
+                'message': f'Analysis tracking error: {str(e)}',
                 'data': None
             }), 500
+
+    @app.route('/api/task-status/<task_id>', methods=['GET'])
+    def task_status(task_id):
+        """Poll the status of a Celery background task."""
+        from app.extensions import celery
+        task = celery.AsyncResult(task_id)
+        
+        if task.state == 'PENDING':
+            response = {
+                'state': task.state,
+                'message': 'Queued for processing...',
+                'current': 0, 'total': 1
+            }
+        elif task.state != 'FAILURE':
+            # SUCCESS or PROGRESS state
+            response = {
+                'state': task.state,
+                'message': task.info.get('message', '') if isinstance(task.info, dict) else '',
+                'current': task.info.get('current', 0) if isinstance(task.info, dict) else 0,
+                'total': task.info.get('total', 1) if isinstance(task.info, dict) else 1
+            }
+            if task.state == 'SUCCESS':
+                response['result'] = task.info
+        else:
+            response = {
+                'state': task.state,
+                'message': str(task.info)
+            }
+        return jsonify(response)
+    
+    # User stats endpoint
+    @app.route('/api/user-stats', methods=['GET'])
+    def user_stats():
+        """
+        Get current user's progress statistics.
+        """
+        user = get_current_user()
+        if user:
+            stats = get_user_stats(user.id)
+            return jsonify({
+                'user_id': user.username,
+                'stats': stats
+            })
+        else:
+            return jsonify({
+                'user_id': 'guest',
+                'stats': {
+                    'analyses_run': 0,
+                    'sections_visited': [],
+                    'quiz_attempts': 0,
+                    'quiz_accuracy': 0
+                }
+            })
+    
+    # Track section visit endpoint
+    @app.route('/api/track-section', methods=['POST'])
+    def track_section():
+        """
+        Track when a user visits a section.
+        """
+        section = request.json.get('section')
+        if section:
+            user = get_current_user()
+            if user:
+                track_section_visit(user.id, section)
+            return jsonify({'status': 'success'})
+        return jsonify({'status': 'error', 'message': 'Section name required'}), 400
+    
+    # Submit quiz answer endpoint
+    @app.route('/api/submit-quiz', methods=['POST'])
+    def submit_quiz():
+        """
+        Record quiz attempt and return feedback.
+        """
+        data = request.json
+        section = data.get('section')
+        question_id = data.get('question_id')
+        selected_answer = data.get('answer')
+        correct_answer = data.get('correct')
+        
+        is_correct = (selected_answer == correct_answer)
+        
+        user = get_current_user()
+        if user:
+            # Track quiz attempt in database
+            progress = get_or_create_progress(user.id)
+            progress.quiz_total_attempts += 1
+            if is_correct:
+                progress.quiz_correct_answers += 1
+            
+            # Store individual attempt
+            attempt = QuizAttempt(
+                user_id=user.id,
+                section=section,
+                question_key=question_id,
+                selected_answer=selected_answer,
+                is_correct=is_correct
+            )
+            db.session.add(attempt)
+            db.session.commit()
+            
+            return jsonify({
+                'is_correct': is_correct,
+                'total_attempts': progress.quiz_total_attempts,
+                'accuracy': progress.get_quiz_accuracy()
+            })
+        else:
+            # Guest user - no persistence
+            return jsonify({
+                'is_correct': is_correct,
+                'total_attempts': 0,
+                'accuracy': 0
+            })
+    
+    @app.route('/api/update-theme', methods=['POST'])
+    def update_theme():
+        """
+        Update user's theme preference.
+        """
+        user = get_current_user()
+        if not user:
+            return jsonify({'success': False, 'message': 'Not authenticated'}), 401
+        
+        data = request.json
+        theme = data.get('theme')
+        
+        if theme not in ['light', 'dark']:
+            return jsonify({'success': False, 'message': 'Invalid theme'}), 400
+        
+        user.dark_mode = (theme == 'dark')
+        db.session.commit()
+        
+        return jsonify({'success': True, 'theme': theme})
     
     return app
 

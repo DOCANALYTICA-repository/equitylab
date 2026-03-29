@@ -1,0 +1,77 @@
+Refactor EquityLab into a fully user-centric educational platform with strong UI/UX polish. Implement the following changes end-to-end:
+
+1. User Authentication & Identity
+
+Add user registration and login (username + password) using Flask + SQLite
+
+Support guest users with limited persistence
+
+Create users, user_progress, quiz_attempts, and analysis_history tables
+
+Implement session-based authentication and protected routes
+
+2. Navigation & App Structure
+
+Add a persistent top navigation bar with routes:
+
+/ Landing
+
+/app Analysis
+
+/learn Quizzes & concepts
+
+/dashboard User progress
+
+/profile Settings
+
+3. User Dashboard
+
+Show:
+
+Analyses completed
+
+Sections mastered
+
+Quiz performance
+
+Recent activity
+
+Design as a clean, card-based layout
+
+4. Quiz Discoverability & Learning Hub
+
+Create a dedicated /learn page with categorized quizlets
+
+Link quizzes contextually from analysis sections
+
+Track attempts, correctness, and completion
+
+5. Analysis Page Visual Upgrade
+
+Improve visual hierarchy with cards, callouts, icons, and spacing
+
+Add section headers with difficulty badges and progress indicators
+
+Introduce subtle transitions for content reveal
+
+6. Dark Mode
+
+Implement full dark mode using CSS variables
+
+Add a toggle in navbar and profile page
+
+Persist preference via localStorage and user profile
+
+7. Micro-interactions & Transitions
+
+Add tasteful animations (fade-in, hover elevation, button feedback)
+
+Avoid blocking loaders or excessive motion
+
+8. UX Consistency
+
+Ensure consistent typography, spacing, colors, and components
+
+Maintain educational tone and clarity
+
+Deliver clean, modular code with minimal regression risk. Prioritize usability, clarity, and learning flow over visual flash.
