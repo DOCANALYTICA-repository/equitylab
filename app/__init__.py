@@ -39,7 +39,8 @@ def create_app():
         __name__,
         static_folder='static',
         static_url_path='/static',
-        template_folder='templates'
+        template_folder='templates',
+        instance_path='/tmp/instance' if os.environ.get('VERCEL') else None
     )
     
     # Basic configuration
@@ -48,7 +49,15 @@ def create_app():
     app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0  # Disable caching in development
     
     # Database configuration
-    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///equitylab.db'
+    # Check for Postgres or fall back to sqlite. Store in /tmp on Vercel.
+    database_url = os.environ.get('DATABASE_URL')
+    if not database_url:
+        if os.environ.get('VERCEL'):
+            database_url = 'sqlite:////tmp/equitylab.db'
+        else:
+            database_url = 'sqlite:///equitylab.db'
+            
+    app.config['SQLALCHEMY_DATABASE_URI'] = database_url
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     
     # Initialize database
@@ -58,14 +67,22 @@ def create_app():
     with app.app_context():
         db.create_all()
         
-    # Configure Celery
-    app.config['broker_url'] = 'redis://localhost:6379/0'
-    app.config['result_backend'] = 'redis://localhost:6379/1'
+    # Configure Celery (fallback for Vercel Serverless environment)
+    if os.environ.get('VERCEL'):
+        app.config['broker_url'] = 'memory://'
+        app.config['result_backend'] = 'cache+memory://'
+        app.config['task_always_eager'] = True
+    else:
+        app.config['broker_url'] = os.environ.get('REDIS_URL', 'redis://localhost:6379/0')
+        app.config['result_backend'] = os.environ.get('REDIS_URL', 'redis://localhost:6379/1')
     celery = make_celery(app)
     
     # Configure Cache
-    app.config['CACHE_TYPE'] = 'RedisCache'
-    app.config['CACHE_REDIS_URL'] = 'redis://localhost:6379/2'
+    if os.environ.get('VERCEL'):
+        app.config['CACHE_TYPE'] = 'SimpleCache'
+    else:
+        app.config['CACHE_TYPE'] = 'RedisCache'
+        app.config['CACHE_REDIS_URL'] = os.environ.get('REDIS_URL', 'redis://localhost:6379/2')
     app.config['CACHE_DEFAULT_TIMEOUT'] = 3600
     cache.init_app(app)
     
@@ -518,6 +535,11 @@ def create_app():
                 track_analysis(user.id, stock_ticker, "")
             
             logger.info(f"Dispatched Celery task {task.id} for {stock_ticker}")
+            
+            if task.ready():
+                result = task.get()
+                # task.get() returns the dict since we wrote the task to return response_data
+                return jsonify(result)
             
             return jsonify({
                 'status': 'accepted',

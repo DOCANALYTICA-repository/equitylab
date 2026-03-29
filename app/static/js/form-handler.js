@@ -44,6 +44,12 @@ function handleFormSubmission(e) {
             return;
         }
         
+        // If Celery ran eagerly (e.g. Vercel deployment), we get the full result immediately
+        if (data.status === 'success') {
+            handleSuccessfulLoad(data, responseArea);
+            return;
+        }
+        
         // We received a task_id! Start polling.
         const taskId = data.task_id;
         pollTaskStatus(taskId, responseArea);
