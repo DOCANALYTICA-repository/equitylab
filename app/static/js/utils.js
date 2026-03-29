@@ -135,3 +135,14 @@ function updateWeight(metricName, value) {
         displayElement.textContent = value;
     }
 }
+
+// Expose to global scope for minification compatibility
+window.escapeHtml = escapeHtml;
+window.formatTimestamp = formatTimestamp;
+window.formatTechnicalLabel = formatTechnicalLabel;
+window.formatTechnicalValue = formatTechnicalValue;
+window.formatAlignmentClassification = formatAlignmentClassification;
+window.getUniqueId = getUniqueId;
+window.showReflectionAcknowledgment = showReflectionAcknowledgment;
+window.updateWeight = updateWeight;
+

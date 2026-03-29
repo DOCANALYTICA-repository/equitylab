@@ -393,6 +393,13 @@ function initializeUserGuidance() {
     addKeyboardShortcutsGuide();
 }
 
+// Expose to global scope for minification compatibility
+window.showOnboarding = showOnboarding;
+window.closeOnboarding = closeOnboarding;
+window.showHelpPopover = showHelpPopover;
+window.showKeyboardShortcuts = showKeyboardShortcuts;
+window.initializeUserGuidance = initializeUserGuidance;
+
 // Initialize when DOM is ready
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initializeUserGuidance);

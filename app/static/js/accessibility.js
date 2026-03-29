@@ -287,6 +287,11 @@ function initializeAccessibility() {
     }
 }
 
+// Expose to global scope for minification compatibility
+window.announceToScreenReader = announceToScreenReader;
+window.addFocusTrap = addFocusTrap;
+window.initializeAccessibility = initializeAccessibility;
+
 // Initialize when DOM is ready
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initializeAccessibility);
