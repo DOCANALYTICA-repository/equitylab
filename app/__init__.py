@@ -530,31 +530,15 @@ def create_app():
             # Extract selected analysis types
             analysis_types = request.form.getlist('analysis_types')
             
-            # Extract metric weights
-            metric_weights = {}
-            # Map form field names to service parameter names
-            weight_mapping = {
-                'pe_ratio': 'pe_ratio',
-                'roe': 'roe',
-                'debt_equity': 'debt_equity',
-                'rsi': 'rsi',
-                'moving_average': 'moving_average'
+            # Guided mode: use sensible, pre-defined weights and do not expose user-editable weights
+            metric_weights = {
+                'roe': 40.0,
+                'revenue_growth': 30.0,
+                'debt_equity': 30.0,
+                'pe_ratio': 0.0,
+                'rsi': 0.0,
+                'moving_average': 0.0,
             }
-            
-            for form_key, service_key in weight_mapping.items():
-                weight_key = f'weight_{form_key}'
-                weight_value = request.form.get(weight_key, '0')
-                try:
-                    metric_weights[service_key] = float(weight_value)
-                except ValueError:
-                    metric_weights[service_key] = 0.0
-            
-            # Also check for revenue_growth if it exists
-            revenue_weight = request.form.get('weight_revenue_growth', '0')
-            try:
-                metric_weights['revenue_growth'] = float(revenue_weight)
-            except ValueError:
-                metric_weights['revenue_growth'] = 0.0
             
             # Log the request
             logger.info("=" * 60)
@@ -562,7 +546,7 @@ def create_app():
             logger.info("=" * 60)
             logger.info(f"Ticker: {stock_ticker}")
             logger.info(f"Analysis Types: {analysis_types}")
-            logger.info(f"Metric Weights: {metric_weights}")
+            logger.info(f"Metric Weights: (guided defaults)")
             
             # Dispatch to Celery background task
             from app.tasks import run_analysis_task

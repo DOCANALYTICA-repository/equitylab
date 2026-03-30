@@ -135,121 +135,38 @@
                         </div>
                     </div>
                     
-                    <!-- Metrics with Progressive Disclosure -->
-                    <div>
-                        <label class="form-label">Select Metrics & Assign Weights</label>
-                        <div class="bg-status-warning-bg border border-status-warning rounded-lg p-4 mb-4">
-                            <p class="text-text-primary text-sm">
-                                <strong class="text-status-warning">Why weights matter:</strong> Weights let you control which metrics influence the analysis most. Higher weights = more emphasis. The system uses your weights to calculate impact scores, not to recommend actions.
-                            </p>
+                    <!-- Guided Mode: simplified metrics (no manual weights) -->
+                    <div class="mb-6 p-4 rounded-lg bg-dark-surface border border-dark-border">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xl">✨</span>
+                                <strong>Guided Mode</strong>
+                            </div>
+                            <span class="text-sm text-text-secondary">No weight configuration required</span>
                         </div>
-                        <div class="space-y-3">
-                            
-                            <!-- ROE Metric -->
-                            <div class="bg-dark-surface border border-dark-border rounded-lg p-4">
-                                <div class="flex items-center gap-3 mb-3">
-                                    <input type="checkbox" id="metric-roe" name="metrics" value="roe" class="w-5 h-5 rounded border-2 border-accent-fundamental bg-dark-elevated checked:bg-accent-fundamental cursor-pointer" checked>
-                                    <label class="flex-1 cursor-pointer" for="metric-roe">
-                                        <div class="flex items-center gap-2">
-                                            <span>📈</span>
-                                            <span class="text-text-primary font-medium">ROE (Return on Equity)</span>
-                                        </div>
-                                        <p class="text-text-secondary text-sm mt-1">Measures profitability relative to shareholder equity</p>
-                                    </label>
-                                </div>
-                                <div class="ml-8">
-                                    <div class="flex items-center justify-between text-sm mb-2">
-                                        <span class="text-text-secondary">Impact Weight</span>
-                                        <span class="text-text-primary font-semibold" id="roe_value">50</span>
-                                    </div>
-                                    <input type="range" class="glass-slider w-full h-3 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:bg-accent-fundamental [&::-webkit-slider-thumb]:rounded-full [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:bg-accent-fundamental [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0" id="weight_roe" name="weight_roe" min="0" max="100" value="50" aria-label="ROE weight" oninput="updateWeight('roe', this.value)">
-                                </div>
+                        <p class="text-text-secondary text-sm mt-2">This mode uses a fixed, explainable core metric set. Each result includes a short explanation of what drove it.</p>
+                    </div>
+                    <div class="space-y-3" aria-label="Core metrics (guided)">
+                        <div class="bg-dark-surface border border-dark-border rounded-lg p-4">
+                            <div class="flex items-center gap-3 mb-3">
+                                <span>📈</span>
+                                <span class="text-text-primary font-medium">ROE (Fundamental)</span>
                             </div>
-                            
-                            <!-- Revenue Growth Metric -->
-                            <div class="bg-dark-surface border border-dark-border rounded-lg p-4">
-                                <div class="flex items-center gap-3 mb-3">
-                                    <input type="checkbox" id="metric-revenue_growth" name="metrics" value="revenue_growth" class="w-5 h-5 rounded border-2 border-accent-fundamental bg-dark-elevated checked:bg-accent-fundamental cursor-pointer" checked>
-                                    <label class="flex-1 cursor-pointer" for="metric-revenue_growth">
-                                        <div class="flex items-center gap-2">
-                                            <span>📊</span>
-                                            <span class="text-text-primary font-medium">Revenue Growth</span>
-                                        </div>
-                                        <p class="text-text-secondary text-sm mt-1">Year-over-year revenue expansion rate</p>
-                                    </label>
-                                </div>
-                                <div class="ml-8">
-                                    <div class="flex items-center justify-between text-sm mb-2">
-                                        <span class="text-text-secondary">Impact Weight</span>
-                                        <span class="text-text-primary font-semibold" id="revenue_growth_value">50</span>
-                                    </div>
-                                    <input type="range" class="glass-slider w-full h-3 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:bg-accent-fundamental [&::-webkit-slider-thumb]:rounded-full [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:bg-accent-fundamental [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0" id="weight_revenue_growth" name="weight_revenue_growth" min="0" max="100" value="50" aria-label="Revenue Growth weight" oninput="updateWeight('revenue_growth', this.value)">
-                                </div>
+                            <p class="text-text-secondary text-sm">Return on Equity, profitability relative to equity. Teaches how efficiently equity is employed.</p>
+                        </div>
+                        <div class="bg-dark-surface border border-dark-border rounded-lg p-4">
+                            <div class="flex items-center gap-3 mb-3">
+                                <span>📊</span>
+                                <span class="text-text-primary font-medium">Revenue Growth (Fundamental)</span>
                             </div>
-                            
-                            <!-- Debt to Equity Metric -->
-                            <div class="bg-dark-surface border border-dark-border rounded-lg p-4">
-                                <div class="flex items-center gap-3 mb-3">
-                                    <input type="checkbox" id="metric-debt_equity" name="metrics" value="debt_equity" class="w-5 h-5 rounded border-2 border-accent-fundamental bg-dark-elevated checked:bg-accent-fundamental cursor-pointer" checked>
-                                    <label class="flex-1 cursor-pointer" for="metric-debt_equity">
-                                        <div class="flex items-center gap-2">
-                                            <span>⚖️</span>
-                                            <span class="text-text-primary font-medium">Debt to Equity</span>
-                                        </div>
-                                        <p class="text-text-secondary text-sm mt-1">Financial leverage and risk indicator</p>
-                                    </label>
-                                </div>
-                                <div class="ml-8">
-                                    <div class="flex items-center justify-between text-sm mb-2">
-                                        <span class="text-text-secondary">Impact Weight</span>
-                                        <span class="text-text-primary font-semibold" id="debt_equity_value">50</span>
-                                    </div>
-                                    <input type="range" class="glass-slider w-full h-3 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:bg-accent-fundamental [&::-webkit-slider-thumb]:rounded-full [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:bg-accent-fundamental [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0" id="weight_debt_equity" name="weight_debt_equity" min="0" max="100" value="50" aria-label="Debt to Equity weight" oninput="updateWeight('debt_equity', this.value)">
-                                </div>
+                            <p class="text-text-secondary text-sm">Year-over-year revenue expansion to gauge top-line momentum.</p>
+                        </div>
+                        <div class="bg-dark-surface border border-dark-border rounded-lg p-4">
+                            <div class="flex items-center gap-3 mb-3">
+                                <span>⚖️</span>
+                                <span class="text-text-primary font-medium">Debt to Equity (Fundamental)</span>
                             </div>
-                            
-                            <!-- RSI Metric -->
-                            <div class="bg-dark-surface border border-dark-border rounded-lg p-4">
-                                <div class="flex items-center gap-3 mb-3">
-                                    <input type="checkbox" id="metric-rsi" name="metrics" value="rsi" class="w-5 h-5 rounded border-2 border-accent-technical bg-dark-elevated checked:bg-accent-technical cursor-pointer" checked>
-                                    <label class="flex-1 cursor-pointer" for="metric-rsi">
-                                        <div class="flex items-center gap-2">
-                                            <span>📉</span>
-                                            <span class="text-text-primary font-medium">RSI (Relative Strength Index)</span>
-                                        </div>
-                                        <p class="text-text-secondary text-sm mt-1">Momentum oscillator for overbought/oversold conditions</p>
-                                    </label>
-                                </div>
-                                <div class="ml-8">
-                                    <div class="flex items-center justify-between text-sm mb-2">
-                                        <span class="text-text-secondary">Impact Weight</span>
-                                        <span class="text-text-primary font-semibold" id="rsi_value">50</span>
-                                    </div>
-                                    <input type="range" class="glass-slider w-full h-3 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:bg-accent-technical [&::-webkit-slider-thumb]:rounded-full [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:bg-accent-technical [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0" id="weight_rsi" name="weight_rsi" min="0" max="100" value="50" aria-label="RSI weight" oninput="updateWeight('rsi', this.value)">
-                                </div>
-                            </div>
-                            
-                            <!-- Moving Averages Metric -->
-                            <div class="bg-dark-surface border border-dark-border rounded-lg p-4">
-                                <div class="flex items-center gap-3 mb-3">
-                                    <input type="checkbox" id="metric-moving_avg" name="metrics" value="moving_avg" class="w-5 h-5 rounded border-2 border-accent-technical bg-dark-elevated checked:bg-accent-technical cursor-pointer" checked>
-                                    <label class="flex-1 cursor-pointer" for="metric-moving_avg">
-                                        <div class="flex items-center gap-2">
-                                            <span>📈</span>
-                                            <span class="text-text-primary font-medium">Moving Averages</span>
-                                        </div>
-                                        <p class="text-text-secondary text-sm mt-1">Trend indicators using price averages over time</p>
-                                    </label>
-                                </div>
-                                <div class="ml-8">
-                                    <div class="flex items-center justify-between text-sm mb-2">
-                                        <span class="text-text-secondary">Impact Weight</span>
-                                        <span class="text-text-primary font-semibold" id="moving_avg_value">50</span>
-                                    </div>
-                                    <input type="range" class="glass-slider w-full h-3 rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:bg-accent-technical [&::-webkit-slider-thumb]:rounded-full [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:bg-accent-technical [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0" id="weight_moving_avg" name="weight_moving_avg" min="0" max="100" value="50" aria-label="Moving Averages weight" oninput="updateWeight('moving_avg', this.value)">
-                                </div>
-                            </div>
-                            
+                            <p class="text-text-secondary text-sm">Leverage context to understand balance sheet dynamics.</p>
                         </div>
                     </div>
                     
