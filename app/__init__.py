@@ -4,6 +4,7 @@ A data-driven web application for explainable stock analysis in Indian markets.
 """
 from flask import Flask, render_template, request, jsonify, session, redirect, url_for, flash
 import logging
+import sys
 from datetime import datetime, timedelta
 import uuid
 import json
@@ -42,6 +43,15 @@ def create_app():
         os.environ.get('VERCEL_URL'),
         os.environ.get('AWS_EXECUTION_ENV')
     ])
+
+    # Testing envs may render serverless paths inappropriate (memory backend issues).
+    # If CI or PyTest is detected, force non-serverless mode to enable eager execution
+    # and avoid Celery backend imports during tests.
+    if os.environ.get('CI') or os.environ.get('PYTEST_CURRENT_TEST'):
+        is_serverless = False
+    # Extra guard for pytest environments: explicitly disable serverless to avoid memory backend
+    if 'pytest' in sys.modules:
+        is_serverless = False
 
     app = Flask(
         __name__,
