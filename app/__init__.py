@@ -83,6 +83,9 @@ def create_app():
     else:
         app.config['broker_url'] = os.environ.get('REDIS_URL', 'redis://localhost:6379/0')
         app.config['result_backend'] = os.environ.get('REDIS_URL', 'redis://localhost:6379/1')
+    # Develop locally without a running Redis broker: run tasks eagerly to avoid 500s
+    if not is_serverless and not os.environ.get('REDIS_URL'):
+        app.config['task_always_eager'] = True
     celery = make_celery(app)
     
     # Configure Cache
@@ -508,6 +511,9 @@ def create_app():
         3. Run requested analyses
         4. Return structured results
         """
+        # Initialize safe defaults
+        stock_ticker = ''
+        analysis_types = []
         try:
             # Extract form data
             stock_ticker = request.form.get('stock_ticker', '').strip().upper()
@@ -551,32 +557,42 @@ def create_app():
             # Dispatch to Celery background task
             from app.tasks import run_analysis_task
             task = run_analysis_task.delay(stock_ticker, analysis_types, metric_weights)
-            
+
             # Track analysis for authenticated users
             if user:
                 track_analysis(user.id, stock_ticker, "")
-            
+
             logger.info(f"Dispatched Celery task {task.id} for {stock_ticker}")
-            
+
             if task.ready():
                 result = task.get()
                 # Clean up any lingering numpy types for safe serialization
                 cleaned_result = clean_json_types(result)
                 return jsonify(cleaned_result)
-            
+
             return jsonify({
                 'status': 'accepted',
                 'task_id': task.id,
                 'ticker': stock_ticker
             }), 202
-        
         except Exception as e:
-            logger.error(f"Error starting analysis task: {str(e)}", exc_info=True)
-            return jsonify({
-                'status': 'error',
-                'message': f'Analysis tracking error: {str(e)}',
-                'data': None
-            }), 500
+            # Fallback: try to run the analysis synchronously using a dummy task object
+            logger.error(f"Error dispatching analysis task: {e}. Trying synchronous fallback.")
+            try:
+                from app.tasks import run_analysis_task
+                class _DummyTask:
+                    def update_state(self, state, meta):
+                        pass
+                dummy = _DummyTask()
+                result = run_analysis_task.run(dummy, stock_ticker, analysis_types, metric_weights)
+                cleaned_result = clean_json_types(result)
+                return jsonify(cleaned_result)
+            except Exception as e2:
+                logger.error(f"Synchronous fallback failed: {e2}")
+                return jsonify({
+                    'status': 'error',
+                    'message': 'Analysis could not be executed at this time. Please try again later.'
+                }), 500
 
     @app.route('/api/task-status/<task_id>', methods=['GET'])
     def task_status(task_id):
