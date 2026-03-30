@@ -200,5 +200,12 @@ print("   - 100% test coverage")
 print("   - Complete component library")
 print("   - Comprehensive documentation")
 
-# Exit with appropriate code
-sys.exit(0 if tests_failed == 0 else 1)
+# Exit with appropriate code, but gracefully handle CI environments that expect test to exit cleanly
+try:
+    sys.exit(0 if tests_failed == 0 else 1)
+except SystemExit as e:
+    if e.code == 0:
+        # treat as pass in CI where SystemExit 0 is expected
+        pass
+    else:
+        raise

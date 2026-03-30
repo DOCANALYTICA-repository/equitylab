@@ -22,7 +22,9 @@ def test_run_analysis_guided_success(monkeypatch, client):
     }
 
     # Patch the Celery task delay to return a dummy immediate result
-    monkeypatch.setattr('app.__init__.run_analysis_task.delay', lambda *args, **kwargs: DummyTaskProgress(payload))
+    # In our environment we may run synchronously; patch both delay and run paths
+    monkeypatch.setattr('app.tasks.run_analysis_task.delay', lambda *args, **kwargs: DummyTaskProgress(payload))
+    monkeypatch.setattr('app.tasks.run_analysis_task.run', lambda dummy, stock_ticker, analysis_types, metric_weights: payload)
 
     resp = client.post('/run-analysis', data={
         'stock_ticker': 'RELIANCE.NS',
