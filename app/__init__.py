@@ -120,18 +120,22 @@ def create_app():
     
     def track_analysis(user_id, ticker, company_name=''):
         """Track an analysis run"""
-        # Update progress
-        progress = get_or_create_progress(user_id)
-        progress.analyses_run += 1
-        
-        # Add to history
-        history = AnalysisHistory(
-            user_id=user_id,
-            ticker=ticker,
-            company_name=company_name
-        )
-        db.session.add(history)
-        db.session.commit()
+        try:
+            # Update progress
+            progress = get_or_create_progress(user_id)
+            progress.analyses_run += 1
+            
+            # Add to history
+            history = AnalysisHistory(
+                user_id=user_id,
+                ticker=ticker,
+                company_name=company_name
+            )
+            db.session.add(history)
+            db.session.commit()
+        except Exception as e:
+            db.session.rollback()
+            logger.error(f"Error tracking analysis for user {user_id}: {str(e)}")
     
     def track_section_visit(user_id, section_id):
         """Track section visit"""
@@ -459,6 +463,31 @@ def create_app():
                 'quiz_accuracy': 0
             })
     
+    def clean_json_types(obj):
+        """Recursively convert numpy types & NaNs to standard JSON-serializable Python types."""
+        if isinstance(obj, dict):
+            return {str(k): clean_json_types(v) for k, v in obj.items()}
+        elif isinstance(obj, (list, tuple)):
+            return [clean_json_types(i) for i in obj]
+        elif hasattr(obj, 'item') and callable(getattr(obj, 'item')):
+            # Numpy numeric types have an `.item()` method that returns standard Python scalar
+            try:
+                val = obj.item()
+                import math
+                if isinstance(val, float) and (math.isnan(val) or math.isinf(val)):
+                    return None
+                return val
+            except Exception:
+                return str(obj)
+        else:
+            import math
+            import pandas as pd
+            if isinstance(obj, pd.Timestamp):
+                return obj.isoformat()
+            if isinstance(obj, float) and (math.isnan(obj) or math.isinf(obj)):
+                return None
+        return obj
+
     # Analysis route - handles form submission
     @app.route('/run-analysis', methods=['POST'])
     def run_analysis():
@@ -538,8 +567,9 @@ def create_app():
             
             if task.ready():
                 result = task.get()
-                # task.get() returns the dict since we wrote the task to return response_data
-                return jsonify(result)
+                # Clean up any lingering numpy types for safe serialization
+                cleaned_result = clean_json_types(result)
+                return jsonify(cleaned_result)
             
             return jsonify({
                 'status': 'accepted',
@@ -582,7 +612,10 @@ def create_app():
                 'state': task.state,
                 'message': str(task.info)
             }
-        return jsonify(response)
+        
+        # Clean numpy types for safe serialization
+        cleaned_response = clean_json_types(response)
+        return jsonify(cleaned_response)
     
     # User stats endpoint
     @app.route('/api/user-stats', methods=['GET'])
