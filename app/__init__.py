@@ -35,12 +35,20 @@ def create_app():
     Returns:
         Flask: Configured Flask application instance
     """
+    # Detect serverless environment reliably
+    is_serverless = any([
+        os.environ.get('VERCEL') == '1',
+        os.environ.get('VERCEL_ENV'),
+        os.environ.get('VERCEL_URL'),
+        os.environ.get('AWS_EXECUTION_ENV')
+    ])
+
     app = Flask(
         __name__,
         static_folder='static',
         static_url_path='/static',
         template_folder='templates',
-        instance_path='/tmp/instance' if os.environ.get('VERCEL') else None
+        instance_path='/tmp/instance' if is_serverless else None
     )
     
     # Basic configuration
@@ -52,7 +60,7 @@ def create_app():
     # Check for Postgres or fall back to sqlite. Store in /tmp on Vercel.
     database_url = os.environ.get('DATABASE_URL')
     if not database_url:
-        if os.environ.get('VERCEL'):
+        if is_serverless:
             database_url = 'sqlite:////tmp/equitylab.db'
         else:
             database_url = 'sqlite:///equitylab.db'
@@ -68,7 +76,7 @@ def create_app():
         db.create_all()
         
     # Configure Celery (fallback for Vercel Serverless environment)
-    if os.environ.get('VERCEL'):
+    if is_serverless:
         app.config['broker_url'] = 'memory://'
         app.config['result_backend'] = 'cache+memory://'
         app.config['task_always_eager'] = True
@@ -78,8 +86,9 @@ def create_app():
     celery = make_celery(app)
     
     # Configure Cache
-    if os.environ.get('VERCEL'):
+    if is_serverless:
         app.config['CACHE_TYPE'] = 'SimpleCache'
+        app.config.pop('CACHE_REDIS_URL', None)
     else:
         app.config['CACHE_TYPE'] = 'RedisCache'
         app.config['CACHE_REDIS_URL'] = os.environ.get('REDIS_URL', 'redis://localhost:6379/2')
