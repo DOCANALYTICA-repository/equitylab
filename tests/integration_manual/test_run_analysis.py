@@ -10,6 +10,11 @@ Tests the /run-analysis endpoint with various scenarios:
 - Schema validation
 
 Run this script with: python3 tests/test_run_analysis.py
+import os
+import pytest
+
+if os.environ.get('CI') or os.environ.get('GITHUB_ACTIONS'):
+    pytest.skip("CI environment: skipping integration_manual run_analysis tests", allow_module_level=True)
 """
 
 import requests
