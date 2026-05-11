@@ -1,6 +1,7 @@
 """
 EquityLab - Application Entry Point
 Main entry point for running the Flask application.
+Supabase PostgreSQL Migration: ACTIVE (Tokyo/Mumbai Pooler)
 """
 import os
 from pathlib import Path
