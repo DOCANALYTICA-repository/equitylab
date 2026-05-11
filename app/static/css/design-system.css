@@ -1,0 +1,138 @@
+/* ==========================================================================
+   THE NEON LAB - DESIGN SYSTEM (SPRINT 9)
+   ========================================================================== */
+
+:root {
+    /* Glassmorphism Variables */
+    --glass-bg: rgba(30, 41, 59, 0.65);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-blur: blur(16px) saturate(180%);
+
+    /* Dynamic Glow Accents */
+    --glow-fundamental: rgba(59, 130, 246, 0.4); /* Blue */
+    --glow-technical: rgba(6, 182, 212, 0.4);   /* Cyan */
+    --glow-industry: rgba(16, 185, 129, 0.4);   /* Green */
+    --glow-judgment: rgba(139, 92, 246, 0.4);   /* Purple */
+    --glow-context: rgba(245, 158, 11, 0.4);    /* Amber */
+
+    /* Typography Overrides */
+    --font-heading: 'Outfit', sans-serif;
+    --font-body: 'Inter', sans-serif;
+}
+
+/* Base Overrides */
+body {
+    font-family: var(--font-body);
+    background-color: #0f172a;
+    background-image: 
+        radial-gradient(at 0% 0%, rgba(30, 64, 175, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.15) 0px, transparent 50%);
+    background-attachment: fixed;
+    color: #f8fafc;
+}
+
+h1, h2, h3, h4, h5, h6, .font-heading {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+}
+
+/* Glass Components */
+.glass-panel {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: 1rem;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+}
+
+.glass-nav {
+    background: rgba(15, 23, 42, 0.75);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-bottom: 1px solid var(--glass-border);
+}
+
+/* Dynamic Glows */
+.glow-box {
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.glow-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    border-radius: inherit;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    filter: blur(20px);
+}
+
+.glow-fundamental::before { background: var(--glow-fundamental); opacity: 0.5; }
+.glow-technical::before { background: var(--glow-technical); opacity: 0.5; }
+.glow-industry::before { background: var(--glow-industry); opacity: 0.5; }
+.glow-judgment::before { background: var(--glow-judgment); opacity: 0.5; }
+.glow-context::before { background: var(--glow-context); opacity: 0.5; }
+
+/* Interactive Hover States */
+.interactive-card {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+}
+
+.interactive-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Staggered Animations */
+.stagger-enter {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.2s; }
+.delay-3 { animation-delay: 0.3s; }
+.delay-4 { animation-delay: 0.4s; }
+
+/* Form Enhancements */
+.glass-input {
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(8px);
+    color: #f8fafc;
+    transition: all 0.2s ease;
+}
+
+.glass-input:focus {
+    background: rgba(30, 41, 59, 0.8);
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+    outline: none;
+}
+
+/* Tooltip Magic */
+.magic-tooltip-trigger {
+    cursor: help;
+    text-decoration: underline;
+    text-decoration-style: dashed;
+    text-underline-offset: 4px;
+    text-decoration-color: rgba(255, 255, 255, 0.3);
+    transition: all 0.2s ease;
+}
+
+.magic-tooltip-trigger:hover {
+    text-decoration-color: #3b82f6;
+    color: #93c5fd;
+}

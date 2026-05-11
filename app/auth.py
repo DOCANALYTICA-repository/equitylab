@@ -4,6 +4,7 @@ Authentication utilities and decorators
 from functools import wraps
 from flask import session, redirect, url_for, flash
 from app.models import User
+from app.extensions import db
 
 
 def login_required(f):
@@ -15,7 +16,7 @@ def login_required(f):
     def decorated_function(*args, **kwargs):
         if 'user_id' not in session:
             flash('Please log in to access this page.', 'warning')
-            return redirect(url_for('login'))
+            return redirect(url_for('auth.login'))
         return f(*args, **kwargs)
     return decorated_function
 
@@ -40,7 +41,7 @@ def get_current_user():
     Returns User object if authenticated, None otherwise.
     """
     if 'user_id' in session:
-        return User.query.get(session['user_id'])
+        return db.session.get(User, session['user_id'])
     return None
 
 

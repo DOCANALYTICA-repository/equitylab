@@ -38,6 +38,17 @@ function renderIndustryContext(industryData) {
         
         html += createCard(promptsContent, '<h6 class="card-title">🤔 Industry Context Prompts</h6>');
     }
+
+    html += createLearningCheckpoint(
+        'Industry checkpoint',
+        [
+            'Which industry characteristic is most likely to shape this company\'s financial profile?',
+            'What part of the industry story is context, and what part could change the interpretation of the metrics?'
+        ],
+        '/learn/quiz?topic=industry&difficulty=beginner',
+        'Take Industry Quiz',
+        'Pause here and connect sector norms to the company view before moving forward.'
+    );
     
     html += '</div>';
     return html;
@@ -124,6 +135,27 @@ function renderCurrentAffairsContext(contextData) {
     let html = '<div id="section-affairs" class="analysis-section feature-reveal current-affairs-section">';
     html += createSectionHeader('📰', 'Current Context', 'Beginner');
     
+    if (contextData.context_status || contextData.source_label || contextData.freshness_note || contextData.is_simulated) {
+        let trustContent = '<div class="current-context-trust">';
+        if (contextData.is_simulated) {
+            trustContent += `<div class="current-context-simulated text-warning font-bold mb-2">⚠️ SIMULATED DATA</div>`;
+        }
+        if (contextData.source_label) {
+            trustContent += `<div class="current-context-source">${escapeHtml(contextData.source_label)}</div>`;
+        }
+        if (contextData.context_status) {
+            trustContent += `<div class="current-context-status">${escapeHtml(contextData.context_status)}</div>`;
+        }
+        if (contextData.freshness_note) {
+            trustContent += `<div class="current-context-freshness">${escapeHtml(contextData.freshness_note)}</div>`;
+        }
+        if (contextData.generated_at) {
+            trustContent += `<div class="current-context-generated">Generated: ${escapeHtml(contextData.generated_at)}</div>`;
+        }
+        trustContent += '</div>';
+        html += createCard(trustContent, '<h6 class="card-title">Context Trust & Scope</h6>', 'mb-4');
+    }
+    
     // Educational note
     if (contextData.educational_note) {
         html += `<div class="educational-note-box">${escapeHtml(contextData.educational_note)}</div>`;
@@ -170,6 +202,16 @@ function renderCurrentAffairsContext(contextData) {
     }
     
     // Add quiz
+    if (contextData.reflection_questions && contextData.reflection_questions.length > 0) {
+        html += createLearningCheckpoint(
+            'Current context reflection',
+            contextData.reflection_questions.slice(0, 4),
+            '/learn/quiz?topic=industry&difficulty=beginner',
+            'Open Context Quiz',
+            'Use these questions to turn current events into analysis context, not forecasts.'
+        );
+    }
+
     html += renderQuiz('industry', getQuizData('industry'));
     
     html += '</div>';

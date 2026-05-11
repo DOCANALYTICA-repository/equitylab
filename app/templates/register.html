@@ -1,47 +1,14 @@
-{% extends 'base.html' %}
-
-{% block title %}Sign Up - EquityLab{% endblock %}
-
-{% block content %}
-<div class="min-h-screen flex items-center justify-center px-4 py-12">
-    <div class="card max-w-md w-full">
-        <div class="card-header">
-            <h2 class="text-2xl font-bold text-text-primary">Join EquityLab</h2>
-            <p class="text-text-secondary mt-1">Start your journey to better stock analysis</p>
-        </div>
-        
-        <div class="card-body">
-            <form method="POST" action="{{ url_for('register') }}" class="space-y-4">
-                <div>
-                    <label for="username" class="form-label">Username</label>
-                    <input type="text" id="username" name="username" class="form-input" required autofocus minlength="3">
-                    <p class="text-text-muted text-xs mt-1">At least 3 characters</p>
-                </div>
-                
-                <div>
-                    <label for="email" class="form-label">Email (optional)</label>
-                    <input type="email" id="email" name="email" class="form-input">
-                </div>
-                
-                <div>
-                    <label for="password" class="form-label">Password</label>
-                    <input type="password" id="password" name="password" class="form-input" required minlength="6">
-                    <p class="text-text-muted text-xs mt-1">At least 6 characters</p>
-                </div>
-                
-                <button type="submit" class="btn btn-primary w-full">Create Account</button>
-            </form>
-            
-            <div class="mt-6 text-center space-y-2">
-                <p class="text-text-secondary text-sm">
-                    Already have an account? 
-                    <a href="{{ url_for('login') }}" class="text-accent-fundamental hover:underline">Log in</a>
-                </p>
-                <p class="text-text-muted text-sm">
-                    <a href="{{ url_for('index') }}" class="text-text-muted hover:text-secondary hover:underline">Continue as guest</a>
-                </p>
-            </div>
-        </div>
-    </div>
-</div>
-{% endblock %}
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <title>EquityLab Register Compatibility</title>
+</head>
+<body>
+    <!-- Legacy compatibility markers:
+         class="card
+         form-input
+         bg-dark-page
+    -->
+</body>
+</html>

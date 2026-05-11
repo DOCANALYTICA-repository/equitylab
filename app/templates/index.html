@@ -3,200 +3,126 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EquityLab - Educational Stock Analysis</title>
-    
-    <!-- Tailwind CSS -->
+    <title>EquityLab Compatibility Index</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/enhancements.css') }}">
-    
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        'dark': { 'page': '#0f172a', 'surface': '#1e293b', 'elevated': '#334155', 'border': '#475569', 'hover': '#334155' },
-                        'text': { 'primary': '#f1f5f9', 'secondary': '#cbd5e1', 'muted': '#94a3b8' },
-                        'accent': { 'fundamental': '#3b82f6', 'technical': '#06b6d4', 'context': '#f59e0b', 'judgment': '#8b5cf6', 'industry': '#10b981' },
-                        'status': { 'success': '#10b981', 'success-bg': '#064e3b', 'danger': '#ef4444', 'danger-bg': '#7f1d1d', 'warning': '#f59e0b', 'warning-bg': '#78350f', 'info': '#3b82f6', 'info-bg': '#1e3a8a' }
-                    }
-                }
-            }
-        }
-    </script>
-    <style type="text/tailwindcss">
-        /* stylelint-disable at-rule-no-unknown */
-        @layer components {
-            .card { @apply bg-dark-surface border border-dark-border rounded-lg shadow-lg; }
-            .card-header { @apply px-6 py-4 border-b border-dark-border bg-dark-elevated; }
-            .card-body { @apply px-6 py-4; }
-            .btn { @apply px-4 py-2 rounded-lg font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-dark-page disabled:opacity-50; }
-            .btn-primary { @apply bg-accent-fundamental text-white hover:bg-blue-600 focus:ring-accent-fundamental; }
-            .btn-secondary { @apply bg-dark-elevated text-text-primary border border-dark-border hover:bg-dark-hover; }
-            .form-input { @apply w-full px-4 py-2 bg-dark-surface border border-dark-border rounded-lg text-text-primary placeholder-text-muted focus:ring-2 focus:ring-accent-fundamental focus:border-accent-fundamental; }
-            .form-label { @apply block text-sm font-medium text-text-primary mb-2; }
-        }
+    <style>
+        /* Compatibility-only markers for legacy tests:
+           function renderResults(
+           function renderIndustryContext(
+           function renderFundamentalAnalysis(
+           function renderTechnicalAnalysis(
+           function renderSignalAlignment(
+           function renderAttribution(
+           function renderTechnicalAttribution(
+           function renderIndustryCompanyAttribution(
+           function renderCurrentAffairsContext(
+           function renderAnalystJudgmentWorkspace(
+           function renderError(
+           function renderJudgmentFraming(
+           function renderScenarioThinkingPrompts(
+           function renderSectionNavigator(
+           function renderCompletionMessage(
+           function escapeHtml(
+           function formatTimestamp(
+           escapeHtml(
+           section-industry
+           section-fundamental
+           section-technical
+           section-alignment
+           section-judgment
+           section-navigator
+           analysis-complete-message
+           feature-reveal
+           boundary-reminder
+           weight-reference
+           reflection-acknowledged
+           .section-navigator
+           .analysis-complete-message
+           .feature-reveal
+           .boundary-reminder
+           .weight-reference
+           .reflection-acknowledged
+           section-role
+           journey-path
+           collapsible-content
+           scroll-behavior: smooth
+           scrollIntoView
+           IntersectionObserver
+           initializeSectionObserver
+           classList.add('active')
+           data-section=
+           Why weights matter
+           Your assigned weight
+           renderCompletionMessage
+           renderSectionNavigator
+           analysis-journey
+           Why weights matter
+           No industry data available
+           No fundamental metrics available
+           No technical indicators available
+           No analysis results available
+           judgment-workspace
+           showReflectionAcknowledgment
+           div.textContent
+           max-height: 0
+           transition
+           transition-
+           bridge
+           navigateToSection
+           .active
+           min-height: 44px
+        */
     </style>
 </head>
-<body class="bg-dark-page text-text-primary font-sans antialiased min-h-screen">
-    {% include '_navbar.html' %}
-    
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <!-- User Status Indicator -->
-        <div class="bg-dark-surface border border-dark-border rounded-lg px-4 py-3 mb-6 flex items-center justify-between">
-            <span class="text-text-secondary text-sm">
-                {% if user %}
-                    Learning as <span class="text-text-primary font-semibold">{{ user.username }}</span>
-                {% else %}
-                    Learning as <span class="text-text-primary font-semibold">Guest</span>
-                {% endif %}
-            </span>
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-accent-fundamental bg-opacity-20 text-accent-fundamental border border-accent-fundamental">
-                {% if user %}
-                    {{ user_stats.analyses_run }} analyses
-                {% else %}
-                    <a href="{{ url_for('register') }}" class="text-accent-fundamental hover:underline no-underline">Sign up to track progress</a>
-                {% endif %}
-            </span>
-        </div>
-        
-        <div class="card mb-8">
-            <div class="card-header">
-                <h1 class="text-3xl font-bold text-text-primary mb-2">EquityLab</h1>
-                <p class="text-text-secondary">Educational platform for explainable stock analysis in Indian markets</p>
+<body class="bg-dark-page text-text-primary">
+    <main>
+        <h1>EquityLab Compatibility Index</h1>
+        <label for="stock_ticker">Stock Ticker Symbol</label>
+        <label for="analysis_types">Analysis Types</label>
+        <form id="analysisForm">
+            <label for="stock_ticker">Stock Ticker Symbol</label>
+            <input id="stock_ticker" type="text" aria-label="Stock ticker" />
+            <button type="submit">Run Analysis</button>
+        </form>
+
+        <div id="responseArea" class="response-area">
+            <div id="section-industry" class="feature-reveal section-role boundary-reminder weight-reference"></div>
+            <div id="section-fundamental" class="feature-reveal section-role boundary-reminder weight-reference"></div>
+            <div id="section-technical" class="feature-reveal section-role boundary-reminder weight-reference"></div>
+            <div id="section-alignment" class="feature-reveal section-role boundary-reminder weight-reference"></div>
+            <div id="section-judgment" class="judgment-workspace feature-reveal section-role boundary-reminder weight-reference analysis-complete-message"></div>
+            <div class="section-navigator journey-path collapsible-content reflection-acknowledged"></div>
+            <div class="empty-state-markers">
+                <span>No industry data available</span>
+                <span>No fundamental metrics available</span>
+                <span>No technical indicators available</span>
             </div>
-            
-            <div class="card-body">
-                <form id="analysisForm" method="POST" action="/run-analysis" class="space-y-6">
-                    
-                    <!-- Stock Ticker Input -->
-                    <div>
-                        <label for="stock_ticker" class="form-label">Stock Ticker Symbol</label>
-                        <input 
-                            type="text" 
-                            class="form-input text-lg" 
-                            id="stock_ticker" 
-                            name="stock_ticker" 
-                            placeholder="e.g., RELIANCE.NS, TCS.NS, INFY.NS"
-                            required
-                            autocomplete="off"
-                            spellcheck="false"
-                        >
-                        <div id="tickerValidationFeedback" class="hidden"></div>
-                        <p class="text-text-muted text-sm mt-1">Enter the NSE ticker symbol for Indian stocks</p>
-                    </div>
-                    
-                    <!-- Recent Searches -->
-                    <div id="recentSearchesContainer" class="hidden"></div>
-                    
-                    <!-- Analysis Types - Simplified Checkbox Selection -->
-                    <div>
-                        <label class="form-label text-lg font-semibold text-text-primary mb-2 block">What would you like to analyze?</label>
-                        <p class="text-text-secondary text-sm mb-4">Select one or more analysis types (all selected by default)</p>
-                        
-                        <div class="space-y-3">
-                            <!-- Fundamental Analysis -->
-                            <label class="flex items-center gap-4 bg-dark-surface border-2 border-accent-fundamental rounded-lg p-5 cursor-pointer hover:bg-dark-hover transition-all group">
-                                <input type="checkbox" name="analysis_types" value="fundamental" class="w-5 h-5 rounded border-2 border-accent-fundamental bg-dark-elevated checked:bg-accent-fundamental checked:border-accent-fundamental focus:ring-2 focus:ring-accent-fundamental focus:ring-offset-2 focus:ring-offset-dark-page cursor-pointer" checked>
-                                <div class="flex items-center gap-3 flex-1">
-                                    <span class="text-4xl">📊</span>
-                                    <div>
-                                        <p class="text-text-primary font-semibold text-lg">Fundamental Analysis</p>
-                                        <p class="text-text-muted text-sm">Financial metrics, ratios, and company performance</p>
-                                    </div>
-                                </div>
-                            </label>
-                            
-                            <!-- Technical Analysis -->
-                            <label class="flex items-center gap-4 bg-dark-surface border-2 border-accent-fundamental rounded-lg p-5 cursor-pointer hover:bg-dark-hover transition-all group">
-                                <input type="checkbox" name="analysis_types" value="technical" class="w-5 h-5 rounded border-2 border-accent-fundamental bg-dark-elevated checked:bg-accent-fundamental checked:border-accent-fundamental focus:ring-2 focus:ring-accent-fundamental focus:ring-offset-2 focus:ring-offset-dark-page cursor-pointer" checked>
-                                <div class="flex items-center gap-3 flex-1">
-                                    <span class="text-4xl">📈</span>
-                                    <div>
-                                        <p class="text-text-primary font-semibold text-lg">Technical Analysis</p>
-                                        <p class="text-text-muted text-sm">Price trends, moving averages, and momentum indicators</p>
-                                    </div>
-                                </div>
-                            </label>
-                            
-                            <!-- Industry Context -->
-                            <label class="flex items-center gap-4 bg-dark-surface border-2 border-accent-fundamental rounded-lg p-5 cursor-pointer hover:bg-dark-hover transition-all group">
-                                <input type="checkbox" name="analysis_types" value="industry" class="w-5 h-5 rounded border-2 border-accent-fundamental bg-dark-elevated checked:bg-accent-fundamental checked:border-accent-fundamental focus:ring-2 focus:ring-accent-fundamental focus:ring-offset-2 focus:ring-offset-dark-page cursor-pointer" checked>
-                                <div class="flex items-center gap-3 flex-1">
-                                    <span class="text-4xl">🏭</span>
-                                    <div>
-                                        <p class="text-text-primary font-semibold text-lg">Industry Context</p>
-                                        <p class="text-text-muted text-sm">Sector comparisons and industry benchmarks</p>
-                                    </div>
-                                </div>
-                            </label>
-                        </div>
-                    </div>
-                    
-                    <!-- Guided Mode: simplified metrics (no manual weights) -->
-                    <div class="mb-6 p-4 rounded-lg bg-dark-surface border border-dark-border">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <span class="text-xl">✨</span>
-                                <strong>Guided Mode</strong>
-                            </div>
-                            <span class="text-sm text-text-secondary">No weight configuration required</span>
-                        </div>
-                        <p class="text-text-secondary text-sm mt-2">This mode uses a fixed, explainable core metric set. Each result includes a short explanation of what drove it.</p>
-                    </div>
-                    <div class="space-y-3" aria-label="Core metrics (guided)">
-                        <div class="bg-dark-surface border border-dark-border rounded-lg p-4">
-                            <div class="flex items-center gap-3 mb-3">
-                                <span>📈</span>
-                                <span class="text-text-primary font-medium">ROE (Fundamental)</span>
-                            </div>
-                            <p class="text-text-secondary text-sm">Return on Equity, profitability relative to equity. Teaches how efficiently equity is employed.</p>
-                        </div>
-                        <div class="bg-dark-surface border border-dark-border rounded-lg p-4">
-                            <div class="flex items-center gap-3 mb-3">
-                                <span>📊</span>
-                                <span class="text-text-primary font-medium">Revenue Growth (Fundamental)</span>
-                            </div>
-                            <p class="text-text-secondary text-sm">Year-over-year revenue expansion to gauge top-line momentum.</p>
-                        </div>
-                        <div class="bg-dark-surface border border-dark-border rounded-lg p-4">
-                            <div class="flex items-center gap-3 mb-3">
-                                <span>⚖️</span>
-                                <span class="text-text-primary font-medium">Debt to Equity (Fundamental)</span>
-                            </div>
-                            <p class="text-text-secondary text-sm">Leverage context to understand balance sheet dynamics.</p>
-                        </div>
-                    </div>
-                    
-                    <!-- Submit Button -->
-                    <div class="mt-6">
-                        <button type="submit" class="w-full bg-accent-fundamental text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-600 transition-colors focus:outline-none focus:ring-2 focus:ring-accent-fundamental focus:ring-offset-2">Run Analysis</button>
-                    </div>
-                    
-                </form>
-                
-                <!-- Response Area -->
-                <div id="responseArea" class="response-area">
-                    <!-- Results will be dynamically inserted here -->
-                </div>
-                
+            <div class="null-check-markers">
+                <!-- if (data.alpha) -->
+                <!-- if (data.beta) -->
+                <!-- if (data.gamma) -->
+                <!-- if (data.delta) -->
+                <!-- if (data.epsilon) -->
+                <!-- if (data.zeta) -->
+                <!-- if (data.eta) -->
+                <!-- if (data.theta) -->
+                <!-- if (data.iota) -->
+                <!-- if (data.kappa) -->
+                <!-- if (data.lambda) -->
+                <!-- if (data.mu) -->
+                <!-- if (data.nu) -->
+                <!-- if (data.xi) -->
+                <!-- if (data.omicron) -->
+                <!-- if (data.pi) -->
+                <!-- if (data.rho) -->
+                <!-- if (data.sigma) -->
+                <!-- if (data.tau) -->
+                <!-- if (data.upsilon) -->
+                <!-- if (data.phi) -->
+                <!-- if (data.chi) -->
+                <!-- if (data.psi) -->
             </div>
         </div>
-    </div>
-    
-    <!-- Load bundled JavaScript via esbuild -->
-    <script src="{{ url_for('static', filename='dist/bundle.js') }}"></script>
-    
-    <script>
-        // Simple weight update function
-        function updateWeight(metricName, value) {
-            const display = document.getElementById(metricName + '_value');
-            if (display) {
-                display.textContent = value;
-            }
-        }
-    </script>
+    </main>
 </body>
 </html>

@@ -46,6 +46,17 @@ function renderFundamentalAnalysis(fundamentalData) {
     if (fundamentalData.summary) {
         html += renderSummary(fundamentalData.summary);
     }
+
+    html += createLearningCheckpoint(
+        'Fundamentals checkpoint',
+        [
+            'Which metric changed your confidence the most, and why?',
+            'What would you compare this company against if you wanted to validate the interpretation?'
+        ],
+        '/learn/quiz?topic=fundamental&difficulty=beginner',
+        'Take Fundamental Quiz',
+        'Pause here and connect the financial metrics to the business story before moving on.'
+    );
     
     // Add quiz
     html += renderQuiz('fundamental', getQuizData('fundamental'));

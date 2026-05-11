@@ -30,20 +30,11 @@ function renderResults(data) {
     analysisData = data;
     
     // Determine available sections
-    const sections = [];
-    if (data.industry_context) sections.push('section-industry');
-    if (data.fundamental_analysis) sections.push('section-fundamental');
-    if (data.insight_attribution) sections.push('section-attribution');
-    if (data.current_affairs_context) sections.push('section-affairs');
-    if (data.technical_analysis) sections.push('section-technical');
-    if (data.signal_alignment) sections.push('section-alignment');
-    if (data.fundamental_analysis || data.technical_analysis || data.signal_alignment) {
-        sections.push('section-judgment');
-    }
+    const sections = getAvailableJourneySections(data);
     
     // Initialize currentView if not set
     if (!currentView && sections.length > 0) {
-        currentView = sections[0];
+        currentView = sections[0].id;
     }
     
     const responseArea = document.getElementById('responseArea');
@@ -54,66 +45,74 @@ function renderResults(data) {
         `<p class="timestamp-text mt-2">Analysis completed at ${formatTimestamp(data.analysis_timestamp)}</p>`,
         `<h4 class="text-3xl font-bold text-text-primary">${escapeHtml(data.ticker || 'Stock Analysis')}</h4>`
     );
-    
+
+    // Journey overview panel
+    html += renderAnalysisJourneyOverview(data, sections);
+
+    if (Array.isArray(data.warnings) && data.warnings.length > 0) {
+        html += renderAnalysisWarnings(data.warnings);
+    }
+
+    if (Array.isArray(data.comparison_summary) && data.comparison_summary.length > 0) {
+        html += renderComparisonSummary(data);
+    }
+
     // Section navigator
     html += renderSectionNavigator(data);
     
-    // Analysis Journey Indicator
-    html += createCard(
-        `<p class="text-center text-text-secondary mb-4">You're currently exploring this company's profile through multiple lenses.</p>
-         <div class="journey-path">
-            <span class="journey-step">Context</span>
-            <span class="journey-arrow">→</span>
-            <span class="journey-step">Analysis</span>
-            <span class="journey-arrow">→</span>
-            <span class="journey-step">Synthesis</span>
-            <span class="journey-arrow">→</span>
-            <span class="journey-step">Judgment</span>
-         </div>`
-    );
-    
     // Render ONLY the current view section
+    let sectionHtml = '';
+    
     if (currentView === 'section-industry' && data.industry_context) {
-        html += renderIndustryContext(data.industry_context);
+        sectionHtml += '<div class="stagger-enter delay-1 glow-box glow-industry">';
+        sectionHtml += renderIndustryContext(data.industry_context);
         
         // Bridge to fundamental if available
         if (data.fundamental_analysis) {
-            html += renderIndustryToFundamentalBridge(data.industry_context, data.fundamental_analysis);
+            sectionHtml += renderIndustryToFundamentalBridge(data.industry_context, data.fundamental_analysis);
         }
+        sectionHtml += '</div>';
     }
     
     else if (currentView === 'section-fundamental' && data.fundamental_analysis) {
-        html += renderFundamentalAnalysis(data.fundamental_analysis);
+        sectionHtml += '<div class="stagger-enter delay-1 glow-box glow-fundamental">';
+        sectionHtml += renderFundamentalAnalysis(data.fundamental_analysis);
         
         // System boundary reminder
-        html += createCard(
+        sectionHtml += createCard(
             '<span class="boundary-reminder-icon">ℹ️</span> <strong>Remember:</strong> This analysis describes metrics and patterns. It does not recommend buying, selling, or holding.',
             null,
             'mb-6 border-l-4 border-status-warning bg-status-warning-bg'
         );
+        sectionHtml += '</div>';
     }
     
     else if (currentView === 'section-attribution' && data.insight_attribution) {
-        html += renderAttribution(data.insight_attribution);
+        sectionHtml += '<div class="stagger-enter delay-1 glow-box glow-judgment">';
+        sectionHtml += renderAttribution(data.insight_attribution);
         
         // Industry vs company attribution if available
         if (data.industry_company_attribution) {
-            html += renderIndustryCompanyAttribution(data.industry_company_attribution);
+            sectionHtml += renderIndustryCompanyAttribution(data.industry_company_attribution);
         }
+        sectionHtml += '</div>';
     }
     
     else if (currentView === 'section-affairs' && data.current_affairs_context) {
-        html += renderCurrentAffairsContext(data.current_affairs_context);
+        sectionHtml += '<div class="stagger-enter delay-1 glow-box glow-context">';
+        sectionHtml += renderCurrentAffairsContext(data.current_affairs_context);
         
         // Bridge to analysis
-        html += renderCurrentAffairsToAnalysisBridge(data.current_affairs_context, data);
+        sectionHtml += renderCurrentAffairsToAnalysisBridge(data.current_affairs_context, data);
+        sectionHtml += '</div>';
     }
     
     else if (currentView === 'section-technical' && data.technical_analysis) {
-        html += renderTechnicalAnalysis(data.technical_analysis);
+        sectionHtml += '<div class="stagger-enter delay-1 glow-box glow-technical">';
+        sectionHtml += renderTechnicalAnalysis(data.technical_analysis);
         
         // System boundary reminder
-        html += createCard(
+        sectionHtml += createCard(
             '<span class="boundary-reminder-icon">ℹ️</span> <strong>Remember:</strong> Technical indicators show price patterns, not future predictions. No signal guarantees outcomes.',
             null,
             'mb-6 border-l-4 border-status-warning bg-status-warning-bg'
@@ -121,25 +120,32 @@ function renderResults(data) {
         
         // Technical attribution if available
         if (data.technical_attribution) {
-            html += renderTechnicalAttribution(data.technical_attribution);
+            sectionHtml += renderTechnicalAttribution(data.technical_attribution);
         }
+        sectionHtml += '</div>';
     }
     
     else if (currentView === 'section-alignment' && data.signal_alignment) {
-        html += renderSignalAlignment(data.signal_alignment);
+        sectionHtml += '<div class="stagger-enter delay-1 glow-box glow-judgment">';
+        sectionHtml += renderSignalAlignment(data.signal_alignment);
+        sectionHtml += '</div>';
     }
     
     else if (currentView === 'section-judgment') {
+        sectionHtml += '<div class="stagger-enter delay-1 glow-box glow-judgment">';
         // Render analyst judgment workspace
         if (data.fundamental_analysis || data.technical_analysis || data.signal_alignment) {
-            html += renderAnalystJudgmentWorkspace(data);
+            sectionHtml += renderAnalystJudgmentWorkspace(data);
         }
         
         // Analysis completion message
         if (data.fundamental_analysis || data.technical_analysis || data.signal_alignment) {
-            html += renderCompletionMessage(data);
+            sectionHtml += renderCompletionMessage(data);
         }
+        sectionHtml += '</div>';
     }
+    
+    html += sectionHtml;
     
     // If no analysis sections are present
     if (sections.length === 0) {
@@ -151,23 +157,184 @@ function renderResults(data) {
     }
     
     responseArea.innerHTML = html;
+
+    // Initialize magic tooltips if available
+    if (window.bindMagicTooltips) {
+        setTimeout(window.bindMagicTooltips, 100);
+    }
+}
+
+function getAvailableJourneySections(data) {
+    const sections = [];
+    const pushSection = (id, label, icon, status = 'ready', note = '') => {
+        sections.push({ id, label, icon, status, note });
+    };
+
+    if (data.industry_context) {
+        pushSection('section-industry', 'Industry', '🏭', 'ready', 'Context layer');
+    }
+
+    if (data.fundamental_analysis) {
+        const metricCount = Array.isArray(data.fundamental_analysis.metric_results)
+            ? data.fundamental_analysis.metric_results.length
+            : 0;
+        pushSection(
+            'section-fundamental',
+            'Fundamentals',
+            '📊',
+            metricCount > 0 ? 'ready' : 'partial',
+            metricCount > 0 ? `${metricCount} signals` : 'Limited data'
+        );
+    }
+
+    if (data.insight_attribution) {
+        pushSection('section-attribution', 'Attribution', '🎯', 'ready', 'Evidence trail');
+    }
+
+    if (data.current_affairs_context) {
+        pushSection('section-affairs', 'Context', '📰', 'ready', 'Bounded context');
+    }
+
+    if (data.technical_analysis) {
+        const metricCount = Array.isArray(data.technical_analysis.metric_results)
+            ? data.technical_analysis.metric_results.length
+            : 0;
+        pushSection(
+            'section-technical',
+            'Technical',
+            '📈',
+            metricCount > 0 ? 'ready' : 'partial',
+            metricCount > 0 ? `${metricCount} signals` : 'Limited data'
+        );
+    }
+
+    if (data.signal_alignment) {
+        pushSection('section-alignment', 'Alignment', '⚖️', 'ready', 'Synthesis');
+    }
+
+    if (data.fundamental_analysis || data.technical_analysis || data.signal_alignment) {
+        pushSection('section-judgment', 'Judgment', '✍️', 'ready', 'Reflection');
+    }
+
+    return sections;
+}
+
+function getLearningModeLabel(mode) {
+    const normalized = (mode || 'guided').toLowerCase();
+    const map = {
+        quick: 'Quick Overview',
+        guided: 'Guided Analysis',
+        deep: 'Deep Dive'
+    };
+    return map[normalized] || 'Guided Analysis';
+}
+
+function getSectionStatusTone(status) {
+    const map = {
+        ready: 'success',
+        partial: 'warning',
+        current: 'info',
+        upcoming: 'neutral'
+    };
+    return map[status] || 'neutral';
+}
+
+function renderAnalysisJourneyOverview(data, sections) {
+    if (!sections.length) return '';
+
+    const activeIndex = Math.max(sections.findIndex(section => section.id === currentView), 0);
+    const completedCount = Math.max(activeIndex, 0);
+    const modeLabel = getLearningModeLabel(data.learning_mode);
+    const sectionCount = sections.length;
+
+    let html = '<div class="analysis-journey-overview card mb-6">';
+    html += '<div class="card-body">';
+    html += '<div class="analysis-journey-topline">';
+    html += '<div>';
+    html += '<p class="analysis-journey-kicker">Learning Flow</p>';
+    html += '<h3 class="analysis-journey-title">Explore, compare, then reflect</h3>';
+    html += '<p class="analysis-journey-copy">The analysis remains explainable and non-advisory. This panel shows where you are in the learning path.</p>';
+    html += '</div>';
+    html += '<div class="analysis-journey-badges">';
+    html += createModeBadge(data.learning_mode);
+    html += createStatusBadge(
+        (data.analysis_status === 'partial' ? 'Partial results' : 'Complete results'),
+        data.analysis_status === 'partial' ? 'warning' : 'success'
+    );
+    html += createStatusBadge(`${sectionCount} sections`, 'neutral');
+    html += createStatusBadge(`${completedCount + 1}/${sectionCount || 1} in view`, 'info');
+    html += '</div>';
+    html += '</div>';
+    html += '<div class="analysis-journey-banner">';
+    html += '<span class="boundary-reminder-icon">ℹ️</span>';
+    html += '<strong>Boundary:</strong> This workspace explains patterns and context. It does not make recommendations or predictions.';
+    html += '</div>';
+    html += '<div class="analysis-journey-rail">';
+
+    sections.forEach((section, index) => {
+        const state = index < activeIndex ? 'completed' : index === activeIndex ? 'current' : 'upcoming';
+        html += `<div class="analysis-step analysis-step-${state}">`;
+        html += `<div class="analysis-step-icon">${section.icon}</div>`;
+        html += `<div class="analysis-step-body">`;
+        html += `<div class="analysis-step-label">${escapeHtml(section.label)}</div>`;
+        html += `<div class="analysis-step-note">${escapeHtml(section.note || 'Ready')}</div>`;
+        html += createStatusBadge(state === 'current' ? 'Current' : state === 'completed' ? 'Done' : 'Next', getSectionStatusTone(state));
+        html += `</div></div>`;
+    });
+
+    html += '</div>';
+    html += '</div></div>';
+    return html;
+}
+
+function renderAnalysisWarnings(warnings) {
+    if (!warnings || warnings.length === 0) return '';
+
+    let html = '<div class="analysis-warnings card mb-6">';
+    html += '<div class="card-header"><h5 class="card-title">Trust Notes</h5></div>';
+    html += '<div class="card-body">';
+    html += '<div class="analysis-warnings-banner">';
+    html += '<span class="boundary-reminder-icon">⚠️</span>';
+    html += '<div>';
+    html += '<strong>Some layers were incomplete.</strong>';
+    html += '<p class="text-text-secondary text-sm mt-1">The analysis continues with whatever data is available, and this panel tells you what to treat cautiously.</p>';
+    html += '</div></div>';
+    html += '<ul class="analysis-warnings-list">';
+    warnings.forEach(warning => {
+        html += `<li>${escapeHtml(warning)}</li>`;
+    });
+    html += '</ul>';
+    html += '</div></div>';
+    return html;
+}
+
+function renderComparisonSummary(data) {
+    let html = '<div class="analysis-comparison card mb-6">';
+    html += '<div class="card-header"><h5 class="card-title">What Changed Since Last Time</h5></div>';
+    html += '<div class="card-body">';
+    html += '<div class="analysis-comparison-banner">';
+    html += '<span class="boundary-reminder-icon">🔁</span>';
+    html += '<div>';
+    html += '<strong>Revisit mode is active.</strong>';
+    html += '<p class="text-text-secondary text-sm mt-1">This comparison highlights what changed since the previous run for this ticker.</p>';
+    if (data.previous_analysis_timestamp) {
+        html += `<p class="text-text-muted text-xs mt-1">Previous run: ${escapeHtml(formatTimestamp(data.previous_analysis_timestamp))}</p>`;
+    }
+    html += '</div></div>';
+    html += '<ul class="analysis-warnings-list">';
+    data.comparison_summary.forEach(item => {
+        html += `<li>${escapeHtml(item)}</li>`;
+    });
+    html += '</ul>';
+    html += '</div></div>';
+    return html;
 }
 
 /**
  * Render section navigator (sticky)
  */
 function renderSectionNavigator(data) {
-    const sections = [];
-    
-    if (data.industry_context) sections.push({ id: 'section-industry', label: 'Industry', icon: '🏭' });
-    if (data.fundamental_analysis) sections.push({ id: 'section-fundamental', label: 'Fundamentals', icon: '📊' });
-    if (data.insight_attribution) sections.push({ id: 'section-attribution', label: 'Attribution', icon: '🎯' });
-    if (data.current_affairs_context) sections.push({ id: 'section-affairs', label: 'Context', icon: '📰' });
-    if (data.technical_analysis) sections.push({ id: 'section-technical', label: 'Technical', icon: '📈' });
-    if (data.signal_alignment) sections.push({ id: 'section-alignment', label: 'Alignment', icon: '⚖️' });
-    if (data.fundamental_analysis || data.technical_analysis || data.signal_alignment) {
-        sections.push({ id: 'section-judgment', label: 'Judgment', icon: '✍️' });
-    }
+    const sections = getAvailableJourneySections(data);
     
     if (sections.length === 0) return '';
     
@@ -185,6 +352,7 @@ function renderSectionNavigator(data) {
         const activeClass = (currentView === section.id) ? 'active' : '';
         html += `<button class="nav-section-btn ${activeClass}" data-section="${section.id}" onclick="navigateToSection('${section.id}')" aria-label="Navigate to ${section.label}">`;
         html += `${section.icon} ${section.label}`;
+        html += `<span class="nav-section-status">${escapeHtml(section.status === 'partial' ? 'Limited' : 'Ready')}</span>`;
         html += '</button>';
     });
     

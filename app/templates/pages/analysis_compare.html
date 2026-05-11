@@ -1,0 +1,72 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Revisit Analysis - EquityLab{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-dark-page py-8">
+    <div class="max-w-6xl mx-auto px-4 space-y-8">
+        <div class="bg-dark-surface border border-dark-border rounded-lg p-6">
+            <p class="text-text-muted text-sm uppercase tracking-wider mb-2">Revisit View</p>
+            <h1 class="text-4xl font-bold text-text-primary mb-2">{{ analysis.ticker }}</h1>
+            <p class="text-text-secondary">Compare this run with the previous analysis to see what changed and what stayed stable.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-dark-surface border border-dark-border rounded-lg p-6">
+                <h2 class="text-2xl font-semibold text-text-primary mb-4">Latest Snapshot</h2>
+                <div class="space-y-3 text-text-secondary">
+                    <div><strong class="text-text-primary">Company:</strong> {{ analysis.company_name }}</div>
+                    <div><strong class="text-text-primary">Learning mode:</strong> {{ current_snapshot.learning_mode|default('guided') }}</div>
+                    <div><strong class="text-text-primary">Status:</strong> {{ current_snapshot.analysis_status|default('complete') }}</div>
+                    <div><strong class="text-text-primary">Alignment:</strong> {{ current_snapshot.alignment_classification|default('Unavailable') }}</div>
+                    <div><strong class="text-text-primary">Fundamentals:</strong> {{ current_snapshot.fundamental_overview|default('No summary available') }}</div>
+                    <div><strong class="text-text-primary">Technicals:</strong> {{ current_snapshot.technical_overview|default('No summary available') }}</div>
+                    {% if current_snapshot.warnings %}
+                    <div>
+                        <strong class="text-text-primary">Warnings:</strong>
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            {% for warning in current_snapshot.warnings %}
+                            <li>{{ warning }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="bg-dark-surface border border-dark-border rounded-lg p-6">
+                <h2 class="text-2xl font-semibold text-text-primary mb-4">Previous Snapshot</h2>
+                {% if previous_snapshot %}
+                <div class="space-y-3 text-text-secondary">
+                    <div><strong class="text-text-primary">Learning mode:</strong> {{ previous_snapshot.learning_mode|default('guided') }}</div>
+                    <div><strong class="text-text-primary">Status:</strong> {{ previous_snapshot.analysis_status|default('complete') }}</div>
+                    <div><strong class="text-text-primary">Alignment:</strong> {{ previous_snapshot.alignment_classification|default('Unavailable') }}</div>
+                    <div><strong class="text-text-primary">Fundamentals:</strong> {{ previous_snapshot.fundamental_overview|default('No summary available') }}</div>
+                    <div><strong class="text-text-primary">Technicals:</strong> {{ previous_snapshot.technical_overview|default('No summary available') }}</div>
+                </div>
+                {% else %}
+                <p class="text-text-secondary">No prior snapshot is available for this ticker yet.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="bg-dark-surface border border-dark-border rounded-lg p-6">
+            <h2 class="text-2xl font-semibold text-text-primary mb-4">What Changed Since Last Time</h2>
+            {% if comparison_summary %}
+            <ul class="list-disc list-inside space-y-2 text-text-secondary">
+                {% for item in comparison_summary %}
+                <li>{{ item }}</li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-text-secondary">No comparison summary available yet.</p>
+            {% endif %}
+        </div>
+
+        <div class="flex gap-4">
+            <a href="{{ url_for('analysis.index') }}" class="flex-1 bg-accent-fundamental text-white text-center px-6 py-3 rounded-lg font-medium hover:bg-blue-600 transition-colors">Run New Analysis</a>
+            <a href="{{ url_for('dashboard.dashboard') }}" class="flex-1 bg-dark-surface border border-dark-border text-text-primary text-center px-6 py-3 rounded-lg font-medium hover:bg-dark-hover transition-colors">Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}EquityLab - Learn Stock Analysis{% endblock %}
+
+{% block extra_css %}
+<link href="{{ url_for('static', filename='css/tailwind-app.css') }}" rel="stylesheet">
+<style>
+    .mesh-gradient {
+        background-color: #0f172a;
+        background-image: 
+            radial-gradient(at 40% 20%, hsla(228,100%,74%,0.15) 0px, transparent 50%),
+            radial-gradient(at 80% 0%, hsla(189,100%,56%,0.15) 0px, transparent 50%),
+            radial-gradient(at 0% 50%, hsla(355,100%,93%,0.1) 0px, transparent 50%),
+            radial-gradient(at 80% 50%, hsla(340,100%,76%,0.15) 0px, transparent 50%),
+            radial-gradient(at 0% 100%, hsla(22,100%,77%,0.1) 0px, transparent 50%),
+            radial-gradient(at 80% 100%, hsla(242,100%,70%,0.15) 0px, transparent 50%),
+            radial-gradient(at 0% 0%, hsla(343,100%,76%,0.1) 0px, transparent 50%);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mesh-gradient min-h-screen">
+    <!-- Hero Section -->
+    <section class="min-h-[80vh] flex items-center justify-center py-20 px-4 relative overflow-hidden">
+        <div class="max-w-5xl mx-auto text-center relative z-10">
+            <h1 class="text-6xl md:text-7xl font-heading font-extrabold mb-6 tracking-tight">Enter <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-400">The Lab</span></h1>
+            <p class="text-2xl text-text-secondary mb-4 font-light">The educational platform for explainable stock analysis.</p>
+            <p class="text-lg text-text-muted mb-10 max-w-2xl mx-auto">
+                Built for students, by analysts. Dive into Indian market stocks with full transparency. 
+                Learn fundamental metrics, technical indicators, and context without the black box.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <a href="{{ url_for('auth.register') }}" class="inline-block bg-accent-fundamental text-white px-8 py-4 rounded-xl text-lg font-medium hover:bg-blue-500 transition-colors shadow-lg shadow-blue-500/30 hover:-translate-y-1 transform duration-200">Start Learning Free</a>
+                <a href="{{ url_for('auth.login') }}" class="inline-block glass-panel text-text-primary px-8 py-4 rounded-xl text-lg font-medium hover:bg-dark-hover transition-colors">Sign In</a>
+            </div>
+        </div>
+        
+        <!-- Decorative Glow Overlay -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-blue-500/10 rounded-full blur-[120px] -z-10 pointer-events-none"></div>
+    </section>
+    
+    <!-- What It Does Section -->
+    <section class="py-20 px-4 bg-dark-surface">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-4xl font-bold text-center mb-12">What EquityLab Does</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="glass-panel p-8 interactive-card">
+                    <div class="text-4xl mb-4 p-3 bg-blue-500/10 rounded-xl inline-block border border-blue-500/20">📊</div>
+                    <h3 class="text-2xl font-heading font-semibold mb-3">Fundamental Analysis</h3>
+                    <p class="text-text-secondary leading-relaxed">Explore key financial metrics like P/E ratio, ROE, debt levels, and revenue growth with clear explanations of what each metric actually means in the real world.</p>
+                </div>
+                <div class="glass-panel p-8 interactive-card">
+                    <div class="text-4xl mb-4 p-3 bg-cyan-500/10 rounded-xl inline-block border border-cyan-500/20">📈</div>
+                    <h3 class="text-2xl font-heading font-semibold mb-3">Technical Analysis</h3>
+                    <p class="text-text-secondary leading-relaxed">Understand price patterns, moving averages, RSI, and other indicators — learn how traders interpret market momentum without the jargon.</p>
+                </div>
+                <div class="glass-panel p-8 interactive-card">
+                    <div class="text-4xl mb-4 p-3 bg-purple-500/10 rounded-xl inline-block border border-purple-500/20">🔍</div>
+                    <h3 class="text-2xl font-heading font-semibold mb-3">Transparent Attribution</h3>
+                    <p class="text-text-secondary leading-relaxed">See exactly which factors drive each insight. No black boxes — every conclusion is traceable to specific, verifiable data points.</p>
+                </div>
+                <div class="glass-panel p-8 interactive-card">
+                    <div class="text-4xl mb-4 p-3 bg-emerald-500/10 rounded-xl inline-block border border-emerald-500/20">🏭</div>
+                    <h3 class="text-2xl font-heading font-semibold mb-3">Industry Context</h3>
+                    <p class="text-text-secondary leading-relaxed">Compare company performance against industry norms. Understand whether metrics are company-specific or driven by sector-wide cycles.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- How It Works Section -->
+    <section class="py-20 px-4">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-4xl font-bold text-center mb-12">How It Works</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-accent-fundamental text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4">1</div>
+                    <h3 class="text-xl font-semibold mb-3">Enter a Stock Ticker</h3>
+                    <p class="text-text-secondary">Type any NSE-listed stock symbol (e.g., RELIANCE.NS, TCS.NS) to begin your analysis journey.</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-accent-fundamental text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4">2</div>
+                    <h3 class="text-xl font-semibold mb-3">Choose Your Analysis</h3>
+                    <p class="text-text-secondary">Select which types of analysis interest you — fundamental, technical, or both. Adjust metric weights to explore different perspectives.</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 bg-accent-fundamental text-white rounded-full flex items-center justify-center text-2xl font-bold mx-auto mb-4">3</div>
+                    <h3 class="text-xl font-semibold mb-3">Learn From Results</h3>
+                    <p class="text-text-secondary">Review detailed, explainable insights. Each finding shows its source data and reasoning, helping you build real analytical skills.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Educational Focus Section -->
+    <section class="py-20 px-4 bg-dark-surface">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-4xl font-bold text-center mb-12">Built for Learning</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div>
+                    <p class="text-xl font-semibold mb-4">EquityLab is not an investment advisor.</p>
+                    <p class="text-text-secondary mb-4">
+                        This platform is designed to help you understand how stock analysis works. 
+                        It describes metrics, identifies patterns, and explains relationships — 
+                        but it never tells you what to buy, sell, or hold.
+                    </p>
+                    <p class="text-text-secondary">
+                        Use EquityLab to practice forming your own judgments. Learn to weigh 
+                        conflicting signals, understand industry dynamics, and develop the 
+                        critical thinking skills that make a thoughtful investor.
+                    </p>
+                </div>
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl text-accent-fundamental">✓</span>
+                        <span class="text-text-primary">Transparent methodology</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl text-accent-fundamental">✓</span>
+                        <span class="text-text-primary">No hidden algorithms</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl text-accent-fundamental">✓</span>
+                        <span class="text-text-primary">Learn at your own pace</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl text-accent-fundamental">✓</span>
+                        <span class="text-text-primary">Indian market focused</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- CTA Section -->
+    <section class="py-24 px-4 text-center relative overflow-hidden">
+        <div class="max-w-3xl mx-auto relative z-10 glass-panel p-12">
+            <h2 class="text-4xl font-heading font-bold mb-4">Ready to Enter The Lab?</h2>
+            <p class="text-xl text-text-secondary mb-8">Join the exclusive platform for modern stock analysis education.</p>
+            <a href="{{ url_for('auth.register') }}" class="inline-block bg-accent-fundamental text-white px-10 py-5 rounded-xl text-lg font-bold hover:bg-blue-500 transition-all shadow-[0_0_20px_rgba(59,130,246,0.5)] hover:shadow-[0_0_30px_rgba(59,130,246,0.7)] transform hover:-translate-y-1">Create Your Account</a>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="border-t border-glass-border py-8 px-4 bg-dark-page/80 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto text-center">
+            <p class="text-text-primary font-medium mb-2">EquityLab — Educational Stock Analysis Platform</p>
+            <p class="text-text-muted text-sm max-w-2xl mx-auto">
+                This platform is for educational purposes only. It does not provide investment advice. 
+                Always consult qualified professionals before making investment decisions.
+            </p>
+        </div>
+    </footer>
+</div>
+{% endblock %}
+

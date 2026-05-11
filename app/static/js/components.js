@@ -34,6 +34,63 @@ function createConfidenceBadge(confidence) {
 }
 
 /**
+ * Create a generic status badge
+ */
+function createStatusBadge(label, tone = 'neutral') {
+    return `<span class="status-badge status-badge-${tone}">${escapeHtml(label)}</span>`;
+}
+
+/**
+ * Create a learning mode badge
+ */
+function createModeBadge(mode) {
+    const normalized = (mode || 'guided').toLowerCase();
+    const labelMap = {
+        quick: 'Quick Overview',
+        guided: 'Guided Analysis',
+        deep: 'Deep Dive'
+    };
+    const toneMap = {
+        quick: 'info',
+        guided: 'fundamental',
+        deep: 'judgment'
+    };
+    return createStatusBadge(labelMap[normalized] || 'Guided Analysis', toneMap[normalized] || 'neutral');
+}
+
+/**
+ * Create a learning checkpoint card with reflection prompts and a quiz CTA
+ */
+function createLearningCheckpoint(title, prompts = [], quizHref = '', quizLabel = 'Take Quiz', note = '') {
+    const promptItems = Array.isArray(prompts) ? prompts.filter(Boolean) : [];
+
+    let body = '<div class="learning-checkpoint">';
+    body += `<div class="learning-checkpoint-title">${escapeHtml(title || 'Learning checkpoint')}</div>`;
+
+    if (note) {
+        body += `<p class="learning-checkpoint-note">${escapeHtml(note)}</p>`;
+    }
+
+    if (promptItems.length > 0) {
+        body += '<ul class="learning-checkpoint-prompts">';
+        promptItems.forEach(prompt => {
+            body += `<li>${escapeHtml(prompt)}</li>`;
+        });
+        body += '</ul>';
+    }
+
+    if (quizHref) {
+        body += '<div class="learning-checkpoint-actions">';
+        body += `<a class="learning-checkpoint-cta" href="${escapeHtml(quizHref)}">${escapeHtml(quizLabel || 'Take Quiz')}</a>`;
+        body += '</div>';
+    }
+
+    body += '</div>';
+
+    return createCard(body, '<h6 class="card-title">🧭 Learning checkpoint</h6>', 'learning-checkpoint-card');
+}
+
+/**
  * Create a regime badge (for technical analysis)
  */
 function createRegimeBadge(regime) {

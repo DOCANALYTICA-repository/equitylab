@@ -14,6 +14,8 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.common.exceptions import TimeoutException, NoSuchElementException
+import urllib.request
+import urllib.error
 
 
 class UIUXTestCase(unittest.TestCase):
@@ -27,9 +29,16 @@ class UIUXTestCase(unittest.TestCase):
         options.add_argument('--no-sandbox')
         options.add_argument('--disable-dev-shm-usage')
         options.add_argument('--window-size=1920,1080')
-        cls.driver = webdriver.Chrome(options=options)
-        cls.driver.implicitly_wait(5)
         cls.base_url = "http://localhost:5000/app"
+        
+        # Check if server is running before launching browser
+        try:
+            urllib.request.urlopen("http://localhost:5000")
+        except urllib.error.URLError:
+            raise unittest.SkipTest("Local server is not running on http://localhost:5000")
+            
+        cls.driver = webdriver.Chrome(options=options)
+        cls.driver.implicitly_wait(2)
     
     @classmethod
     def tearDownClass(cls):

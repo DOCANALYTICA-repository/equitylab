@@ -50,6 +50,17 @@ function renderTechnicalAnalysis(technicalData) {
     if (technicalData.summary) {
         html += renderTechnicalSummary(technicalData.summary);
     }
+
+    html += createLearningCheckpoint(
+        'Technical checkpoint',
+        [
+            'Which indicator is most aligned with the broader trend, and which one creates the most doubt?',
+            'What would you want to confirm before trusting this momentum view more deeply?'
+        ],
+        '/learn/quiz?topic=technical&difficulty=intermediate',
+        'Take Technical Quiz',
+        'Pause here and separate pattern recognition from prediction before moving on.'
+    );
     
     // Add quiz
     html += renderQuiz('technical', getQuizData('technical'));
