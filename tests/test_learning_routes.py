@@ -1,8 +1,8 @@
 import json
 
 
-def test_generate_quiz_rejects_invalid_topic(client):
-    resp = client.post('/api/generate-quiz', json={
+def test_generate_quiz_rejects_invalid_topic(authenticated_client):
+    resp = authenticated_client.post('/api/generate-quiz', json={
         'topic': 'macro',
         'difficulty': 'beginner'
     })
@@ -12,7 +12,7 @@ def test_generate_quiz_rejects_invalid_topic(client):
     assert data.get('error') == 'Invalid quiz topic'
 
 
-def test_generate_quiz_accepts_valid_topic(monkeypatch, client):
+def test_generate_quiz_accepts_valid_topic(monkeypatch, authenticated_client):
     from app.services.attribution.quiz_generator import QuizGenerator
 
     dummy_questions = [
@@ -27,7 +27,7 @@ def test_generate_quiz_accepts_valid_topic(monkeypatch, client):
 
     monkeypatch.setattr(QuizGenerator, 'generate_quiz', lambda self, topic, difficulty='beginner', context=None: dummy_questions)
 
-    resp = client.post('/api/generate-quiz', json={
+    resp = authenticated_client.post('/api/generate-quiz', json={
         'topic': 'fundamental',
         'difficulty': 'beginner'
     })
@@ -37,8 +37,8 @@ def test_generate_quiz_accepts_valid_topic(monkeypatch, client):
     assert len(data.get('questions', [])) == 5
 
 
-def test_submit_quiz_rejects_malformed_payload(client):
-    resp = client.post('/api/submit-quiz-answer', json={
+def test_submit_quiz_rejects_malformed_payload(authenticated_client):
+    resp = authenticated_client.post('/api/submit-quiz-answer', json={
         'topic': 'fundamental',
         'question_index': 'not-a-number',
         'selected_answer': 1,

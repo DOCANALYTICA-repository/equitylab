@@ -76,13 +76,23 @@ def create_app():
     app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0  # Disable caching in development
     
     # Database configuration
-    # Check for Postgres or fall back to sqlite. Store in /tmp on Vercel.
+    # Local/test environments may use sqlite, but serverless deployments must
+    # be pointed at Supabase/Postgres explicitly so writes are durable.
     database_url = os.environ.get('DATABASE_URL')
     if not database_url:
         if is_serverless:
-            database_url = 'sqlite:////tmp/equitylab.db'
+            raise RuntimeError(
+                'DATABASE_URL is required in serverless deployments. '
+                'Set it to the Supabase/Postgres connection string in Vercel.'
+            )
         else:
             database_url = 'sqlite:///equitylab.db'
+
+    if is_serverless and database_url.startswith('sqlite:'):
+        raise RuntimeError(
+            'Serverless deployments must not use sqlite. '
+            'Configure DATABASE_URL to point at Supabase/Postgres.'
+        )
 
     # SQLAlchemy requires "postgresql://" not "postgres://"
     if database_url.startswith('postgres://'):

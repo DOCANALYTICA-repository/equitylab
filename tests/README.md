@@ -145,65 +145,29 @@ python3 tests/test_run_analysis.py
 TEST_RESULT=$?
 
 # Kill server
-kill $SERVER_PID
+# EquityLab Test Suite
 
-# Exit with test result
-exit $TEST_RESULT
+The canonical test entrypoint is `pytest -q` from the repository root.
+
+## Current Structure
+
+- `tests/test_auth_flow.py` covers authentication behavior.
+- `tests/test_backend_services.py` covers analyzer and attribution services.
+- `tests/test_frontend_guided.py` and `tests/test_frontend_rendering.py` cover the main frontend contract.
+- `tests/test_guardrails.py` covers language and safety constraints.
+- `tests/test_learning_routes.py` covers quiz and learning routes.
+- `tests/test_run_analysis_endpoints.py` covers the main analysis endpoint flows.
+- `tests/test_ui_ux.py` covers browser-level UI/UX checks when a browser environment is available.
+
+## Generated Report
+
+Each pytest run rewrites [Docs/Test_Report.md](../Docs/Test_Report.md) with the latest summary. The file is replaced on every run, so it does not accumulate duplicate reports.
+
+## Notes
+
+- The old manual integration scripts were removed from the standardized suite.
+- CI-friendly tests should be runnable without a browser unless they are explicitly browser-based.
+- If a test fails now, it should be because the product behavior is wrong, not because the test harness is stale.
 ```
 
----
-
-## UI/UX Testing (NEW)
-
-**See full documentation:** [UI_UX_TESTING_GUIDE.md](UI_UX_TESTING_GUIDE.md)
-
-### Quick Start
-
-**1. Install test dependencies:**
-```bash
-pip3 install -r tests/test_requirements.txt
-```
-
-**2. Run automated UI/UX tests:**
-```bash
-# Ensure Flask server is running first
-python3 tests/test_ui_ux.py
-```
-
-**3. Run manual testing checklist:**
-```bash
-python3 tests/test_ui_ux_manual.py
-```
-
-### What's Tested
-
-- ✅ **Onboarding & User Guidance** (13 tests)
-  - First-time user modal, help icons, keyboard shortcuts
-  
-- ✅ **Form Validation & Input** (15 tests)
-  - Real-time validation, autocomplete, recent searches
-  
-- ✅ **Interactivity** (12 tests)
-  - Tooltips, copy-to-clipboard, collapsible sections
-  
-- ✅ **Accessibility** (16 tests)
-  - ARIA labels, keyboard navigation, screen readers, WCAG 2.1
-  
-- ✅ **Mobile Responsiveness** (14 tests)
-  - Touch controls, swipe gestures, responsive layout
-  
-- ✅ **Progressive Disclosure** (13 tests)
-  - Quick summaries, collapsible content, information hierarchy
-
-**Total: 96 comprehensive UI/UX tests**
-
----
-
-**Note:** Tests require real API calls to Yahoo Finance, so results may vary based on:
-- Internet connectivity
-- API availability
-- Stock data freshness
-- Market hours
-
-For offline testing, consider mocking the data_fetcher service.
 

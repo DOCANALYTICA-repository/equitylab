@@ -10,7 +10,7 @@ class DummyTaskProgress:
     def get(self):
         return self._payload
 
-def test_run_analysis_guided_success(monkeypatch, client):
+def test_run_analysis_guided_success(monkeypatch, authenticated_client):
     # Prepare a lightweight payload that mimics a successful analysis
     payload = {
         'status': 'success',
@@ -21,12 +21,12 @@ def test_run_analysis_guided_success(monkeypatch, client):
         'technical_analysis': {'metric_results': [], 'summary': {}},
     }
 
-    # Patch the Celery task delay to return a dummy immediate result
-    # In our environment we may run synchronously; patch both delay and run paths
+    # Patch both execution paths because pytest mode uses Celery's synchronous apply()
     monkeypatch.setattr('app.tasks.run_analysis_task.delay', lambda *args, **kwargs: DummyTaskProgress(payload))
-    monkeypatch.setattr('app.tasks.run_analysis_task.run', lambda dummy, stock_ticker, analysis_types, metric_weights, learning_mode='guided': payload)
+    monkeypatch.setattr('app.tasks.run_analysis_task.apply', lambda *args, **kwargs: DummyTaskProgress(payload))
+    monkeypatch.setattr('app.tasks.run_analysis_task.run', lambda *args, **kwargs: payload)
 
-    resp = client.post('/run-analysis', data={
+    resp = authenticated_client.post('/run-analysis', data={
         'stock_ticker': 'RELIANCE.NS',
         'analysis_types': ['fundamental', 'technical'],
         'learning_mode': 'guided'
@@ -37,8 +37,8 @@ def test_run_analysis_guided_success(monkeypatch, client):
     assert data.get('ticker') == 'RELIANCE.NS' or data.get('ticker') == 'RELIANCE.NS'
 
 
-def test_run_analysis_rejects_unknown_analysis_type(client):
-    resp = client.post('/run-analysis', data={
+def test_run_analysis_rejects_unknown_analysis_type(authenticated_client):
+    resp = authenticated_client.post('/run-analysis', data={
         'stock_ticker': 'RELIANCE.NS',
         'analysis_types': ['fundamental', 'macro']
     })
@@ -49,7 +49,7 @@ def test_run_analysis_rejects_unknown_analysis_type(client):
     assert 'unsupported analysis type' in data.get('message', '').lower()
 
 
-def test_run_analysis_returns_partial_results(monkeypatch, client):
+def test_run_analysis_returns_partial_results(monkeypatch, authenticated_client):
     partial_payload = {
         'status': 'success',
         'analysis_status': 'partial',
@@ -63,9 +63,10 @@ def test_run_analysis_returns_partial_results(monkeypatch, client):
     }
 
     monkeypatch.setattr('app.tasks.run_analysis_task.delay', lambda *args, **kwargs: DummyTaskProgress(partial_payload))
-    monkeypatch.setattr('app.tasks.run_analysis_task.run', lambda dummy, stock_ticker, analysis_types, metric_weights, learning_mode='guided': partial_payload)
+    monkeypatch.setattr('app.tasks.run_analysis_task.apply', lambda *args, **kwargs: DummyTaskProgress(partial_payload))
+    monkeypatch.setattr('app.tasks.run_analysis_task.run', lambda *args, **kwargs: partial_payload)
 
-    resp = client.post('/run-analysis', data={
+    resp = authenticated_client.post('/run-analysis', data={
         'stock_ticker': 'RELIANCE.NS',
         'analysis_types': ['fundamental', 'technical'],
         'learning_mode': 'quick'
@@ -77,7 +78,7 @@ def test_run_analysis_returns_partial_results(monkeypatch, client):
     assert data.get('warnings')
 
 
-def test_run_analysis_includes_compare_context(monkeypatch, client):
+def test_run_analysis_includes_compare_context(monkeypatch, authenticated_client):
     from app import app as flask_app
     from app.extensions import db
     from app.models import User, AnalysisHistory
@@ -108,7 +109,7 @@ def test_run_analysis_includes_compare_context(monkeypatch, client):
         db.session.add(previous)
         db.session.commit()
 
-    with client.session_transaction() as sess:
+    with authenticated_client.session_transaction() as sess:
         sess['user_id'] = user_id
 
     payload = {
@@ -137,9 +138,10 @@ def test_run_analysis_includes_compare_context(monkeypatch, client):
     }
 
     monkeypatch.setattr('app.tasks.run_analysis_task.delay', lambda *args, **kwargs: DummyTaskProgress(payload))
-    monkeypatch.setattr('app.tasks.run_analysis_task.run', lambda dummy, stock_ticker, analysis_types, metric_weights, learning_mode='guided': payload)
+    monkeypatch.setattr('app.tasks.run_analysis_task.apply', lambda *args, **kwargs: DummyTaskProgress(payload))
+    monkeypatch.setattr('app.tasks.run_analysis_task.run', lambda *args, **kwargs: payload)
 
-    resp = client.post('/run-analysis', data={
+    resp = authenticated_client.post('/run-analysis', data={
         'stock_ticker': 'RELIANCE.NS',
         'analysis_types': ['fundamental', 'technical'],
         'learning_mode': 'deep'
