@@ -395,10 +395,10 @@ class InsightAttributor:
                 reasoning = "📊 **Sideways movement**: Price is moving within a range without establishing a clear trend, suggesting market indecision."
         
         # Add weight context
-        if weight >= 70:
-            reasoning += f" | **High priority** (weight: {weight:.0f})"
-        elif weight >= 40:
-            reasoning += f" | **Moderate priority** (weight: {weight:.0f})"
+        if base_score >= 70:
+            reasoning += f" | **High priority** (weight: {base_score:.0f})"
+        elif base_score >= 40:
+            reasoning += f" | **Moderate priority** (weight: {base_score:.0f})"
         
         # Add confidence caveat
         if confidence == 'low':

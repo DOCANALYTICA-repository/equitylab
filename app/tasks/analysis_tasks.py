@@ -220,8 +220,13 @@ def run_analysis_task(self, stock_ticker, analysis_types, learning_mode='guided'
                     }
                     
                     emit_progress(f"Generating technical attributions...", 1)
-                    technical_attribution = attribute_technical_insights(technical_results)
-                    response_data['technical_attribution'] = technical_attribution
+                    try:
+                        technical_attribution = attribute_technical_insights(technical_results)
+                        response_data['technical_attribution'] = technical_attribution
+                    except Exception as tech_attribution_error:
+                        logger.exception("Technical attribution failed")
+                        add_warning(f"Technical attribution unavailable: {tech_attribution_error}")
+                        technical_attribution = None  # Ensure it's None on failure
                 else:
                     add_warning('Technical analysis returned no results.')
                     response_data['technical_analysis'] = {
