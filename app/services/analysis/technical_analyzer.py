@@ -41,14 +41,12 @@ class TechnicalAnalyzer:
         """Initialize the TechnicalAnalyzer service."""
         logger.info("TechnicalAnalyzer service initialized")
     
-    def analyze(self, snapshot, metric_weights: Optional[Dict[str, float]] = None) -> Dict[str, Any]:
+    def analyze(self, snapshot) -> Dict[str, Any]:
         """
         Perform comprehensive technical analysis on a DataSnapshot.
         
         Args:
             snapshot: DataSnapshot instance with price data
-            metric_weights: Optional dict with weights for 'moving_avg' and 'rsi'
-                          (not used for calculations, passed through for metadata)
         
         Returns:
             Dict[str, Any]: Technical analysis results containing:
@@ -638,19 +636,18 @@ class TechnicalAnalyzer:
 
 
 # Convenience function for standalone usage
-def analyze_technical(snapshot, metric_weights: Optional[Dict[str, float]] = None) -> Dict[str, Any]:
+def analyze_technical(snapshot) -> Dict[str, Any]:
     """
     Convenience function to analyze technical indicators from a snapshot.
     
     Args:
         snapshot: DataSnapshot instance
-        metric_weights: Optional weights for technical metrics
     
     Returns:
         Dict with technical analysis results
     """
     analyzer = TechnicalAnalyzer()
-    return analyzer.analyze(snapshot, metric_weights)
+    return analyzer.analyze(snapshot)
 
 
 if __name__ == "__main__":

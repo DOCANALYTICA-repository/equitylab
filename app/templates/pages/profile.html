@@ -25,22 +25,22 @@
         <div class="bg-dark-surface rounded-lg border border-dark-border p-6 mb-6">
             <h3 class="text-xl font-semibold text-text-primary mb-4">Settings</h3>
             
-            <form method="POST" action="{{ url_for('auth.profile') }}">
-                <div class="flex items-center justify-between p-4 bg-dark-hover rounded-lg">
-                    <div>
-                        <strong class="text-text-primary block mb-1">Dark Mode</strong>
-                        <p class="text-text-secondary text-sm">Switch between light and dark themes</p>
-                    </div>
-                    <div>
-                        <label class="relative inline-block">
-                            <input type="checkbox" name="dark_mode" {% if user.dark_mode %}checked{% endif %} class="hidden">
-                            <div class="w-12 h-6 bg-dark-border rounded-full transition-colors cursor-pointer"></div>
-                            <div class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform"></div>
+            <form method="POST" action="{{ url_for('auth.profile') }}" class="space-y-6">
+                <div class="rounded-xl border border-dark-border bg-dark-hover/50 p-5">
+                    <div class="flex items-center justify-between gap-4">
+                        <div>
+                            <strong class="text-text-primary block mb-1">Theme preference</strong>
+                            <p class="text-text-secondary text-sm">Switch between light and dark reading modes.</p>
+                        </div>
+                        <label for="dark_mode" class="relative inline-flex cursor-pointer items-center">
+                            <input id="dark_mode" type="checkbox" name="dark_mode" {% if user.dark_mode %}checked{% endif %} class="sr-only peer">
+                            <span class="h-8 w-14 rounded-full border border-dark-border bg-dark-border transition-colors peer-checked:bg-accent-fundamental"></span>
+                            <span class="absolute left-1 top-1 h-6 w-6 rounded-full bg-white transition-transform peer-checked:translate-x-6"></span>
                         </label>
                     </div>
                 </div>
                 
-                <button type="submit" class="mt-6 w-full bg-accent-fundamental text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-600 transition-colors focus:outline-none focus:ring-2 focus:ring-accent-fundamental focus:ring-offset-2">Save Settings</button>
+                <button type="submit" class="w-full bg-accent-fundamental text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-600 transition-colors focus:outline-none focus:ring-2 focus:ring-accent-fundamental focus:ring-offset-2">Save Preference</button>
             </form>
         </div>
         
@@ -58,11 +58,33 @@
                 </div>
                 <div class="flex items-center justify-between py-2">
                     <span class="text-text-secondary">Account Type</span>
-                    <span class="text-text-primary font-medium">{% if user.is_guest %}Guest{% else %}Registered{% endif %}</span>
+                    <span class="text-text-primary font-medium">Registered</span>
                 </div>
             </div>
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const toggle = document.getElementById('dark_mode');
+        if (!toggle) return;
+
+        toggle.addEventListener('change', () => {
+            const theme = toggle.checked ? 'dark' : 'light';
+            if (typeof window.applyTheme === 'function') {
+                window.applyTheme(theme);
+            }
+
+            fetch('{{ url_for('analysis.update_theme') }}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ theme })
+            }).catch(() => {});
+        });
+    });
+</script>
 {% endblock %}
 

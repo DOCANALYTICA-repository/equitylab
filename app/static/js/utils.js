@@ -126,16 +126,6 @@ function showReflectionAcknowledgment(element) {
     }
 }
 
-/**
- * Update weight display when slider changes
- */
-function updateWeight(metricName, value) {
-    const displayElement = document.getElementById(`${metricName}_value`);
-    if (displayElement) {
-        displayElement.textContent = value;
-    }
-}
-
 // Expose to global scope for minification compatibility
 window.escapeHtml = escapeHtml;
 window.formatTimestamp = formatTimestamp;
@@ -144,5 +134,4 @@ window.formatTechnicalValue = formatTechnicalValue;
 window.formatAlignmentClassification = formatAlignmentClassification;
 window.getUniqueId = getUniqueId;
 window.showReflectionAcknowledgment = showReflectionAcknowledgment;
-window.updateWeight = updateWeight;
 

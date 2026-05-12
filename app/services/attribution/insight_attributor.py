@@ -132,7 +132,6 @@ class InsightAttributor:
             Dict[str, Any]: Metric with added impact_score and impact_explanation
         """
         metric_name = metric.get('metric_name', 'Unknown Metric')
-        weight_applied = metric.get('weight_applied', 0)
         computed_value = metric.get('computed_value')
         trend_direction = metric.get('trend_direction', 'unavailable')
         confidence_level = metric.get('confidence_level', 'low')
@@ -149,7 +148,7 @@ class InsightAttributor:
         # Step 1: Assess metric strength (positive/neutral/negative)
         metric_strength = self._assess_metric_strength(metric_name, computed_value)
         
-        # Step 2: Calculate base impact from weight and strength
+        # Step 2: Calculate base impact from baseline importance and strength
         # Strength: positive = 1.0, neutral = 0.0, negative = -1.0
         strength_multiplier = {
             'positive': 1.0,
@@ -157,7 +156,8 @@ class InsightAttributor:
             'negative': -1.0
         }[metric_strength]
         
-        base_impact = weight_applied * strength_multiplier
+        baseline_score = 70 if metric_strength != 'neutral' else 40
+        base_impact = baseline_score * strength_multiplier
         
         # Step 3: Apply trend modifier
         # Improving trend amplifies positive impact or reduces negative impact
@@ -183,7 +183,7 @@ class InsightAttributor:
         # Step 5: Generate impact explanation
         impact_explanation = self._generate_impact_explanation(
             metric_name,
-            weight_applied,
+            baseline_score,
             metric_strength,
             trend_direction,
             confidence_level,
@@ -197,7 +197,7 @@ class InsightAttributor:
             'metric_strength': metric_strength
         }
     
-    def attribute_technical_insights(self, technical_results: Dict[str, Any], metric_weights: Dict[str, float] = None) -> Dict[str, Any]:
+    def attribute_technical_insights(self, technical_results: Dict[str, Any]) -> Dict[str, Any]:
         """
         Analyze technical results and attribute insights to individual indicators.
         
@@ -210,7 +210,6 @@ class InsightAttributor:
                     'metric_results': List[Dict],  # Technical indicators
                     'summary': Dict
                 }
-            metric_weights (Dict[str, float], optional): User-provided weights for technical indicators
         
         Returns:
             Dict[str, Any]: Attribution analysis containing:
@@ -233,7 +232,7 @@ class InsightAttributor:
         # Compute impact scores for each technical indicator
         scored_indicators = []
         for indicator in metric_results:
-            impact_analysis = self._compute_technical_impact_score(indicator, metric_weights)
+            impact_analysis = self._compute_technical_impact_score(indicator)
             scored_indicators.append(impact_analysis)
         
         # Sort by absolute impact score (descending)
@@ -278,7 +277,7 @@ class InsightAttributor:
         
         return result
     
-    def _compute_technical_impact_score(self, indicator: Dict[str, Any], metric_weights: Dict[str, float] = None) -> Dict[str, Any]:
+    def _compute_technical_impact_score(self, indicator: Dict[str, Any]) -> Dict[str, Any]:
         """
         Compute an impact score for a technical indicator based on regime and confidence.
         
@@ -286,7 +285,6 @@ class InsightAttributor:
         
         Args:
             indicator (Dict[str, Any]): Indicator data from TechnicalAnalyzer
-            metric_weights (Dict[str, float], optional): User-provided weights
         
         Returns:
             Dict[str, Any]: Indicator with added impact_score and impact_explanation
@@ -295,18 +293,8 @@ class InsightAttributor:
         regime = indicator.get('regime', 'neutral')
         confidence_level = indicator.get('confidence_level', 'low')
         
-        # Get base weight for this indicator
-        base_weight = self.TECHNICAL_BASE_WEIGHTS.get(indicator_name, 50)
-        
-        # Override with user weight if provided
-        if metric_weights:
-            for key, weight in metric_weights.items():
-                if key.lower() in indicator_name.lower():
-                    base_weight = weight
-                    break
-        
-        # Map regime to strength multiplier
-        # Bullish/Bearish are strong signals, neutral is zero impact
+        # Get a baseline score for this indicator.
+        base_score = self.TECHNICAL_BASE_WEIGHTS.get(indicator_name, 50)
         if regime == 'bullish':
             strength_multiplier = 1.0
             signal_type = "positive"
@@ -321,7 +309,7 @@ class InsightAttributor:
             signal_type = "unavailable"
         
         # Calculate base impact
-        base_impact = base_weight * strength_multiplier
+        base_impact = base_score * strength_multiplier
         
         # Apply confidence adjustment
         confidence_adjustment = {
@@ -336,7 +324,7 @@ class InsightAttributor:
         impact_explanation = self._generate_technical_reasoning(
             indicator_name,
             regime,
-            base_weight,
+            base_score,
             confidence_level,
             impact_score
         )
@@ -346,7 +334,7 @@ class InsightAttributor:
             'indicator_name': indicator_name,
             'metric_name': indicator_name,  # For compatibility with _create_driver_entry
             'regime': regime,
-            'weight_applied': base_weight,
+            'base_score': base_score,
             'confidence_level': confidence_level,
             'impact_score': round(impact_score, 1),
             'impact_explanation': impact_explanation,
@@ -357,7 +345,7 @@ class InsightAttributor:
         self,
         indicator_name: str,
         regime: str,
-        weight: float,
+        base_score: float,
         confidence: str,
         impact_score: float
     ) -> str:
@@ -369,7 +357,7 @@ class InsightAttributor:
         Args:
             indicator_name: Name of the indicator
             regime: Current regime (bullish/bearish/neutral/unavailable)
-            weight: Weight assigned to this indicator
+            base_score: Baseline score assigned to this indicator
             confidence: Confidence level (high/medium/low)
             impact_score: Calculated impact score
         
@@ -467,7 +455,7 @@ class InsightAttributor:
     def _generate_impact_explanation(
         self,
         metric_name: str,
-        weight: float,
+        base_score: float,
         strength: str,
         trend: str,
         confidence: str,
@@ -478,7 +466,7 @@ class InsightAttributor:
         
         Args:
             metric_name (str): Name of the metric
-            weight (float): User-assigned weight
+            base_score (float): Baseline score for the metric
             strength (str): Metric strength assessment
             trend (str): Trend direction
             confidence (str): Confidence level
@@ -497,13 +485,13 @@ class InsightAttributor:
         
         explanation = f"{metric_name} has a {direction} impact (score: {impact_score:.1f}). "
         
-        # Weight contribution
-        if weight >= 70:
-            explanation += f"User assigned high priority (weight: {weight:.0f}). "
-        elif weight >= 40:
-            explanation += f"User assigned moderate priority (weight: {weight:.0f}). "
+        # Baseline contribution
+        if base_score >= 70:
+            explanation += f"This metric carries a high baseline importance score ({base_score:.0f}). "
+        elif base_score >= 40:
+            explanation += f"This metric carries a moderate baseline importance score ({base_score:.0f}). "
         else:
-            explanation += f"User assigned low priority (weight: {weight:.0f}). "
+            explanation += f"This metric carries a low baseline importance score ({base_score:.0f}). "
         
         # Strength assessment
         if strength == 'positive':
@@ -521,7 +509,7 @@ class InsightAttributor:
         
         # Confidence caveat
         if confidence == 'low':
-            explanation += "Low data confidence reduces impact weight. "
+            explanation += "Low data confidence reduces impact strength. "
         elif confidence == 'medium':
             explanation += "Moderate data confidence. "
         
@@ -546,7 +534,7 @@ class InsightAttributor:
             'trend_direction': metric.get('trend_direction'),
             'confidence_level': metric.get('confidence_level'),
             'metric_strength': metric.get('metric_strength'),
-            'weight_applied': metric.get('weight_applied'),
+            'base_score': metric.get('base_score'),
             'reasoning': metric.get('impact_explanation'),
             'classification': classification
         }
@@ -814,19 +802,18 @@ def attribute_fundamental_insights(fundamental_results: Dict[str, Any]) -> Dict[
     return attributor.attribute_insights(fundamental_results)
 
 
-def attribute_technical_insights(technical_results: Dict[str, Any], metric_weights: Dict[str, float] = None) -> Dict[str, Any]:
+def attribute_technical_insights(technical_results: Dict[str, Any]) -> Dict[str, Any]:
     """
     Convenience function to perform technical insight attribution.
     
     Args:
         technical_results (Dict[str, Any]): Output from TechnicalAnalyzer
-        metric_weights (Dict[str, float], optional): User-provided weights
     
     Returns:
         Dict[str, Any]: Technical attribution analysis
     """
     attributor = InsightAttributor()
-    return attributor.attribute_technical_insights(technical_results, metric_weights)
+    return attributor.attribute_technical_insights(technical_results)
 
 
 if __name__ == "__main__":

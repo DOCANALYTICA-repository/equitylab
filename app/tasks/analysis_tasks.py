@@ -45,7 +45,7 @@ def _normalize_analysis_types(analysis_types):
     return normalized
 
 @shared_task(bind=True)
-def run_analysis_task(self, stock_ticker, analysis_types, metric_weights, learning_mode='guided'):
+def run_analysis_task(self, stock_ticker, analysis_types, learning_mode='guided'):
     """
     Background task to run the complete stock analysis pipeline.
     Emits state updates for the frontend to show progress.
@@ -176,7 +176,7 @@ def run_analysis_task(self, stock_ticker, analysis_types, metric_weights, learni
         if 'fundamental' in normalized_analysis_types:
             emit_progress(f"Evaluating fundamental metrics...", 1)
             try:
-                fundamental_results = analyze_fundamentals(snapshot, metric_weights or GUIDED_METRIC_WEIGHTS)
+                fundamental_results = analyze_fundamentals(snapshot)
                 if fundamental_results:
                     response_data['fundamental_analysis'] = {
                         'metric_results': fundamental_results.get('metric_results', []),
@@ -212,7 +212,7 @@ def run_analysis_task(self, stock_ticker, analysis_types, metric_weights, learni
         if 'technical' in normalized_analysis_types:
             emit_progress(f"Evaluating technical momentum...", 1)
             try:
-                technical_results = analyze_technical(snapshot, metric_weights or GUIDED_METRIC_WEIGHTS)
+                technical_results = analyze_technical(snapshot)
                 if technical_results:
                     response_data['technical_analysis'] = {
                         'metric_results': technical_results.get('metric_results', []),
@@ -220,7 +220,7 @@ def run_analysis_task(self, stock_ticker, analysis_types, metric_weights, learni
                     }
                     
                     emit_progress(f"Generating technical attributions...", 1)
-                    technical_attribution = attribute_technical_insights(technical_results, metric_weights or GUIDED_METRIC_WEIGHTS)
+                    technical_attribution = attribute_technical_insights(technical_results)
                     response_data['technical_attribution'] = technical_attribution
                 else:
                     add_warning('Technical analysis returned no results.')

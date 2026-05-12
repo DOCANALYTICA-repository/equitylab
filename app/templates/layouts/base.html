@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" class="{% if not user or user.dark_mode %}dark{% endif %}" data-theme="{% if not user or user.dark_mode %}dark{% else %}light{% endif %}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -83,12 +83,67 @@
     
     {% block extra_css %}{% endblock %}
 </head>
-<body class="bg-dark-page text-text-primary font-sans antialiased min-h-screen">
+<body class="bg-dark-page text-text-primary font-sans antialiased min-h-screen" data-authenticated="{% if user %}true{% else %}false{% endif %}">
     {% include 'components/_navbar.html' %}
     
     {% block content %}{% endblock %}
     
     {% block extra_js %}{% endblock %}
+    <script>
+        (function () {
+            const themeKey = 'equitylab-theme';
+            const root = document.documentElement;
+
+            function updateThemeButtonState(theme) {
+                document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+                    button.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+                    const sunIcon = button.querySelector('[data-theme-sun]');
+                    const moonIcon = button.querySelector('[data-theme-moon]');
+                    if (sunIcon && moonIcon) {
+                        sunIcon.classList.toggle('hidden', theme !== 'light');
+                        moonIcon.classList.toggle('hidden', theme !== 'dark');
+                    }
+                });
+            }
+
+            window.applyTheme = function (theme) {
+                const nextTheme = theme === 'light' ? 'light' : 'dark';
+                root.setAttribute('data-theme', nextTheme);
+                root.classList.toggle('dark', nextTheme === 'dark');
+                document.body.setAttribute('data-theme', nextTheme);
+                localStorage.setItem(themeKey, nextTheme);
+                updateThemeButtonState(nextTheme);
+                return nextTheme;
+            };
+
+            window.toggleTheme = function () {
+                const currentTheme = root.getAttribute('data-theme') || 'dark';
+                const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                window.applyTheme(nextTheme);
+
+                if (document.body.getAttribute('data-authenticated') === 'true') {
+                    fetch('/api/update-theme', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ theme: nextTheme })
+                    }).catch(() => {});
+                }
+
+                return nextTheme;
+            };
+
+            document.addEventListener('DOMContentLoaded', () => {
+                const storedTheme = localStorage.getItem(themeKey);
+                if (storedTheme && document.body.getAttribute('data-authenticated') !== 'true') {
+                    window.applyTheme(storedTheme);
+                } else {
+                    window.applyTheme(root.getAttribute('data-theme') || 'dark');
+                }
+
+                updateThemeButtonState(root.getAttribute('data-theme') || 'dark');
+            });
+        })();
+    </script>
     <script src="{{ url_for('static', filename='js/command-palette.js') }}"></script>
     <script src="{{ url_for('static', filename='js/tooltips.js') }}"></script>
 </body>

@@ -10,7 +10,8 @@ function renderAttribution(attribution) {
     if (!attribution) return '';
     
     let html = '<div id="section-attribution" class="analysis-section feature-reveal attribution-section">';
-    html += createSectionHeader('🔍', 'What Drove This Analysis?', 'Intermediate');
+    html += createSectionHeader('🔍', 'Evidence Trail', 'Intermediate');
+    html += createSectionRole('This section shows which signals mattered most and why they mattered.');
     
     if (attribution.attribution_summary) {
         html += `<div class="attribution-summary-text">${escapeHtml(attribution.attribution_summary)}</div>`;
@@ -80,13 +81,6 @@ function renderDriverItem(driver, category) {
         html += createWhyMattersBox(escapeHtml(driver.reasoning));
     }
     
-    // Weight reference
-    if (driver.weight_applied !== undefined && driver.weight_applied !== null) {
-        html += `<div class="weight-reference">`;
-        html += `📊 <strong>Your assigned weight:</strong> ${driver.weight_applied}/100 — This metric had ${driver.weight_applied > 70 ? 'high' : driver.weight_applied > 40 ? 'moderate' : 'low'} priority in your analysis configuration.`;
-        html += `</div>`;
-    }
-    
     // Role clarity
     html += `<div class="attribution-explanation-box">`;
     if (category === 'primary') {
@@ -112,10 +106,6 @@ function renderDriverItem(driver, category) {
     
     if (driver.confidence_level) {
         detailsContent += createDriverDetailItem('Confidence', driver.confidence_level);
-    }
-    
-    if (driver.weight_applied !== undefined && driver.weight_applied !== null) {
-        detailsContent += createDriverDetailItem('Weight', driver.weight_applied);
     }
     
     detailsContent += '</div>';
@@ -246,7 +236,7 @@ function renderSignalAlignment(alignment) {
     // Inference anchor
     html += '<div class="inference-anchor-box section-overview-judgment">';
     html += '<strong>🧠 Inference Anchor:</strong> ';
-    html += 'An analyst would now weigh: Which signals carry more weight given the current market context? What could change this alignment?';
+    html += 'An analyst would now ask: Which signals matter most given the current market context? What could change this alignment?';
     html += '</div>';
     
     html += '</div>';

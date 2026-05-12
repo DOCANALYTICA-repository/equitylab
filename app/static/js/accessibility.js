@@ -41,14 +41,14 @@ function enhanceAriaLabels() {
     // Range sliders
     document.querySelectorAll('input[type="range"]').forEach(slider => {
         if (!slider.getAttribute('aria-label')) {
-            const name = slider.name.replace('weight_', '').replace(/_/g, ' ');
-            slider.setAttribute('aria-label', `${name} weight: ${slider.value}`);
+            const name = slider.name ? slider.name.replace(/_/g, ' ') : 'slider';
+            slider.setAttribute('aria-label', `${name}: ${slider.value}`);
         }
         
         // Update aria-label on change
         slider.addEventListener('input', function() {
-            const name = this.name.replace('weight_', '').replace(/_/g, ' ');
-            this.setAttribute('aria-label', `${name} weight: ${this.value}`);
+            const name = this.name ? this.name.replace(/_/g, ' ') : 'slider';
+            this.setAttribute('aria-label', `${name}: ${this.value}`);
         });
         
         // Add aria-valuemin, max, now

@@ -159,7 +159,8 @@ function renderTechnicalSummary(summary) {
  */
 function renderTechnicalAttribution(attribution) {
     let html = '<div class="technical-attribution-section">';
-    html += '<h5>📊 What Drove the Technical View?</h5>';
+    html += '<h5>📊 Evidence Trail</h5>';
+    html += '<p class="text-text-secondary mb-4">This section shows which technical signals had the strongest influence on the view.</p>';
     
     if (attribution.attribution_summary) {
         html += `<div class="attribution-summary-text">${escapeHtml(attribution.attribution_summary)}</div>`;
@@ -236,10 +237,6 @@ function renderTechnicalDriverItem(driver, category) {
     
     if (driver.confidence_level) {
         html += createDriverDetailItem('Confidence', driver.confidence_level);
-    }
-    
-    if (driver.weight_applied !== undefined && driver.weight_applied !== null) {
-        html += createDriverDetailItem('Weight', driver.weight_applied);
     }
     
     html += '</div>';

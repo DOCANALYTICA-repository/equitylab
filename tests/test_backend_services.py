@@ -27,16 +27,6 @@ from app.services.insight_attributor import InsightAttributor
 # ==================== FIXTURES ====================
 
 @pytest.fixture
-def metric_weights():
-    """Standard metric weights for testing"""
-    return {
-        'roe': 70,
-        'revenue_growth': 80,
-        'debt_equity': 60
-    }
-
-
-@pytest.fixture
 def complete_snapshot():
     """Complete DataSnapshot with all financial data"""
     balance_sheet = pd.DataFrame({
@@ -103,26 +93,26 @@ class TestFundamentalAnalyzer:
         analyzer = FundamentalAnalyzer()
         assert analyzer is not None
     
-    def test_analyze_with_complete_data(self, complete_snapshot, metric_weights):
+    def test_analyze_with_complete_data(self, complete_snapshot):
         """Analysis with complete data should return results"""
         analyzer = FundamentalAnalyzer()
-        result = analyzer.analyze(complete_snapshot, metric_weights)
+        result = analyzer.analyze(complete_snapshot)
         
         assert result is not None
         assert isinstance(result, dict)
     
-    def test_analyze_handles_partial_data(self, partial_snapshot, metric_weights):
+    def test_analyze_handles_partial_data(self, partial_snapshot):
         """Analysis should handle partial data gracefully"""
         analyzer = FundamentalAnalyzer()
-        result = analyzer.analyze(partial_snapshot, metric_weights)
+        result = analyzer.analyze(partial_snapshot)
         
         assert result is not None
         # Should not crash even with missing data
     
-    def test_no_prohibited_language_in_output(self, complete_snapshot, metric_weights):
+    def test_no_prohibited_language_in_output(self, complete_snapshot):
         """Output must not contain prohibited financial advice language"""
         analyzer = FundamentalAnalyzer()
-        result = analyzer.analyze(complete_snapshot, metric_weights)
+        result = analyzer.analyze(complete_snapshot)
         
         result_str = str(result).lower()
         prohibited = ['buy', 'sell', 'hold', 'recommend', 'target', 'outperform']
@@ -179,34 +169,34 @@ class TestSignalAligner:
         aligner = SignalAligner()
         assert aligner is not None
     
-    def test_align_with_data(self, complete_snapshot, metric_weights):
+    def test_align_with_data(self, complete_snapshot):
         """Signal alignment should work with valid data"""
         fund_analyzer = FundamentalAnalyzer()
         tech_analyzer = TechnicalAnalyzer()
         aligner = SignalAligner()
         attributor = InsightAttributor()
         
-        fund_result = fund_analyzer.analyze(complete_snapshot, metric_weights)
-        tech_result = tech_analyzer.analyze(complete_snapshot, metric_weights)
+        fund_result = fund_analyzer.analyze(complete_snapshot)
+        tech_result = tech_analyzer.analyze(complete_snapshot)
         fund_attr = attributor.attribute_insights(fund_result)
-        tech_attr = attributor.attribute_technical_insights(tech_result, metric_weights)
+        tech_attr = attributor.attribute_technical_insights(tech_result)
         
         aligned = aligner.align_signals(fund_result, fund_attr, tech_result, tech_attr)
         
         assert aligned is not None
         assert isinstance(aligned, dict)
     
-    def test_no_advice_in_alignment(self, complete_snapshot, metric_weights):
+    def test_no_advice_in_alignment(self, complete_snapshot):
         """Alignment output must not give advice"""
         fund_analyzer = FundamentalAnalyzer()
         tech_analyzer = TechnicalAnalyzer()
         aligner = SignalAligner()
         attributor = InsightAttributor()
         
-        fund_result = fund_analyzer.analyze(complete_snapshot, metric_weights)
-        tech_result = tech_analyzer.analyze(complete_snapshot, metric_weights)
+        fund_result = fund_analyzer.analyze(complete_snapshot)
+        tech_result = tech_analyzer.analyze(complete_snapshot)
         fund_attr = attributor.attribute_insights(fund_result)
-        tech_attr = attributor.attribute_technical_insights(tech_result, metric_weights)
+        tech_attr = attributor.attribute_technical_insights(tech_result)
         aligned = aligner.align_signals(fund_result, fund_attr, tech_result, tech_attr)
         
         aligned_str = str(aligned).lower()
@@ -276,26 +266,26 @@ class TestIndustryCompanyAttributor:
         attributor = IndustryCompanyAttributor()
         assert attributor is not None
     
-    def test_classify_attribution(self, complete_snapshot, metric_weights):
+    def test_classify_attribution(self, complete_snapshot):
         """Should classify metrics as industry or company-specific"""
         attributor = IndustryCompanyAttributor()
         fund_analyzer = FundamentalAnalyzer()
         industry_analyzer = IndustryAnalyzer()
         
-        fund_result = fund_analyzer.analyze(complete_snapshot, metric_weights)
+        fund_result = fund_analyzer.analyze(complete_snapshot)
         industry_context = industry_analyzer.analyze(complete_snapshot.ticker, complete_snapshot)
         attribution = attributor.classify_attribution(fund_result, industry_context, complete_snapshot)
         
         assert attribution is not None
         assert isinstance(attribution, dict)
     
-    def test_no_ranking_language(self, complete_snapshot, metric_weights):
+    def test_no_ranking_language(self, complete_snapshot):
         """Should not rank company vs industry as better/worse"""
         attributor = IndustryCompanyAttributor()
         fund_analyzer = FundamentalAnalyzer()
         industry_analyzer = IndustryAnalyzer()
         
-        fund_result = fund_analyzer.analyze(complete_snapshot, metric_weights)
+        fund_result = fund_analyzer.analyze(complete_snapshot)
         industry_context = industry_analyzer.analyze(complete_snapshot.ticker, complete_snapshot)
         attribution = attributor.classify_attribution(fund_result, industry_context, complete_snapshot)
         
@@ -355,12 +345,12 @@ class TestInsightAttributor:
         attributor = InsightAttributor()
         assert attributor is not None
     
-    def test_attribute_insights(self, complete_snapshot, metric_weights):
+    def test_attribute_insights(self, complete_snapshot):
         """Should attribute insights to data sources"""
         attributor = InsightAttributor()
         fund_analyzer = FundamentalAnalyzer()
         
-        fund_result = fund_analyzer.analyze(complete_snapshot, metric_weights)
+        fund_result = fund_analyzer.analyze(complete_snapshot)
         insights = attributor.attribute_insights(fund_result)
         
         assert insights is not None
@@ -381,24 +371,24 @@ class TestInsightAttributor:
 class TestServiceIntegration:
     """Test integration between services"""
     
-    def test_full_analysis_pipeline(self, complete_snapshot, metric_weights):
+    def test_full_analysis_pipeline(self, complete_snapshot):
         """Full pipeline should complete without errors"""
         fund = FundamentalAnalyzer()
         tech = TechnicalAnalyzer()
         aligner = SignalAligner()
         attributor = InsightAttributor()
         
-        fund_result = fund.analyze(complete_snapshot, metric_weights)
-        tech_result = tech.analyze(complete_snapshot, metric_weights)
+        fund_result = fund.analyze(complete_snapshot)
+        tech_result = tech.analyze(complete_snapshot)
         fund_attr = attributor.attribute_insights(fund_result)
-        tech_attr = attributor.attribute_technical_insights(tech_result, metric_weights)
+        tech_attr = attributor.attribute_technical_insights(tech_result)
         aligned = aligner.align_signals(fund_result, fund_attr, tech_result, tech_attr)
         
         assert fund_result is not None
         assert tech_result is not None
         assert aligned is not None
     
-    def test_pipeline_no_prohibited_language(self, complete_snapshot, metric_weights):
+    def test_pipeline_no_prohibited_language(self, complete_snapshot):
         """Entire pipeline must be free of prohibited language"""
         fund = FundamentalAnalyzer()
         tech = TechnicalAnalyzer()
@@ -406,10 +396,10 @@ class TestServiceIntegration:
         industry = IndustryAnalyzer()
         attributor = InsightAttributor()
         
-        fund_result = fund.analyze(complete_snapshot, metric_weights)
-        tech_result = tech.analyze(complete_snapshot, metric_weights)
+        fund_result = fund.analyze(complete_snapshot)
+        tech_result = tech.analyze(complete_snapshot)
         fund_attr = attributor.attribute_insights(fund_result)
-        tech_attr = attributor.attribute_technical_insights(tech_result, metric_weights)
+        tech_attr = attributor.attribute_technical_insights(tech_result)
         aligned = aligner.align_signals(fund_result, fund_attr, tech_result, tech_attr)
         ind_result = industry.analyze(complete_snapshot.ticker, complete_snapshot)
         

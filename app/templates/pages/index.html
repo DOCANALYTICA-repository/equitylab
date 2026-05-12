@@ -123,7 +123,7 @@
                                 <span class="text-xl">✨</span>
                                 <strong>Guided Mode</strong>
                             </div>
-                            <span class="text-sm text-text-secondary">No weight configuration required</span>
+                            <span class="text-sm text-text-secondary">Fixed metric set</span>
                         </div>
                         <p class="text-text-secondary text-sm mt-2">This mode uses a fixed, explainable core metric set. Each result includes a short explanation of what drove it.</p>
                     </div>
@@ -171,14 +171,4 @@
 {% block extra_js %}
 <!-- Load bundled JavaScript via esbuild -->
 <script src="{{ url_for('static', filename='dist/bundle.js') }}"></script>
-
-<script>
-    // Simple weight update function
-    function updateWeight(metricName, value) {
-        const display = document.getElementById(metricName + '_value');
-        if (display) {
-            display.textContent = value;
-        }
-    }
-</script>
 {% endblock %}

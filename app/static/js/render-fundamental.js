@@ -39,7 +39,7 @@ function renderFundamentalAnalysis(fundamentalData) {
             html += renderMetricCard(metric);
         });
     } else {
-        html += createCard('<p class="text-text-secondary text-center">No fundamental metrics were calculated. Please adjust your metric weights.</p>');
+        html += createCard('<p class="text-text-secondary text-center">No fundamental metrics were calculated. Try a different ticker or analysis type.</p>');
     }
     
     // Render summary

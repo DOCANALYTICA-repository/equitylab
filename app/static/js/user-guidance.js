@@ -71,7 +71,7 @@ function createOnboardingModal() {
                     <ol class="text-text-secondary space-y-2 ml-6">
                         <li><strong>1. Enter a ticker:</strong> Use NSE format (e.g., RELIANCE.NS)</li>
                         <li><strong>2. Choose analysis types:</strong> Select fundamental, technical, or industry analysis</li>
-                        <li><strong>3. Adjust weights:</strong> Control which metrics matter most to you</li>
+                        <li><strong>3. Review the evidence trail:</strong> Read the metric cards and supporting context</li>
                         <li><strong>4. Explore results:</strong> Get detailed explanations for every insight</li>
                     </ol>
                 </div>
@@ -147,12 +147,6 @@ function addContextualHelp() {
             content: '<strong>Fundamental:</strong> Financial health metrics<br><strong>Technical:</strong> Price patterns and momentum<br><strong>Industry:</strong> Sector comparisons and context',
             position: 'right'
         },
-        {
-            selector: '[name="weight_roe"]',
-            title: 'Metric Weights',
-            content: 'Adjust how much each metric influences the analysis. Higher weights (60-100) make a metric more important, lower weights (0-40) reduce its impact.',
-            position: 'right'
-        }
     ];
     
     helpPoints.forEach(point => {

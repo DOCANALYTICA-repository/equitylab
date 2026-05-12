@@ -32,16 +32,13 @@ class FundamentalAnalyzer:
     
     def analyze(
         self, 
-        snapshot: DataSnapshot, 
-        metric_weights: Dict[str, float]
+        snapshot: DataSnapshot
     ) -> Dict[str, Any]:
         """
         Perform fundamental analysis on a stock snapshot.
         
         Args:
             snapshot (DataSnapshot): Normalized stock data snapshot
-            metric_weights (Dict[str, float]): User-defined weights (0-100) for metrics
-                Expected keys: 'roe', 'revenue_growth', 'debt_equity'
         
         Returns:
             Dict[str, Any]: Analysis results containing:
@@ -57,27 +54,18 @@ class FundamentalAnalyzer:
             'summary': {}
         }
         
-        # Analyze each requested metric
-        if metric_weights.get('roe', 0) > 0:
-            roe_result = self._analyze_roe(snapshot, metric_weights.get('roe', 0))
-            if roe_result:
-                results['metric_results'].append(roe_result)
+        # Analyze each metric
+        roe_result = self._analyze_roe(snapshot)
+        if roe_result:
+            results['metric_results'].append(roe_result)
         
-        if metric_weights.get('revenue_growth', 0) > 0:
-            revenue_result = self._analyze_revenue_growth(
-                snapshot, 
-                metric_weights.get('revenue_growth', 0)
-            )
-            if revenue_result:
-                results['metric_results'].append(revenue_result)
+        revenue_result = self._analyze_revenue_growth(snapshot)
+        if revenue_result:
+            results['metric_results'].append(revenue_result)
         
-        if metric_weights.get('debt_equity', 0) > 0:
-            debt_result = self._analyze_debt_equity(
-                snapshot, 
-                metric_weights.get('debt_equity', 0)
-            )
-            if debt_result:
-                results['metric_results'].append(debt_result)
+        debt_result = self._analyze_debt_equity(snapshot)
+        if debt_result:
+            results['metric_results'].append(debt_result)
         
         # Generate overall summary
         results['summary'] = self._generate_summary(results['metric_results'], snapshot)
@@ -87,8 +75,7 @@ class FundamentalAnalyzer:
     
     def _analyze_roe(
         self, 
-        snapshot: DataSnapshot, 
-        weight: float
+        snapshot: DataSnapshot
     ) -> Optional[Dict[str, Any]]:
         """
         Analyze Return on Equity (ROE).
@@ -97,7 +84,6 @@ class FundamentalAnalyzer:
         
         Args:
             snapshot (DataSnapshot): Stock data snapshot
-            weight (float): User-assigned weight (0-100)
         
         Returns:
             Optional[Dict[str, Any]]: ROE analysis result or None
@@ -110,7 +96,6 @@ class FundamentalAnalyzer:
                 logger.warning(f"Financial statements not available for ROE calculation")
                 return self._create_unavailable_result(
                     'roe', 
-                    weight, 
                     "Financial statements not available"
                 )
             
@@ -129,7 +114,6 @@ class FundamentalAnalyzer:
             if net_income is None or equity is None:
                 return self._create_unavailable_result(
                     'roe',
-                    weight,
                     "Required metrics (Net Income or Equity) not found in financial statements"
                 )
             
@@ -141,7 +125,6 @@ class FundamentalAnalyzer:
             if pd.isna(latest_income) or pd.isna(latest_equity) or latest_equity == 0:
                 return self._create_unavailable_result(
                     'roe',
-                    weight,
                     "Latest Net Income or Equity values are missing or zero"
                 )
             
@@ -187,7 +170,6 @@ class FundamentalAnalyzer:
                 'unit': '%',
                 'trend_direction': trend,
                 'trend_explanation': trend_explanation,
-                'weight_applied': weight,
                 'confidence_level': confidence,
                 'explanation': explanation,
                 'data_used': {
@@ -202,19 +184,17 @@ class FundamentalAnalyzer:
             
         except Exception as e:
             logger.error(f"Error analyzing ROE: {str(e)}")
-            return self._create_unavailable_result('roe', weight, f"Error: {str(e)}")
+            return self._create_unavailable_result('roe', f"Error: {str(e)}")
     
     def _analyze_revenue_growth(
         self, 
-        snapshot: DataSnapshot, 
-        weight: float
+        snapshot: DataSnapshot
     ) -> Optional[Dict[str, Any]]:
         """
         Analyze Revenue Growth over multiple periods.
         
         Args:
             snapshot (DataSnapshot): Stock data snapshot
-            weight (float): User-assigned weight (0-100)
         
         Returns:
             Optional[Dict[str, Any]]: Revenue growth analysis result or None
@@ -225,7 +205,6 @@ class FundamentalAnalyzer:
             if snapshot.income_statement is None:
                 return self._create_unavailable_result(
                     'revenue_growth',
-                    weight,
                     "Income statement not available"
                 )
             
@@ -238,7 +217,6 @@ class FundamentalAnalyzer:
             if revenue is None or len(revenue) < 2:
                 return self._create_unavailable_result(
                     'revenue_growth',
-                    weight,
                     "Insufficient revenue data (need at least 2 periods)"
                 )
             
@@ -301,7 +279,6 @@ class FundamentalAnalyzer:
                 'unit': '%',
                 'trend_direction': trend,
                 'trend_explanation': trend_explanation,
-                'weight_applied': weight,
                 'confidence_level': confidence,
                 'explanation': explanation,
                 'data_used': {
@@ -316,12 +293,11 @@ class FundamentalAnalyzer:
             
         except Exception as e:
             logger.error(f"Error analyzing revenue growth: {str(e)}")
-            return self._create_unavailable_result('revenue_growth', weight, f"Error: {str(e)}")
+            return self._create_unavailable_result('revenue_growth', f"Error: {str(e)}")
     
     def _analyze_debt_equity(
         self, 
-        snapshot: DataSnapshot, 
-        weight: float
+        snapshot: DataSnapshot
     ) -> Optional[Dict[str, Any]]:
         """
         Analyze Debt-to-Equity ratio.
@@ -330,7 +306,6 @@ class FundamentalAnalyzer:
         
         Args:
             snapshot (DataSnapshot): Stock data snapshot
-            weight (float): User-assigned weight (0-100)
         
         Returns:
             Optional[Dict[str, Any]]: Debt-to-equity analysis result or None
@@ -341,7 +316,6 @@ class FundamentalAnalyzer:
             if snapshot.balance_sheet is None:
                 return self._create_unavailable_result(
                     'debt_equity',
-                    weight,
                     "Balance sheet not available"
                 )
             
@@ -360,7 +334,6 @@ class FundamentalAnalyzer:
             if debt is None or equity is None:
                 return self._create_unavailable_result(
                     'debt_equity',
-                    weight,
                     "Required metrics (Debt or Equity) not found"
                 )
             
@@ -371,7 +344,6 @@ class FundamentalAnalyzer:
             if pd.isna(latest_debt) or pd.isna(latest_equity) or latest_equity == 0:
                 return self._create_unavailable_result(
                     'debt_equity',
-                    weight,
                     "Latest Debt or Equity values are missing or zero"
                 )
             
@@ -417,7 +389,6 @@ class FundamentalAnalyzer:
                 'unit': 'ratio',
                 'trend_direction': trend,
                 'trend_explanation': trend_explanation,
-                'weight_applied': weight,
                 'confidence_level': confidence,
                 'explanation': explanation,
                 'data_used': {
@@ -432,7 +403,7 @@ class FundamentalAnalyzer:
             
         except Exception as e:
             logger.error(f"Error analyzing debt-to-equity: {str(e)}")
-            return self._create_unavailable_result('debt_equity', weight, f"Error: {str(e)}")
+            return self._create_unavailable_result('debt_equity', f"Error: {str(e)}")
     
     def _extract_metric(
         self, 
@@ -460,7 +431,6 @@ class FundamentalAnalyzer:
     def _create_unavailable_result(
         self, 
         metric_key: str, 
-        weight: float, 
         reason: str
     ) -> Dict[str, Any]:
         """
@@ -468,7 +438,6 @@ class FundamentalAnalyzer:
         
         Args:
             metric_key (str): Metric identifier
-            weight (float): User-assigned weight
             reason (str): Reason why metric is unavailable
         
         Returns:
@@ -486,7 +455,6 @@ class FundamentalAnalyzer:
             'unit': 'N/A',
             'trend_direction': 'unavailable',
             'trend_explanation': reason,
-            'weight_applied': weight,
             'confidence_level': 'low',
             'explanation': f"This metric could not be calculated. Reason: {reason}",
             'data_used': {}
@@ -693,21 +661,19 @@ class FundamentalAnalyzer:
 
 # Convenience function
 def analyze_fundamentals(
-    snapshot: DataSnapshot, 
-    metric_weights: Dict[str, float]
+    snapshot: DataSnapshot
 ) -> Dict[str, Any]:
     """
     Convenience function to perform fundamental analysis.
     
     Args:
         snapshot (DataSnapshot): Normalized stock data snapshot
-        metric_weights (Dict[str, float]): Metric weights (0-100)
     
     Returns:
         Dict[str, Any]: Analysis results
     """
     analyzer = FundamentalAnalyzer()
-    return analyzer.analyze(snapshot, metric_weights)
+    return analyzer.analyze(snapshot)
 
 
 if __name__ == "__main__":
@@ -729,15 +695,8 @@ if __name__ == "__main__":
     raw_data = fetch_stock_data("RELIANCE.NS")
     snapshot = normalize_stock_data(raw_data)
     
-    # Define metric weights (user preferences)
-    weights = {
-        'roe': 80,
-        'revenue_growth': 70,
-        'debt_equity': 60
-    }
-    
     # Analyze fundamentals
-    results = analyze_fundamentals(snapshot, weights)
+    results = analyze_fundamentals(snapshot)
     
     # Display results
     for metric in results['metric_results']:

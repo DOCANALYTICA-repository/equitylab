@@ -22,6 +22,18 @@
             
             <!-- Actions -->
             <div class="flex items-center space-x-4">
+                <button
+                    type="button"
+                    id="theme-toggle"
+                    data-theme-toggle
+                    class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-dark-border bg-dark-surface text-text-primary transition-colors hover:bg-dark-hover"
+                    aria-label="Toggle theme"
+                    aria-pressed="true"
+                    onclick="toggleTheme()"
+                >
+                    <span data-theme-sun class="hidden text-base">☀️</span>
+                    <span data-theme-moon class="text-base">🌙</span>
+                </button>
                 {% if user %}
                 <span class="text-text-secondary text-sm hidden sm:inline">{{ user.username }}</span>
                 <a href="{{ url_for('auth.logout') }}" class="btn btn-secondary btn-sm no-underline">Logout</a>

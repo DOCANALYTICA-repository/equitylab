@@ -188,7 +188,7 @@ function getAvailableJourneySections(data) {
     }
 
     if (data.insight_attribution) {
-        pushSection('section-attribution', 'Attribution', '🎯', 'ready', 'Evidence trail');
+        pushSection('section-attribution', 'Evidence trail', '🎯', 'ready', 'Driver trail');
     }
 
     if (data.current_affairs_context) {

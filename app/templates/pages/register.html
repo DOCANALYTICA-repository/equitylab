@@ -32,13 +32,10 @@
                 <button type="submit" class="btn btn-primary w-full">Create Account</button>
             </form>
             
-            <div class="mt-6 text-center space-y-2">
+            <div class="mt-6 text-center">
                 <p class="text-text-secondary text-sm">
                     Already have an account? 
                     <a href="{{ url_for('auth.login') }}" class="text-accent-fundamental hover:underline">Log in</a>
-                </p>
-                <p class="text-text-muted text-sm">
-                    <a href="{{ url_for('analysis.index') }}" class="text-text-muted hover:text-secondary hover:underline">Continue as guest</a>
                 </p>
             </div>
         </div>

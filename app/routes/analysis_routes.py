@@ -284,16 +284,6 @@ def run_analysis():
             if learning_mode not in {'quick', 'guided', 'deep'}:
                 learning_mode = 'guided'
             
-            # Guided mode: use sensible, pre-defined weights
-            metric_weights = {
-                'roe': 40.0,
-                'revenue_growth': 30.0,
-                'debt_equity': 30.0,
-                'pe_ratio': 0.0,
-                'rsi': 0.0,
-                'moving_average': 0.0,
-            }
-            
             # Detect serverless environment
             is_serverless = any([
                 os.environ.get('VERCEL') == '1',
@@ -314,7 +304,7 @@ def run_analysis():
                 logger.info("Running synchronous analysis (no Celery) due to environment")
                 from app.tasks import run_analysis_task
                 task_result = run_analysis_task.apply(
-                    args=[stock_ticker, analysis_types, metric_weights, learning_mode]
+                    args=[stock_ticker, analysis_types, learning_mode]
                 )
                 result = task_result.get()
                 cleaned_result = clean_json_types(result)
@@ -330,11 +320,10 @@ def run_analysis():
             logger.info(f"Ticker: {stock_ticker}")
             logger.info(f"Analysis Types: {analysis_types}")
             logger.info(f"Learning Mode: {learning_mode}")
-            logger.info(f"Metric Weights: (guided defaults)")
             
             # Dispatch to Celery background task
             from app.tasks import run_analysis_task
-            task = run_analysis_task.delay(stock_ticker, analysis_types, metric_weights, learning_mode)
+            task = run_analysis_task.delay(stock_ticker, analysis_types, learning_mode)
 
             # Track analysis for authenticated users
             if 'user_id' in session:
@@ -361,7 +350,7 @@ def run_analysis():
             try:
                 from app.tasks import run_analysis_task
                 task_result = run_analysis_task.apply(
-                    args=[stock_ticker, analysis_types, metric_weights, learning_mode]
+                    args=[stock_ticker, analysis_types, learning_mode]
                 )
                 result = task_result.get()
                 cleaned_result = clean_json_types(result)

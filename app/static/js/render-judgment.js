@@ -155,7 +155,7 @@ function renderDriftArticulationToggle() {
     
     const options = [
         'My confidence level shifted',
-        'I weighted different signals differently',
+        'I interpreted conflicting signals differently',
         'I noticed new tensions or risks',
         'My view remained essentially the same',
         'I\'m less certain than before'
