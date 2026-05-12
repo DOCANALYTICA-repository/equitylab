@@ -247,7 +247,10 @@ def run_analysis_task(self, stock_ticker, analysis_types, learning_mode='guided'
                 add_warning('Signal alignment skipped because one or both core analysis layers were unavailable.')
 
         # Compute company name
-        company_name = snapshot.metadata.get('company_name', stock_ticker)
+        if snapshot and snapshot.metadata:
+            company_name = snapshot.metadata.get('company_name', stock_ticker)
+        else:
+            company_name = stock_ticker
         response_data['company_name'] = company_name
 
         if ('fundamental' in normalized_analysis_types or 'technical' in normalized_analysis_types) and not fundamental_results and not technical_results:
