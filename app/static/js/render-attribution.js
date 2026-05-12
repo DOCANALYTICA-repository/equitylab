@@ -22,6 +22,7 @@ function renderAttribution(attribution) {
       ${renderAttributionSummary(attribution.summary)}
       ${renderSources(attribution.sources)}
       ${renderKeyInsights(attribution.key_insights)}
+      ${renderIndustryCompanyAttribution(attribution.industry_company_attribution)}
     </div>
     `;
 
@@ -85,19 +86,49 @@ function renderKeyInsights(insights) {
   `;
 }
 
+function renderIndustryCompanyAttribution(attributionData) {
+    if (!attributionData || (!attributionData.industry_drivers && !attributionData.company_specific_signals)) {
+        return "";
+    }
+
+    let html = `
+        <div class="space-y-4">
+            <h3 class="text-xl font-semibold text-text-primary mb-2">Industry vs Company Attribution</h3>
+    `;
+
+    if (attributionData.industry_drivers && attributionData.industry_drivers.length > 0) {
+        html += `
+            <div class="card p-4 bg-dark-elevated rounded-lg">
+                <h4 class="font-semibold text-text-primary mb-2">Industry-Wide Drivers</h4>
+                <ul class="list-disc list-inside space-y-1 text-text-secondary">
+                    ${attributionData.industry_drivers.map(driver => `<li>${escapeHtml(driver)}</li>`).join("")}
+                </ul>
+            </div>
+        `;
+    }
+
+    if (attributionData.company_specific_signals && attributionData.company_specific_signals.length > 0) {
+        html += `
+            <div class="card p-4 bg-dark-elevated rounded-lg">
+                <h4 class="font-semibold text-text-primary mb-2">Company-Specific Signals</h4>
+                <ul class="list-disc list-inside space-y-1 text-text-secondary">
+                    ${attributionData.company_specific_signals.map(signal => `<li>${escapeHtml(signal)}</li>`).join("")}
+                </ul>
+            </div>
+        `;
+    }
+
+    html += `</div>`;
+    return html;
+}
+
+// Placeholder for renderCompanySpecificSignals if it's meant to be separate
+// function renderCompanySpecificSignals(signals) {
+//     if (!signals || signals.length === 0) return '';
+//     return `<div>...</div>`;
+// }
+
 // These functions were previously in render-attribution.js but are now part of render-judgment.js
-// function renderSignalAlignment(alignment) {
-//     // ... (removed content)
-// }
-
-// function renderSignalItem(signal, type) {
-//     // ... (removed content)
-// }
-
-// function renderIndustryCompanyAttribution(attribution) {
-//     // ... (removed content)
-// }
-
 // function renderSignalAlignment(alignment) {
 //     // ... (removed content)
 // }

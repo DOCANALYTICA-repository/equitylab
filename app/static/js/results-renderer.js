@@ -118,10 +118,6 @@ function renderResults(data) {
             'mb-6 border-l-4 border-status-warning bg-status-warning-bg'
         );
         
-        // Technical attribution if available
-        if (data.technical_attribution) {
-            sectionHtml += renderTechnicalAttribution(data.technical_attribution);
-        }
         sectionHtml += '</div>';
     }
     
@@ -135,7 +131,7 @@ function renderResults(data) {
         sectionHtml += '<div class="stagger-enter delay-1 glow-box glow-judgment">';
         // Render analyst judgment workspace
         if (data.fundamental_analysis || data.technical_analysis || data.signal_alignment) {
-            sectionHtml += renderAnalystJudgmentWorkspace(data);
+            sectionHtml += renderInvestmentJudgement(data.judgement_data);
         }
         
         // Analysis completion message

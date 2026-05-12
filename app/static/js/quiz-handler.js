@@ -18,10 +18,10 @@ function getQuizData(section) {
                     "It eliminates all investment risk"
                 ],
                 correct: 1,
-                explanation: "Industry context helps you understand if a company's performance is unique to them or part of a broader sector pattern. This distinction is crucial for informed analysis."
+                explanation: "Industry context helps you understand if a company\'s performance is unique to them or part of a broader sector pattern. This distinction is crucial for informed analysis."
             },
             {
-                question: "If a company's profit margin is 15% and the industry average is 12%, what does this suggest?",
+                question: "If a company\'s profit margin is 15% and the industry average is 12%, what does this suggest?",
                 options: [
                     "The company will definitely outperform",
                     "The company has worse efficiency than peers",
@@ -42,29 +42,29 @@ function getQuizData(section) {
                     "The stock price is about to crash"
                 ],
                 correct: 1,
-                explanation: "A high P/E ratio often reflects investor expectations of future growth. It's not inherently good or bad — context matters, including industry norms and growth prospects."
+                explanation: "A high P/E ratio often reflects investor expectations of future growth. It\'s not inherently good or bad — context matters, including industry norms and growth prospects."
             },
             {
                 question: "If a company has high debt-to-equity ratio, what should you consider?",
                 options: [
                     "Immediately avoid the stock",
-                    "The industry norms and the company's ability to service debt",
+                    "The industry norms and the company\'s ability to service debt",
                     "Only the current stock price",
-                    "It doesn't matter for analysis"
+                    "It doesn\'t matter for analysis"
                 ],
                 correct: 1,
-                explanation: "High debt isn't automatically bad. Capital-intensive industries often carry more debt. The key is whether the company can service it and how it compares to industry peers."
+                explanation: "High debt isn\'t automatically bad. Capital-intensive industries often carry more debt. The key is whether the company can service it and how it compares to industry peers."
             },
             {
                 question: "What does ROE (Return on Equity) measure?",
                 options: [
                     "How much revenue the company generates",
                     "How efficiently a company uses shareholder equity to generate profit",
-                    "The company's stock price performance",
+                    "The company\'s stock price performance",
                     "The total value of company assets"
                 ],
                 correct: 1,
-                explanation: "ROE shows how effectively management is using shareholders' equity to generate profits. Higher ROE (relative to industry) can indicate efficient management and strong competitive position."
+                explanation: "ROE shows how effectively management is using shareholders\' equity to generate profits. Higher ROE (relative to industry) can indicate efficient management and strong competitive position."
             }
         ],
         'technical': [
@@ -74,10 +74,10 @@ function getQuizData(section) {
                     "A guaranteed buy or sell signal",
                     "A potential change in price trend direction",
                     "The exact future price",
-                    "The company's financial health"
+                    "The company\'s financial health"
                 ],
                 correct: 1,
-                explanation: "Moving average crossovers are used to identify potential trend changes. They're indicators, not guarantees — traders use them as one of many tools to inform decisions."
+                explanation: "Moving average crossovers are used to identify potential trend changes. They\'re indicators, not guarantees — traders use them as one of many tools to inform decisions."
             },
             {
                 question: "If RSI is above 70, what does this suggest?",
@@ -88,7 +88,7 @@ function getQuizData(section) {
                     "The stock will keep rising forever"
                 ],
                 correct: 1,
-                explanation: "RSI above 70 suggests potential overbought conditions — meaning momentum may be unsustainable. However, strong trends can stay overbought for extended periods. It's a signal to watch, not a trading command."
+                explanation: "RSI above 70 suggests potential overbought conditions — meaning momentum may be unsustainable. However, strong trends can stay overbought for extended periods. It\'s a signal to watch, not a trading command."
             }
         ]
     };
@@ -99,9 +99,14 @@ function getQuizData(section) {
 /**
  * Render quiz section with multiple choice questions
  */
-function renderQuiz(sectionName, questions) {
+function renderQuiz(sectionName, questions, isDedicatedQuizPage = false) {
     if (!questions || !Array.isArray(questions) || questions.length === 0) {
         return '';
+    }
+
+    if (!isDedicatedQuizPage) {
+        // Only render quiz on dedicated quiz pages
+        return "";
     }
     
     let html = '<div class="quiz-section">';
@@ -115,18 +120,7 @@ function renderQuiz(sectionName, questions) {
         
         quiz.options.forEach((option, optIndex) => {
             const optionId = `${quizId}_opt_${optIndex}`;
-            html += `
-                <div class="quiz-option" data-quiz-id="${quizId}">
-                    <input 
-                        type="radio" 
-                        name="${quizId}" 
-                        id="${optionId}" 
-                        value="${optIndex}"
-                        onchange="submitQuizAnswer('${sectionName}', ${index}, ${optIndex}, ${quiz.correct}, this)"
-                    >
-                    <label for="${optionId}">${escapeHtml(option)}</label>
-                </div>
-            `;
+            html += `\n                <div class="quiz-option" data-quiz-id="${quizId}">\n                    <input \n                        type="radio" \n                        name="${quizId}" \n                        id="${optionId}" \n                        value="${optIndex}"\n                        onchange="submitQuizAnswer('${sectionName}', ${index}, ${optIndex}, ${quiz.correct}, this)"\n                    >\n                    <label for="${optionId}">${escapeHtml(option)}</label>\n                </div>\n            `;
         });
         
         html += '</div>';
@@ -170,21 +164,9 @@ function submitQuizAnswer(section, questionId, selectedAnswer, correctAnswer, el
     // Show feedback
     if (isCorrect) {
         feedbackDiv.className = 'quiz-feedback quiz-correct';
-        feedbackDiv.innerHTML = `
-            <div class="feedback-icon">✓</div>
-            <div class="feedback-text">
-                <strong>Correct!</strong><br>
-                ${escapeHtml(quizData.explanation)}
-            </div>
-        `;
+        feedbackDiv.innerHTML = `\n            <div class="feedback-icon">✓</div>\n            <div class="feedback-text">\n                <strong>Correct!</strong><br>\n                ${escapeHtml(quizData.explanation)}\n            </div>\n        `;
     } else {
         feedbackDiv.className = 'quiz-feedback quiz-incorrect';
-        feedbackDiv.innerHTML = `
-            <div class="feedback-icon">✗</div>
-            <div class="feedback-text">
-                <strong>Not quite.</strong><br>
-                ${escapeHtml(quizData.explanation)}
-            </div>
-        `;
+        feedbackDiv.innerHTML = `\n            <div class="feedback-icon">✗</div>\n            <div class="feedback-text">\n                <strong>Not quite.</strong><br>\n                ${escapeHtml(quizData.explanation)}\n            </div>\n        `;
     }
 }

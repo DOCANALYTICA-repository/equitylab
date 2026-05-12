@@ -34,7 +34,7 @@ function renderAlignmentSummary(summary) {
   const alignmentClass = getSentimentClass(summary.alignment_classification);
 
   return `
-    <div>
+    <div class="card p-4 bg-dark-surface rounded-lg mb-4">
       <h3 class="text-xl font-semibold text-text-primary mb-2">Overall Signal Alignment</h3>
       <p class="text-lg font-bold ${alignmentClass} mb-2">${formatAlignmentClassification(summary.alignment_classification)}</p>
       <p class="text-text-secondary">${summary.explanation}</p>
@@ -56,7 +56,7 @@ function renderDominantSignals(signals) {
     .join("");
 
   return `
-    <div>
+    <div class="card p-4 bg-dark-surface rounded-lg mb-4">
       <h3 class="text-xl font-semibold text-text-primary mb-2">Dominant Signals</h3>
       <ul class="list-disc list-inside space-y-1 text-text-secondary">
         ${listItems}
@@ -79,7 +79,7 @@ function renderConflictingSignals(signals) {
     .join("");
 
   return `
-    <div>
+    <div class="card p-4 bg-dark-surface rounded-lg mb-4">
       <h3 class="text-xl font-semibold text-text-primary mb-2">Conflicting Signals</h3>
       <ul class="list-disc list-inside space-y-1 text-text-secondary">
         ${listItems}
@@ -96,7 +96,7 @@ function renderAlignmentInsights(insights) {
     .join("");
 
   return `
-    <div>
+    <div class="card p-4 bg-dark-surface rounded-lg mb-4">
       <h3 class="text-xl font-semibold text-text-primary mb-2">Alignment Insights</h3>
       <ul class="list-disc list-inside space-y-1 text-text-secondary">
         ${listItems}
