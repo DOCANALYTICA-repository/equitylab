@@ -9,7 +9,7 @@ const collapsedSections = new Set();
 /**
  * Create collapsible section wrapper
  */
-function createCollapsibleSection(title, content, sectionId, defaultExpanded = false) {
+function createDisclosureSection(title, content, sectionId, defaultExpanded = false) {
     const isExpanded = defaultExpanded && !collapsedSections.has(sectionId);
     const uniqueId = `collapse-${sectionId}-${Date.now()}`;
     

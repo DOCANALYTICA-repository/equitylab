@@ -51,7 +51,6 @@
     
     /* Progressive Disclosure */
     --transition-collapse: 0.3s ease-out;
-}
     --color-accent-industry: #10b981;
     --color-accent-industry-light: #064e3b;
     
@@ -969,6 +968,56 @@ label {
 
 .response-area.show {
     display: block;
+}
+
+.signal-item {
+    transition: transform 0.2s ease-in-out;
+}
+
+.signal-item:hover {
+    transform: translateY(-2px);
+}
+
+.metric-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.industry-characteristic-card {
+    transition: transform 0.2s ease-in-out;
+}
+
+.industry-characteristic-card:hover {
+    transform: translateY(-2px);
+}
+
+.technical-indicator-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.driver-card {
+    transition: transform 0.2s ease-in-out;
+}
+
+.driver-card:hover {
+    transform: translateY(-2px);
+}
+
+.border-primary {
+    border-left-color: var(--color-success);
+}
+
+.border-secondary {
+    border-left-color: var(--color-warning);
+}
+
+.border-drag {
+    border-left-color: var(--color-danger);
 }
 
 .results-header {

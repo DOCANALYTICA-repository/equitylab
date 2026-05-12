@@ -177,44 +177,44 @@ def _record_analysis_history(result):
 
 
 def _compare_snapshots(current_snapshot, previous_snapshot):
-        """Compare two analysis snapshots and summarize what changed."""
-        if not current_snapshot:
-            return []
+    """Compare two analysis snapshots and summarize what changed."""
+    if not isinstance(current_snapshot, dict) or not current_snapshot:
+        return []
 
-        changes = []
-        previous_snapshot = previous_snapshot or {}
+    changes = []
+    previous_snapshot = previous_snapshot if isinstance(previous_snapshot, dict) else {}
 
-        fields = [
-            ('learning_mode', 'Learning mode'),
-            ('analysis_status', 'Result completeness'),
-            ('alignment_classification', 'Signal alignment'),
-            ('fundamental_overview', 'Fundamental summary'),
-            ('technical_overview', 'Technical summary')
-        ]
+    fields = [
+        ('learning_mode', 'Learning mode'),
+        ('analysis_status', 'Result completeness'),
+        ('alignment_classification', 'Signal alignment'),
+        ('fundamental_overview', 'Fundamental summary'),
+        ('technical_overview', 'Technical summary')
+    ]
 
-        for field, label in fields:
-            current_value = current_snapshot.get(field)
-            previous_value = previous_snapshot.get(field)
-            if current_value and current_value != previous_value:
-                if previous_value:
-                    changes.append(f"{label} changed from {previous_value} to {current_value}.")
-                else:
-                    changes.append(f"{label} is now {current_value}.")
-
-        current_warnings = set(current_snapshot.get('warnings', []))
-        previous_warnings = set(previous_snapshot.get('warnings', []))
-        if current_warnings != previous_warnings:
-            if current_warnings and not previous_warnings:
-                changes.append('New warnings or trust notes appeared in this run.')
-            elif previous_warnings and not current_warnings:
-                changes.append('Warnings cleared compared with the previous run.')
+    for field, label in fields:
+        current_value = current_snapshot.get(field)
+        previous_value = previous_snapshot.get(field)
+        if current_value and current_value != previous_value:
+            if previous_value:
+                changes.append(f"{label} changed from {previous_value} to {current_value}.")
             else:
-                changes.append('Warnings changed between runs.')
+                changes.append(f"{label} is now {current_value}.")
 
-        if not changes:
-            changes.append('The overall picture looks broadly similar to the previous run.')
+    current_warnings = set(current_snapshot.get('warnings', []))
+    previous_warnings = set(previous_snapshot.get('warnings', []))
+    if current_warnings != previous_warnings:
+        if current_warnings and not previous_warnings:
+            changes.append('New warnings or trust notes appeared in this run.')
+        elif previous_warnings and not current_warnings:
+            changes.append('Warnings cleared compared with the previous run.')
+        else:
+            changes.append('Warnings changed between runs.')
 
-        return changes
+    if not changes:
+        changes.append('The overall picture looks broadly similar to the previous run.')
+
+    return changes
 
 
 def _attach_revisit_context(result):
@@ -235,7 +235,7 @@ def _attach_revisit_context(result):
             .order_by(AnalysisHistory.run_at.desc()).first()
 
         if previous_history:
-            previous_snapshot = previous_history.get_snapshot()
+            previous_snapshot = previous_history.get_snapshot() or {}
             result['comparison_summary'] = _compare_snapshots(current_snapshot, previous_snapshot)
             result['previous_analysis_timestamp'] = previous_snapshot.get('analysis_timestamp')
             result['previous_analysis_id'] = previous_history.id

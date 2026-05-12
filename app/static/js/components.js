@@ -124,12 +124,16 @@ function createAnalystThinkingBox(content) {
 function createCollapsibleSection(content, buttonText = 'Show details', prefix = 'collapsible') {
     const buttonId = getUniqueId(`${prefix}_btn`);
     const contentId = getUniqueId(`${prefix}_content`);
+    const collapsedLabel = escapeHtml(buttonText);
+    const expandedLabel = escapeHtml(buttonText.replace(/^Show\b/i, 'Hide'));
     
-    let html = `<button class="collapsible-toggle" id="${buttonId}" onclick="toggleCollapsible('${buttonId}', '${contentId}')">`;
-    html += `${buttonText} <span class="toggle-icon">▼</span>`;
+    let html = `<div class="collapsible-section">`;
+    html += `<button type="button" class="collapsible-toggle" id="${buttonId}" aria-expanded="false" aria-controls="${contentId}" data-collapsible-label="${collapsedLabel}" data-collapsible-expanded-label="${expandedLabel}" onclick="toggleCollapsible('${buttonId}', '${contentId}')">`;
+    html += `<span class="collapsible-toggle-label">${collapsedLabel}</span> <span class="toggle-icon" aria-hidden="true">▼</span>`;
     html += '</button>';
-    html += `<div class="collapsible-content" id="${contentId}">`;
+    html += `<div class="collapsible-content collapsed" id="${contentId}" role="region" aria-hidden="true">`;
     html += `<div class="collapsible-inner">${content}</div>`;
+    html += '</div>';
     html += '</div>';
     
     return html;
@@ -286,7 +290,19 @@ function toggleCollapsible(buttonId, contentId) {
     const content = document.getElementById(contentId);
     
     if (button && content) {
-        button.classList.toggle('expanded');
-        content.classList.toggle('expanded');
+        const isExpanded = content.classList.contains('expanded');
+        const label = button.querySelector('.collapsible-toggle-label');
+        const collapsedLabel = button.getAttribute('data-collapsible-label') || '';
+        const expandedLabel = button.getAttribute('data-collapsible-expanded-label') || collapsedLabel.replace(/^Show\b/i, 'Hide');
+
+        button.classList.toggle('expanded', !isExpanded);
+        content.classList.toggle('expanded', !isExpanded);
+        content.classList.toggle('collapsed', isExpanded);
+        button.setAttribute('aria-expanded', String(!isExpanded));
+        content.setAttribute('aria-hidden', String(isExpanded));
+
+        if (label) {
+            label.textContent = isExpanded ? collapsedLabel : expandedLabel;
+        }
     }
 }

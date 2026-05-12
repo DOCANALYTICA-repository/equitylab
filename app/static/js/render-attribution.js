@@ -31,32 +31,39 @@ function renderAttribution(attribution) {
         return html;
     }
     
+    html += '<div class="grid grid-cols-1 md:grid-cols-3 gap-6">';
+
     if (hasPrimary) {
-        html += '<div class="driver-category">';
-        html += '<div class="driver-category-title primary">✓ Primary Drivers</div>';
+        html += '<div>';
+        html += '<h6 class="text-lg font-semibold text-text-primary mb-3 text-green-500">✓ Primary Drivers</h6>';
+        html += '<div class="space-y-4">';
         attribution.primary_drivers.forEach(driver => {
             html += renderDriverItem(driver, 'primary');
         });
-        html += '</div>';
+        html += '</div></div>';
     }
     
     if (hasSecondary) {
-        html += '<div class="driver-category">';
-        html += '<div class="driver-category-title secondary">→ Secondary Contributors</div>';
+        html += '<div>';
+        html += '<h6 class="text-lg font-semibold text-text-primary mb-3 text-yellow-500">→ Secondary Contributors</h6>';
+        html += '<div class="space-y-4">';
         attribution.secondary_contributors.forEach(driver => {
             html += renderDriverItem(driver, 'secondary');
         });
-        html += '</div>';
+        html += '</div></div>';
     }
     
     if (hasDrag) {
-        html += '<div class="driver-category">';
-        html += '<div class="driver-category-title drag">⚠ Drag Factors / Risks</div>';
+        html += '<div>';
+        html += '<h6 class="text-lg font-semibold text-text-primary mb-3 text-red-500">⚠ Drag Factors / Risks</h6>';
+        html += '<div class="space-y-4">';
         attribution.drag_factors.forEach(driver => {
             html += renderDriverItem(driver, 'drag');
         });
-        html += '</div>';
+        html += '</div></div>';
     }
+
+    html += '</div>';
     
     html += '</div>';
     return html;
@@ -66,51 +73,31 @@ function renderAttribution(attribution) {
  * Render individual driver item
  */
 function renderDriverItem(driver, category) {
-    let html = `<div class="driver-item ${category}">`;
-    
-    // Overview
-    html += `<div class="section-overview section-overview-${category}">`;
-    html += `<div class="driver-metric-name">${escapeHtml(driver.metric_name || 'Unknown Metric')}</div>`;
-    if (driver.impact_score !== undefined && driver.impact_score !== null) {
-        html += `<div class="driver-impact-score ${category}">Impact: ${Math.abs(driver.impact_score).toFixed(1)}</div>`;
-    }
-    html += '</div>';
-    
-    // Why this matters
+    let html = `<div class="driver-card p-4 rounded-lg bg-dark-hover border-l-4 ${'border-' + category}">`;
+
+    html += `<div class="flex justify-between items-center mb-2">
+                <div class="font-semibold text-text-primary">${escapeHtml(driver.metric_name || 'Unknown Metric')}</div>
+                ${driver.impact_score !== undefined && driver.impact_score !== null ? `<div class="text-xs font-bold px-2 py-1 rounded-full bg-dark-surface">${'Impact: ' + Math.abs(driver.impact_score).toFixed(1)}</div>` : ''}
+             </div>`;
+
     if (driver.reasoning) {
-        html += createWhyMattersBox(escapeHtml(driver.reasoning));
+        html += `<p class="text-sm text-text-secondary mb-3">${escapeHtml(driver.reasoning)}</p>`;
     }
-    
-    // Role clarity
-    html += `<div class="attribution-explanation-box">`;
-    if (category === 'primary') {
-        html += `<span class="attribution-primary-label">Primary driver:</span> This metric has a significant impact score (${driver.impact_score ? Math.abs(driver.impact_score).toFixed(1) : 'N/A'}) and strongly influences the overall assessment.`;
-    } else if (category === 'drag') {
-        html += `<span class="attribution-drag-label">Drag factor:</span> This metric's negative influence (impact ${driver.impact_score ? driver.impact_score.toFixed(1) : 'N/A'}) offsets positive signals in the analysis.`;
-    } else {
-        html += `<span class="attribution-secondary-label">Supporting contributor:</span> This metric provides context with moderate impact (${driver.impact_score ? Math.abs(driver.impact_score).toFixed(1) : 'N/A'}), supporting but not dominating the analysis.`;
-    }
-    html += `</div>`;
-    
-    // Collapsible details
-    let detailsContent = '<div class="driver-details">';
-    
+
+    let detailsContent = '<div class="grid grid-cols-2 gap-2 text-xs">';
     if (driver.computed_value !== undefined && driver.computed_value !== null && driver.computed_value !== 'N/A') {
         const unit = driver.unit || '';
-        detailsContent += createDriverDetailItem('Value', `${driver.computed_value}${unit}`);
+        detailsContent += `<div><div class="text-text-muted">Value</div><div class="font-semibold">${driver.computed_value}${unit}</div></div>`;
     }
-    
     if (driver.trend_direction) {
-        detailsContent += createDriverDetailItem('Trend', driver.trend_direction);
+        detailsContent += `<div><div class="text-text-muted">Trend</div><div class="font-semibold">${driver.trend_direction}</div></div>`;
     }
-    
     if (driver.confidence_level) {
-        detailsContent += createDriverDetailItem('Confidence', driver.confidence_level);
+        detailsContent += `<div><div class="text-text-muted">Confidence</div><div class="font-semibold">${driver.confidence_level}</div></div>`;
     }
-    
     detailsContent += '</div>';
-    html += createCollapsibleSection(detailsContent, 'Show metric details', 'fundamental');
     
+    html += detailsContent;
     html += '</div>';
     return html;
 }

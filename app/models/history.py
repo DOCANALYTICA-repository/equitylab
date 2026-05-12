@@ -48,8 +48,9 @@ class AnalysisHistory(db.Model):
         if not self.analysis_snapshot:
             return {}
         if isinstance(self.analysis_snapshot, dict):
-            return self.analysis_snapshot
+            return self.analysis_snapshot or {}
         try:
-            return json.loads(self.analysis_snapshot)
+            payload = json.loads(self.analysis_snapshot)
+            return payload if isinstance(payload, dict) else {}
         except Exception:
             return {}

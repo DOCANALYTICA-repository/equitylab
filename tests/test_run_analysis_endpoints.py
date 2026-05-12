@@ -151,3 +151,57 @@ def test_run_analysis_includes_compare_context(monkeypatch, authenticated_client
     data = json.loads(resp.data.decode()) if resp.data else {}
     assert data.get('comparison_summary')
     assert any('changed' in item.lower() or 'similar' in item.lower() for item in data.get('comparison_summary', []))
+
+
+def test_run_analysis_handles_null_previous_snapshot(monkeypatch, authenticated_client):
+    from app import app as flask_app
+    from app.extensions import db
+    from app.models import User, AnalysisHistory
+
+    with flask_app.app_context():
+        db.create_all()
+        user = User(username='null_snapshot_user', email='nullsnapshot@example.com', password_hash='hash')
+        db.session.add(user)
+        db.session.commit()
+        user_id = user.id
+
+        previous = AnalysisHistory(
+            user_id=user_id,
+            ticker='RELIANCE.NS',
+            company_name='Reliance Industries',
+            learning_mode='guided',
+            analysis_status='complete'
+        )
+        previous.analysis_snapshot = 'null'
+        db.session.add(previous)
+        db.session.commit()
+
+    with authenticated_client.session_transaction() as sess:
+        sess['user_id'] = user_id
+
+    payload = {
+        'status': 'success',
+        'ticker': 'RELIANCE.NS',
+        'analysis_timestamp': '2026-03-30T12:00:00Z',
+        'company_name': 'Reliance Industries',
+        'learning_mode': 'guided',
+        'analysis_status': 'complete',
+        'analysis_types': ['fundamental', 'technical'],
+        'fundamental_analysis': {'metric_results': [], 'summary': {}},
+        'technical_analysis': {'metric_results': [], 'summary': {}},
+        'signal_alignment': {'alignment_classification': 'technical_led', 'dominant_signals': [], 'conflicting_signals': []},
+    }
+
+    monkeypatch.setattr('app.tasks.run_analysis_task.delay', lambda *args, **kwargs: DummyTaskProgress(payload))
+    monkeypatch.setattr('app.tasks.run_analysis_task.apply', lambda *args, **kwargs: DummyTaskProgress(payload))
+    monkeypatch.setattr('app.tasks.run_analysis_task.run', lambda *args, **kwargs: payload)
+
+    resp = authenticated_client.post('/run-analysis', data={
+        'stock_ticker': 'RELIANCE.NS',
+        'analysis_types': ['fundamental', 'technical'],
+        'learning_mode': 'guided'
+    })
+
+    assert resp.status_code in (200, 202)
+    data = json.loads(resp.data.decode()) if resp.data else {}
+    assert data.get('ticker') == 'RELIANCE.NS'
