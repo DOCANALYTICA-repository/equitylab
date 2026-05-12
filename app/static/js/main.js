@@ -4,7 +4,7 @@ import "./quiz-handler.js";
 import "./data-helpers.js";
 import "./render-fundamental.js";
 import "./render-technical.js";
-import "./render-industry.js";
+
 import "./render-attribution.js";
 import "./render-judgment.js";
 import "./results-renderer.js";

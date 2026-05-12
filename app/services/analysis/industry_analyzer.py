@@ -9,6 +9,7 @@ Sprint 4.1: Industry Context Layer
 
 import logging
 from typing import Dict, List, Optional, Any
+from app.services.data.industry_data_fetcher import get_industry_data
 
 
 # Configure logging
@@ -25,153 +26,76 @@ class IndustryAnalyzer:
     
     # Industry classification database
     # Maps ticker patterns to industry characteristics
-    INDUSTRY_DATABASE = {
-        # IT Services
-        'TCS.NS': {
-            'sector': 'Technology',
-            'sub_sector': 'IT Services & Consulting',
-            'industry_characteristics': {
-                'cyclicality': 'Moderately Cyclical',
-                'cyclicality_explanation': 'IT services demand typically follows corporate spending cycles, which correlate with economic growth',
-                'typical_gross_margin_range': '25-35%',
-                'typical_operating_margin_range': '15-25%',
-                'capital_intensity': 'Low',
-                'capital_intensity_explanation': 'Asset-light business model - primary assets are people and intellectual property',
-                'working_capital_nature': 'Moderate',
-                'key_value_drivers': ['Employee utilization rates', 'Client concentration', 'Contract renewals', 'Offshore mix']
-            }
+    INDUSTRY_CHARACTERISTICS = {
+        'Technology': {
+            'cyclicality': 'Moderately Cyclical',
+            'cyclicality_explanation': 'IT services demand typically follows corporate spending cycles, which correlate with economic growth',
+            'typical_gross_margin_range': '25-35%',
+            'typical_operating_margin_range': '15-25%',
+            'capital_intensity': 'Low',
+            'capital_intensity_explanation': 'Asset-light business model - primary assets are people and intellectual property',
+            'working_capital_nature': 'Moderate',
+            'key_value_drivers': ['Employee utilization rates', 'Client concentration', 'Contract renewals', 'Offshore mix']
         },
-        'INFY.NS': {
-            'sector': 'Technology',
-            'sub_sector': 'IT Services & Consulting',
-            'industry_characteristics': {
-                'cyclicality': 'Moderately Cyclical',
-                'cyclicality_explanation': 'IT services demand typically follows corporate spending cycles, which correlate with economic growth',
-                'typical_gross_margin_range': '25-35%',
-                'typical_operating_margin_range': '15-25%',
-                'capital_intensity': 'Low',
-                'capital_intensity_explanation': 'Asset-light business model - primary assets are people and intellectual property',
-                'working_capital_nature': 'Moderate',
-                'key_value_drivers': ['Employee utilization rates', 'Client concentration', 'Contract renewals', 'Offshore mix']
-            }
+        'Consumer Staples': {
+            'cyclicality': 'Defensive',
+            'cyclicality_explanation': 'Consumer staples see stable demand across economic cycles as these are everyday necessities',
+            'typical_gross_margin_range': '40-60%',
+            'typical_operating_margin_range': '20-35%',
+            'capital_intensity': 'Moderate',
+            'capital_intensity_explanation': 'Requires manufacturing facilities and distribution networks, but not as intensive as heavy industries',
+            'working_capital_nature': 'Low',
+            'key_value_drivers': ['Brand strength', 'Distribution reach', 'Raw material costs', 'Pricing power']
         },
-        # FMCG
-        'ITC.NS': {
-            'sector': 'Consumer Staples',
-            'sub_sector': 'Diversified FMCG',
-            'industry_characteristics': {
-                'cyclicality': 'Defensive',
-                'cyclicality_explanation': 'Consumer staples see stable demand across economic cycles as these are everyday necessities',
-                'typical_gross_margin_range': '40-60%',
-                'typical_operating_margin_range': '20-35%',
-                'capital_intensity': 'Moderate',
-                'capital_intensity_explanation': 'Requires manufacturing facilities and distribution networks, but not as intensive as heavy industries',
-                'working_capital_nature': 'Low',
-                'key_value_drivers': ['Brand strength', 'Distribution reach', 'Raw material costs', 'Pricing power']
-            }
+        'Financials': {
+            'cyclicality': 'Cyclical',
+            'cyclicality_explanation': 'Banking activity closely tied to economic growth - loan growth and asset quality are procyclical',
+            'typical_gross_margin_range': 'N/A (Net Interest Margin: 3-4%)',
+            'typical_operating_margin_range': 'N/A (ROA: 1.5-2.5%)',
+            'capital_intensity': 'High',
+            'capital_intensity_explanation': 'Banks are capital-intensive businesses requiring regulatory capital buffers (CAR > 11%)',
+            'working_capital_nature': 'N/A',
+            'key_value_drivers': ['Asset quality (NPA %)', 'NIMs', 'CASA ratio', 'Capital adequacy']
         },
-        'HINDUNILVR.NS': {
-            'sector': 'Consumer Staples',
-            'sub_sector': 'FMCG - Personal Care & Home Products',
-            'industry_characteristics': {
-                'cyclicality': 'Defensive',
-                'cyclicality_explanation': 'Consumer staples see stable demand across economic cycles as these are everyday necessities',
-                'typical_gross_margin_range': '45-55%',
-                'typical_operating_margin_range': '18-25%',
-                'capital_intensity': 'Moderate',
-                'capital_intensity_explanation': 'Requires manufacturing facilities and distribution networks, but not as intensive as heavy industries',
-                'working_capital_nature': 'Low',
-                'key_value_drivers': ['Brand equity', 'Distribution penetration', 'Input cost management', 'Market share']
-            }
+        'Consumer Discretionary': {
+            'cyclicality': 'Highly Cyclical',
+            'cyclicality_explanation': 'Auto sales are discretionary purchases that vary significantly with economic conditions and consumer sentiment',
+            'typical_gross_margin_range': '15-25%',
+            'typical_operating_margin_range': '6-12%',
+            'capital_intensity': 'High',
+            'capital_intensity_explanation': 'Requires significant investment in manufacturing plants, tooling, and R&D',
+            'working_capital_nature': 'Moderate to High',
+            'key_value_drivers': ['Volume growth', 'Product mix', 'Operating leverage', 'Commodity costs']
         },
-        # Banking
-        'HDFCBANK.NS': {
-            'sector': 'Financials',
-            'sub_sector': 'Private Sector Banks',
-            'industry_characteristics': {
-                'cyclicality': 'Cyclical',
-                'cyclicality_explanation': 'Banking activity closely tied to economic growth - loan growth and asset quality are procyclical',
-                'typical_gross_margin_range': 'N/A (Net Interest Margin: 3-4%)',
-                'typical_operating_margin_range': 'N/A (ROA: 1.5-2.5%)',
-                'capital_intensity': 'High',
-                'capital_intensity_explanation': 'Banks are capital-intensive businesses requiring regulatory capital buffers (CAR > 11%)',
-                'working_capital_nature': 'N/A',
-                'key_value_drivers': ['Asset quality (NPA %)', 'NIMs', 'CASA ratio', 'Capital adequacy']
-            }
+        'Healthcare': {
+            'cyclicality': 'Defensive',
+            'cyclicality_explanation': 'Healthcare spending is relatively stable across cycles, though subject to regulatory and pricing pressures',
+            'typical_gross_margin_range': '50-70%',
+            'typical_operating_margin_range': '15-25%',
+            'capital_intensity': 'Moderate to High',
+            'capital_intensity_explanation': 'Requires investment in R&D, manufacturing facilities, and regulatory compliance',
+            'working_capital_nature': 'Moderate',
+            'key_value_drivers': ['Patent portfolio', 'Regulatory approvals', 'Market exclusivity', 'R&D pipeline']
         },
-        'ICICIBANK.NS': {
-            'sector': 'Financials',
-            'sub_sector': 'Private Sector Banks',
-            'industry_characteristics': {
-                'cyclicality': 'Cyclical',
-                'cyclicality_explanation': 'Banking activity closely tied to economic growth - loan growth and asset quality are procyclical',
-                'typical_gross_margin_range': 'N/A (Net Interest Margin: 3-4%)',
-                'typical_operating_margin_range': 'N/A (ROA: 1.5-2.5%)',
-                'capital_intensity': 'High',
-                'capital_intensity_explanation': 'Banks are capital-intensive businesses requiring regulatory capital buffers (CAR > 11%)',
-                'working_capital_nature': 'N/A',
-                'key_value_drivers': ['Asset quality (NPA %)', 'NIMs', 'CASA ratio', 'Capital adequacy']
-            }
+        'Telecommunications': {
+            'cyclicality': 'Moderately Cyclical',
+            'cyclicality_explanation': 'Telecom sees stable subscriber bases but revenue growth tied to economic activity and data consumption',
+            'typical_gross_margin_range': '40-55%',
+            'typical_operating_margin_range': '25-35%',
+            'capital_intensity': 'Very High',
+            'capital_intensity_explanation': 'Requires massive infrastructure investment - spectrum, towers, fiber networks',
+            'working_capital_nature': 'Low',
+            'key_value_drivers': ['ARPU trends', 'Subscriber additions', 'Spectrum efficiency', 'Network quality']
         },
-        # Auto
-        'MARUTI.NS': {
-            'sector': 'Consumer Discretionary',
-            'sub_sector': 'Automobile Manufacturing',
-            'industry_characteristics': {
-                'cyclicality': 'Highly Cyclical',
-                'cyclicality_explanation': 'Auto sales are discretionary purchases that vary significantly with economic conditions and consumer sentiment',
-                'typical_gross_margin_range': '15-25%',
-                'typical_operating_margin_range': '6-12%',
-                'capital_intensity': 'High',
-                'capital_intensity_explanation': 'Requires significant investment in manufacturing plants, tooling, and R&D',
-                'working_capital_nature': 'Moderate to High',
-                'key_value_drivers': ['Volume growth', 'Product mix', 'Operating leverage', 'Commodity costs']
-            }
-        },
-        # Pharma
-        'SUNPHARMA.NS': {
-            'sector': 'Healthcare',
-            'sub_sector': 'Pharmaceuticals',
-            'industry_characteristics': {
-                'cyclicality': 'Defensive',
-                'cyclicality_explanation': 'Healthcare spending is relatively stable across cycles, though subject to regulatory and pricing pressures',
-                'typical_gross_margin_range': '50-70%',
-                'typical_operating_margin_range': '15-25%',
-                'capital_intensity': 'Moderate to High',
-                'capital_intensity_explanation': 'Requires investment in R&D, manufacturing facilities, and regulatory compliance',
-                'working_capital_nature': 'Moderate',
-                'key_value_drivers': ['Patent portfolio', 'Regulatory approvals', 'Market exclusivity', 'R&D pipeline']
-            }
-        },
-        # Telecom
-        'BHARTIARTL.NS': {
-            'sector': 'Telecommunications',
-            'sub_sector': 'Wireless Telecom Services',
-            'industry_characteristics': {
-                'cyclicality': 'Moderately Cyclical',
-                'cyclicality_explanation': 'Telecom sees stable subscriber bases but revenue growth tied to economic activity and data consumption',
-                'typical_gross_margin_range': '40-55%',
-                'typical_operating_margin_range': '25-35%',
-                'capital_intensity': 'Very High',
-                'capital_intensity_explanation': 'Requires massive infrastructure investment - spectrum, towers, fiber networks',
-                'working_capital_nature': 'Low',
-                'key_value_drivers': ['ARPU trends', 'Subscriber additions', 'Spectrum efficiency', 'Network quality']
-            }
-        },
-        # Reliance (Diversified)
-        'RELIANCE.NS': {
-            'sector': 'Energy & Diversified',
-            'sub_sector': 'Integrated Oil, Gas & Retail',
-            'industry_characteristics': {
-                'cyclicality': 'Cyclical (O&G) + Defensive (Retail)',
-                'cyclicality_explanation': 'Diversified model - refining margins are cyclical, retail is relatively defensive',
-                'typical_gross_margin_range': '8-15% (Refining), 20-30% (Retail)',
-                'typical_operating_margin_range': '8-12%',
-                'capital_intensity': 'Very High',
-                'capital_intensity_explanation': 'O&G requires massive infrastructure - refineries, petrochemical plants. Retail needs store network investment',
-                'working_capital_nature': 'Moderate',
-                'key_value_drivers': ['GRM spreads', 'Petrochemical margins', 'Retail footprint', 'Digital services adoption']
-            }
+        'Energy & Diversified': {
+            'cyclicality': 'Cyclical (O&G) + Defensive (Retail)',
+            'cyclicality_explanation': 'Diversified model - refining margins are cyclical, retail is relatively defensive',
+            'typical_gross_margin_range': '8-15% (Refining), 20-30% (Retail)',
+            'typical_operating_margin_range': '8-12%',
+            'capital_intensity': 'Very High',
+            'capital_intensity_explanation': 'O&G requires massive infrastructure - refineries, petrochemical plants. Retail needs store network investment',
+            'working_capital_nature': 'Moderate',
+            'key_value_drivers': ['GRM spreads', 'Petrochemical margins', 'Retail footprint', 'Digital services adoption']
         }
     }
     
@@ -213,9 +137,21 @@ class IndustryAnalyzer:
         """
         logger.info(f"Starting industry analysis for {ticker}")
         
-        # Get industry profile
-        industry_profile = self.INDUSTRY_DATABASE.get(ticker, self.DEFAULT_INDUSTRY)
+        # Get industry data from API
+        industry_data = get_industry_data(ticker)
         
+        if industry_data:
+            sector = industry_data.get("sector")
+            sub_sector = industry_data.get("industry")
+            characteristics = self.INDUSTRY_CHARACTERISTICS.get(sector, self.DEFAULT_INDUSTRY['industry_characteristics'])
+            industry_profile = {
+                "sector": sector,
+                "sub_sector": sub_sector,
+                "industry_characteristics": characteristics
+            }
+        else:
+            industry_profile = self.DEFAULT_INDUSTRY
+
         results = {
             'ticker': ticker,
             'sector': industry_profile['sector'],

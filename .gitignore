@@ -5,3 +5,4 @@ venv/
 *.sqlite3
 *.db
 .pytest_cache/user_progress.json
+config.py

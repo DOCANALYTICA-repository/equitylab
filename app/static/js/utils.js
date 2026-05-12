@@ -14,6 +14,23 @@ function escapeHtml(text) {
 }
 
 /**
+ * Get sentiment class for styling based on positive/negative/neutral keywords
+ */
+function getSentimentClass(sentiment) {
+    if (!sentiment) return '';
+    const s = sentiment.toLowerCase();
+    if (s.includes('positive') || s.includes('favorable') || s.includes('strong')) {
+        return 'text-positive';
+    } else if (s.includes('negative') || s.includes('unfavorable') || s.includes('weak')) {
+        return 'text-negative';
+    } else if (s.includes('neutral') || s.includes('mixed')) {
+        return 'text-neutral';
+    } else {
+        return '';
+    }
+}
+
+/**
  * Format ISO timestamp to readable format
  */
 function formatTimestamp(isoString) {
@@ -128,6 +145,7 @@ function showReflectionAcknowledgment(element) {
 
 // Expose to global scope for minification compatibility
 window.escapeHtml = escapeHtml;
+window.getSentimentClass = getSentimentClass;
 window.formatTimestamp = formatTimestamp;
 window.formatTechnicalLabel = formatTechnicalLabel;
 window.formatTechnicalValue = formatTechnicalValue;

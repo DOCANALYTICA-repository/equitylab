@@ -1,0 +1,63 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Current Affairs Analysis for {{ ticker }}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold mb-4">Current Affairs Analysis for {{ ticker }}</h1>
+
+    <div class="mb-8">
+        <h2 class="text-2xl font-semibold mb-4">Company News</h2>
+        {% if context.company_events %}
+            <ul>
+                {% for event in context.company_events %}
+                    <li class="mb-4 p-4 border rounded-lg">
+                        <h3 class="text-xl font-bold">{{ event.headline }}</h3>
+                        <p class="text-gray-600">{{ event.source }} - {{ event.date }}</p>
+                        <p class="mt-2">{{ event.context_note }}</p>
+                        <a href="{{ event.url }}" target="_blank" class="text-blue-500 hover:underline">Read More</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No company-specific news found.</p>
+        {% endif %}
+    </div>
+
+    <div class="mb-8">
+        <h2 class="text-2xl font-semibold mb-4">Sector News</h2>
+        {% if context.sector_events %}
+            <ul>
+                {% for event in context.sector_events %}
+                    <li class="mb-4 p-4 border rounded-lg">
+                        <h3 class="text-xl font-bold">{{ event.headline }}</h3>
+                        <p class="text-gray-600">{{ event.source }} - {{ event.date }}</p>
+                        <p class="mt-2">{{ event.context_note }}</p>
+                        <a href="{{ event.url }}" target="_blank" class="text-blue-500 hover:underline">Read More</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No sector-specific news found.</p>
+        {% endif %}
+    </div>
+
+    <div>
+        <h2 class="text-2xl font-semibold mb-4">Macroeconomic News</h2>
+        {% if context.macro_events %}
+            <ul>
+                {% for event in context.macro_events %}
+                    <li class="mb-4 p-4 border rounded-lg">
+                        <h3 class="text-xl font-bold">{{ event.headline }}</h3>
+                        <p class="text-gray-600">{{ event.source }} - {{ event.date }}</p>
+                        <p class="mt-2">{{ event.context_note }}</p>
+                        <a href="{{ event.url }}" target="_blank" class="text-blue-500 hover:underline">Read More</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No macroeconomic news found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

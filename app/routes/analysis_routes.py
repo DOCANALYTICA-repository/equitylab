@@ -508,3 +508,11 @@ def update_theme():
         db.session.commit()
         
         return jsonify({'success': True, 'theme': theme})
+
+@analysis_bp.route('/current-affairs/<ticker>')
+@login_required
+def current_affairs(ticker):
+    """Render the current affairs analysis page."""
+    user = db.session.get(User, session['user_id'])
+    context = get_current_affairs_context(ticker)
+    return render_template('pages/current_affairs.html', user=user, ticker=ticker, context=context)
