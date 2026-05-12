@@ -1,5 +1,7 @@
 import requests
-from config import ALPHA_VANTAGE_API_KEY
+import os
+
+ALPHA_VANTAGE_API_KEY = os.getenv("ALPHA_VANTAGE_API_KEY")
 
 def get_industry_data(ticker):
     """
