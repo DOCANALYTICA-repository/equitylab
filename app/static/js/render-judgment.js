@@ -16,10 +16,9 @@ function renderSignalAlignment(alignmentData) {
 
   let analysisContent = `
     <div class="space-y-6">
-      ${renderAlignmentSummary(alignmentData.summary)}
+      ${renderAlignmentSummary(alignmentData)}
       ${renderDominantSignals(alignmentData.dominant_signals)}
       ${renderConflictingSignals(alignmentData.conflicting_signals)}
-      ${renderAlignmentInsights(alignmentData.alignment_insights)}
     </div>
   `;
 
@@ -28,16 +27,16 @@ function renderSignalAlignment(alignmentData) {
   return html;
 }
 
-function renderAlignmentSummary(summary) {
-  if (!summary) return "";
+function renderAlignmentSummary(alignment) {
+  if (!alignment) return "";
 
-  const alignmentClass = getSentimentClass(summary.alignment_classification);
+  const alignmentClass = getSentimentClass(alignment.alignment_classification);
 
   return `
     <div class="card p-4 bg-dark-surface rounded-lg mb-4">
       <h3 class="text-xl font-semibold text-text-primary mb-2">Overall Signal Alignment</h3>
-      <p class="text-lg font-bold ${alignmentClass} mb-2">${formatAlignmentClassification(summary.alignment_classification)}</p>
-      <p class="text-text-secondary">${summary.explanation}</p>
+      <p class="text-lg font-bold ${alignmentClass} mb-2">${formatAlignmentClassification(alignment.alignment_classification)}</p>
+      <p class="text-text-secondary">${escapeHtml(alignment.alignment_summary)}</p>
     </div>
   `;
 }
@@ -46,13 +45,13 @@ function renderDominantSignals(signals) {
   if (!signals || signals.length === 0) return "";
 
   let listItems = signals
-    .map(
-      (signal) => `
+    .map((signal) => {
+      const reasoning = signal.reasoning || signal.interpretation || '';
+      return `
     <li class="leading-relaxed">
-      <span class="font-medium text-text-primary">${signal.metric_name}:</span> ${signal.interpretation}
+      <span class="font-medium text-text-primary">${escapeHtml(signal.metric_name)}:</span> ${escapeHtml(reasoning)}
     </li>
-  `
-    )
+  `})
     .join("");
 
   return `
@@ -69,13 +68,13 @@ function renderConflictingSignals(signals) {
   if (!signals || signals.length === 0) return "";
 
   let listItems = signals
-    .map(
-      (signal) => `
+    .map((signal) => {
+      const reasoning = signal.reasoning || signal.interpretation || '';
+      return `
     <li class="leading-relaxed">
-      <span class="font-medium text-text-primary">${signal.metric_name}:</span> ${signal.interpretation}
+      <span class="font-medium text-text-primary">${escapeHtml(signal.metric_name)}:</span> ${escapeHtml(reasoning)}
     </li>
-  `
-    )
+  `})
     .join("");
 
   return `
@@ -181,15 +180,31 @@ function renderFurtherConsiderations(considerations) {
   if (!considerations || considerations.length === 0) return "";
 
   let listItems = considerations
-    .map((c) => `<li class="leading-relaxed">${c}</li>`)
+    .map((c) => `<li class=\"leading-relaxed\">${c}</li>`)
     .join("");
 
   return `
     <div>
-      <h3 class="text-xl font-semibold text-text-primary mb-2">Further Considerations</h3>
-      <ul class="list-disc list-inside space-y-1 text-text-secondary">
+      <h3 class=\"text-xl font-semibold text-text-primary mb-2\">Further Considerations</h3>
+      <ul class=\"list-disc list-inside space-y-1 text-text-secondary\">
         ${listItems}
       </ul>
+    </div>
+  `;
+}
+
+function renderCompletionMessage(data) {
+  if (!data) return "";
+
+  const content = `
+    <p class="text-text-primary text-lg mb-2"><strong>Analysis Complete!</strong></p>
+    <p class="text-text-secondary">You've reached the end of the current analysis journey for ${escapeHtml(data.ticker)}.</p>
+    <p class="text-text-secondary mt-2">Remember to use your own judgement and conduct further research before making any investment decisions.</p>
+  `;
+
+  return `
+    <div id="section-completion" class="analysis-section feature-reveal mt-8">
+      ${createCard(content, null, 'bg-dark-surface border border-accent-fundamental')}
     </div>
   `;
 }

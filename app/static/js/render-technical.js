@@ -12,19 +12,17 @@ function renderTechnicalAnalysis(technicalData, learningMode = "guided") {
       ${createSectionRole(
         "This section analyzes the stock\'s price movements and patterns to identify potential trading opportunities."
       )}
-    </div>
   `;
 
   let analysisContent = `
     <div class="space-y-6">
       ${renderOverallTechnicalState(technicalData.summary)}
-      ${createTechnicalChart(technicalData.chart_data)}
-      ${renderTechnicalIndicators(technicalData.indicator_results)}
-      ${renderKeyObservations(technicalData.key_observations)}
+      ${renderTechnicalIndicators(technicalData.metric_results)}
     </div>
   `;
 
   html += createCard(analysisContent);
+  html += `</div>`;
   return html;
 }
 
@@ -44,15 +42,15 @@ function renderTechnicalIndicators(indicators) {
   if (!indicators || indicators.length === 0) return "";
 
   let tableRows = indicators
-    .map(
-      (indicator) => `
+    .map((indicator) => {
+      const regime = indicator.regime || "unavailable";
+      return `
     <tr class="odd:bg-dark-surface even:bg-dark-hover">
-      <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-text-primary">${formatTechnicalLabel(indicator.indicator)}</td>
-      <td class="px-6 py-4 whitespace-nowrap text-sm text-text-primary ${getSentimentClass(indicator.sentiment)}">${formatTechnicalValue(indicator.indicator, indicator.value)}</td>
-      <td class="px-6 py-4 text-sm text-text-secondary">${indicator.interpretation}</td>
+      <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-text-primary">${formatTechnicalLabel(indicator.indicator_name || 'Unknown')}</td>
+      <td class="px-6 py-4 whitespace-nowrap text-sm text-text-primary ${getSentimentClass(regime)}">${formatTechnicalValue(indicator.indicator_name, regime)}</td>
+      <td class="px-6 py-4 text-sm text-text-secondary">${escapeHtml(indicator.explanation || '')}</td>
     </tr>
-  `
-    )
+  `})
     .join("");
 
   return `
@@ -74,32 +72,3 @@ function renderTechnicalIndicators(indicators) {
   `;
 }
 
-function renderKeyObservations(observations) {
-  if (!observations || observations.length === 0) return "";
-
-  let listItems = observations
-    .map((obs) => `<li class="leading-relaxed">${obs}</li>`)
-    .join("");
-
-  return `
-    <div>
-      <h3 class="text-xl font-semibold text-text-primary mb-2">Key Observations</h3>
-      <ul class="list-disc list-inside space-y-1 text-text-secondary">
-        ${listItems}
-      </ul>
-    </div>
-  `;
-}
-
-// Placeholder for chart rendering function (implementation in components.js or a dedicated chart library)
-function createTechnicalChart(chartData) {
-    if (!chartData) return '';
-    // In a real application, you would use a charting library (e.g., Chart.js, D3.js)
-    // to render a dynamic chart here based on chartData.
-    // For this exercise, we\'ll return a placeholder.
-    return `
-        <div class="bg-dark-hover p-4 rounded-lg flex items-center justify-center h-48 text-text-muted">
-            [Technical Chart Placeholder - Data Points: ${chartData.labels ? chartData.labels.length : 0}]
-        </div>
-    `;
-}

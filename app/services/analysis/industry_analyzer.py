@@ -99,6 +99,21 @@ class IndustryAnalyzer:
         }
     }
     
+    # Map external yfinance sectors to our internal characteristics keys
+    SECTOR_MAPPING = {
+        'Energy': 'Energy & Diversified',
+        'Consumer Defensive': 'Consumer Staples',
+        'Consumer Cyclical': 'Consumer Discretionary',
+        'Financial Services': 'Financials',
+        'Communication Services': 'Telecommunications',
+        'Technology': 'Technology',
+        'Healthcare': 'Healthcare',
+        'Industrials': 'Energy & Diversified', # Fallback for heavy industries
+        'Basic Materials': 'Energy & Diversified',
+        'Utilities': 'Telecommunications', # Similar capital intensity profile
+        'Real Estate': 'Financials' # Similar capital intensive/cyclical profile
+    }
+    
     # Default industry profile for unclassified tickers
     DEFAULT_INDUSTRY = {
         'sector': 'Not Classified',
@@ -141,11 +156,15 @@ class IndustryAnalyzer:
         industry_data = get_industry_data(ticker)
         
         if industry_data:
-            sector = industry_data.get("sector")
+            raw_sector = industry_data.get("sector")
             sub_sector = industry_data.get("industry")
-            characteristics = self.INDUSTRY_CHARACTERISTICS.get(sector, self.DEFAULT_INDUSTRY['industry_characteristics'])
+            
+            # Map the raw sector to our internal keys
+            mapped_sector = self.SECTOR_MAPPING.get(raw_sector, raw_sector)
+            
+            characteristics = self.INDUSTRY_CHARACTERISTICS.get(mapped_sector, self.DEFAULT_INDUSTRY['industry_characteristics'])
             industry_profile = {
-                "sector": sector,
+                "sector": mapped_sector,
                 "sub_sector": sub_sector,
                 "industry_characteristics": characteristics
             }

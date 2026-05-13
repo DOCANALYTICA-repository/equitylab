@@ -14,8 +14,7 @@ function renderAttribution(attribution) {
       ${createSectionHeader("📖", "Evidence Trail", "Intermediate")}
       ${createSectionRole(
         "This section compiles the sources and insights that form the basis of the analysis."
-      )}
-    </div>`;
+      )}`;
 
     let analysisContent = `
     <div class="space-y-6">
@@ -87,7 +86,7 @@ function renderKeyInsights(insights) {
 }
 
 function renderIndustryCompanyAttribution(attributionData) {
-    if (!attributionData || (!attributionData.industry_drivers && !attributionData.company_specific_signals)) {
+    if (!attributionData || (!attributionData.industry_aligned_signals && !attributionData.company_specific_signals)) {
         return "";
     }
 
@@ -96,12 +95,12 @@ function renderIndustryCompanyAttribution(attributionData) {
             <h3 class="text-xl font-semibold text-text-primary mb-2">Industry vs Company Attribution</h3>
     `;
 
-    if (attributionData.industry_drivers && attributionData.industry_drivers.length > 0) {
+    if (attributionData.industry_aligned_signals && attributionData.industry_aligned_signals.length > 0) {
         html += `
             <div class="card p-4 bg-dark-elevated rounded-lg">
-                <h4 class="font-semibold text-text-primary mb-2">Industry-Wide Drivers</h4>
+                <h4 class="font-semibold text-text-primary mb-2">Industry-Aligned Signals</h4>
                 <ul class="list-disc list-inside space-y-1 text-text-secondary">
-                    ${attributionData.industry_drivers.map(driver => `<li>${escapeHtml(driver)}</li>`).join("")}
+                    ${attributionData.industry_aligned_signals.map(driver => `<li><span class="font-medium text-text-primary">${escapeHtml(driver.metric_name || 'Unknown')}</span>: ${escapeHtml(driver.attribution_explanation || '')}</li>`).join("")}
                 </ul>
             </div>
         `;
@@ -112,7 +111,7 @@ function renderIndustryCompanyAttribution(attributionData) {
             <div class="card p-4 bg-dark-elevated rounded-lg">
                 <h4 class="font-semibold text-text-primary mb-2">Company-Specific Signals</h4>
                 <ul class="list-disc list-inside space-y-1 text-text-secondary">
-                    ${attributionData.company_specific_signals.map(signal => `<li>${escapeHtml(signal)}</li>`).join("")}
+                    ${attributionData.company_specific_signals.map(signal => `<li><span class="font-medium text-text-primary">${escapeHtml(signal.metric_name || 'Unknown')}</span>: ${escapeHtml(signal.attribution_explanation || '')}</li>`).join("")}
                 </ul>
             </div>
         `;

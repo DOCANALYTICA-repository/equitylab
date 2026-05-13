@@ -156,10 +156,10 @@ function createDataUnavailableBox(icon, title, explanation) {
  * Create a section header
  */
 function createSectionHeader(icon, title, difficulty = '') {
-    let html = '<h5>';
-    html += `<span>${icon} ${escapeHtml(title)}</span>`;
+    let html = '<h5 class="flex items-center gap-2">';
+    html += `<span class="font-bold text-text-primary text-xl">${icon} ${escapeHtml(title)}</span>`;
     if (difficulty) {
-        html += `<span class="section-difficulty ${difficulty.toLowerCase()}">${escapeHtml(difficulty)}</span>`;
+        html += `<span class="section-difficulty ${difficulty.toLowerCase()} ml-3 px-2 py-0.5 rounded-full text-xs font-medium border border-dark-border bg-dark-surface">${escapeHtml(difficulty)}</span>`;
     }
     html += '</h5>';
     return html;
