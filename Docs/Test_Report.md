@@ -1,11 +1,11 @@
 # EquityLab Test Report
 
 - Exit status: 0
-- Total collected outcomes: 108
-- Passed: 78
+- Total collected outcomes: 30
+- Passed: 28
 - Failed: 0
 - Errors: 0
-- Skipped: 30
+- Skipped: 2
 - XFailed: 0
 - XPassed: 0
 

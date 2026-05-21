@@ -2,7 +2,7 @@
 Agile and Micro-Learning routes for EquityLab
 """
 from flask import Blueprint, request, jsonify, session, render_template
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from app.extensions import db
 from app.auth import login_required
 from app.models import User, UserProgress
@@ -179,7 +179,7 @@ def start_sprint():
     # Calculate target velocity
     target_velocity = sum(m.difficulty_points for m in modules)
     
-    started_at = datetime.utcnow()
+    started_at = datetime.now(timezone.utc)
     ends_at = started_at + timedelta(days=duration_days)
     
     sprint = LearningSprint(
@@ -225,7 +225,7 @@ def move_kanban_card():
     if not backlog_item_id or new_status not in ['to_do', 'in_progress', 'done']:
         return jsonify({'error': 'Invalid backlog_item_id or status.'}), 400
         
-    item = SprintBacklogItem.query.get(backlog_item_id)
+    item = db.session.get(SprintBacklogItem, backlog_item_id)
     if not item or item.sprint.user_id != user_id:
         return jsonify({'error': 'Sprint backlog item not found.'}), 404
         
@@ -340,7 +340,7 @@ def get_agile_stats():
         
     # Generate weekly commits calendar grid for last 28 days
     commits = {}
-    today = datetime.utcnow().date()
+    today = datetime.now(timezone.utc).date()
     for i in range(28):
         date_str = (today - timedelta(days=i)).isoformat()
         commits[date_str] = 0

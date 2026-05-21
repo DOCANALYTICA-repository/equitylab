@@ -41,27 +41,41 @@ def register():
             if existing_user:
                 flash('That username is already in use. Try a different one.', 'danger')
                 return render_template('pages/register.html')
+                
+            # Check if email exists (if provided)
+            if email:
+                existing_email = User.query.filter_by(email=email).first()
+                if existing_email:
+                    flash('That email is already registered. Try logging in.', 'danger')
+                    return render_template('pages/register.html')
             
-            # Create user
-            user = User(username=username, email=email if email else None)
-            user.set_password(password)
-            db.session.add(user)
-            db.session.commit()
-            
-            # Create progress record
-            progress = UserProgress(user_id=user.id)
-            db.session.add(progress)
-            db.session.commit()
-            
-            # Log in the user
-            session['user_id'] = user.id
-            session['username'] = user.username
-            session['authenticated'] = True
-            user.last_login = datetime.utcnow()
-            db.session.commit()
-            
-            flash(f'Welcome to EquityLab, {username}!', 'success')
-            return redirect(url_for('dashboard.dashboard'))
+            try:
+                # Create user
+                user = User(username=username, email=email if email else None)
+                user.set_password(password)
+                db.session.add(user)
+                db.session.flush()  # Flush to populate user.id in the session
+                
+                # Create progress record
+                progress = UserProgress(user_id=user.id)
+                db.session.add(progress)
+                
+                # Log in the user and update login timestamp
+                session['user_id'] = user.id
+                session['username'] = user.username
+                session['authenticated'] = True
+                user.last_login = datetime.now(timezone.utc)
+                
+                # Commit all operations together in a single transaction
+                db.session.commit()
+                
+                flash(f'Welcome to EquityLab, {username}!', 'success')
+                return redirect(url_for('dashboard.dashboard'))
+                
+            except Exception as e:
+                db.session.rollback()
+                flash('An error occurred during registration. Please try again.', 'danger')
+                return render_template('pages/register.html')
         
         return render_template('pages/register.html')
 
@@ -83,7 +97,7 @@ def login():
                 session['user_id'] = user.id
                 session['username'] = user.username
                 session['authenticated'] = True
-                user.last_login = datetime.utcnow()
+                user.last_login = datetime.now(timezone.utc)
                 db.session.commit()
                 
                 flash(f'Welcome back, {username}!', 'success')

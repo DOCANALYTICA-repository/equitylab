@@ -1,8 +1,11 @@
 """
 Agile learning database models for EquityLab
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from app.extensions import db
+
+def utc_now():
+    return datetime.now(timezone.utc)
 
 class LearningSprint(db.Model):
     """User sprints with structured parameters"""
@@ -13,7 +16,7 @@ class LearningSprint(db.Model):
     
     sprint_goal = db.Column(db.String(200), nullable=False)
     duration_days = db.Column(db.Integer, default=3)  # 1, 3, 5, 7, 14 days
-    started_at = db.Column(db.DateTime, default=datetime.utcnow)
+    started_at = db.Column(db.DateTime, default=utc_now)
     ends_at = db.Column(db.DateTime, nullable=False)
     
     target_velocity = db.Column(db.Integer, default=30)

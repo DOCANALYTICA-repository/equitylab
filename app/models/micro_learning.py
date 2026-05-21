@@ -1,8 +1,11 @@
 """
 Micro-learning database models for EquityLab
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from app.extensions import db
+
+def utc_now():
+    return datetime.now(timezone.utc)
 
 class MicroModule(db.Model):
     """Bite-sized conceptual module with explicit difficulty difficulty points"""
@@ -24,7 +27,7 @@ class UserMicroProgress(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='CASCADE'), nullable=False)
     module_id = db.Column(db.String(50), db.ForeignKey('micro_modules.id', ondelete='CASCADE'), nullable=False)
-    completed_at = db.Column(db.DateTime, default=datetime.utcnow)
+    completed_at = db.Column(db.DateTime, default=utc_now)
 
     # Relationships
     user = db.relationship('User', backref=db.backref('micro_progress', cascade='all, delete-orphan'))
