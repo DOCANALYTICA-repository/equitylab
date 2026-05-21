@@ -21,11 +21,21 @@ class User(db.Model):
     dark_mode = db.Column(db.Boolean, default=False)
     created_at = db.Column(db.DateTime, default=utc_now)
     last_login = db.Column(db.DateTime, default=utc_now)
+    xp = db.Column(db.Integer, default=0)
+    level = db.Column(db.Integer, default=1)
     
     # Relationships
     progress = db.relationship('UserProgress', back_populates='user', uselist=False, cascade='all, delete-orphan')
     quiz_attempts = db.relationship('QuizAttempt', back_populates='user', cascade='all, delete-orphan')
     analyses = db.relationship('AnalysisHistory', back_populates='user', cascade='all, delete-orphan')
+
+    def add_xp(self, amount):
+        """Add XP and handle level up calculation"""
+        self.xp += amount
+        new_level = (self.xp // 100) + 1
+        leveled_up = new_level > self.level
+        self.level = new_level
+        return leveled_up
     
     def set_password(self, password):
         """Hash and set password"""

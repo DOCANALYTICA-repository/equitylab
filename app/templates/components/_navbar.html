@@ -16,6 +16,7 @@
                 
                 {% if user %}
                 <a href="{{ url_for('dashboard.dashboard') }}" class="text-text-secondary hover:text-text-primary transition-colors no-underline {% if request.endpoint == 'dashboard.dashboard' %}text-accent-fundamental font-semibold{% endif %}">Dashboard</a>
+                <a href="{{ url_for('agile.agile_dashboard') }}" class="text-text-secondary hover:text-text-primary transition-colors no-underline {% if request.endpoint == 'agile.agile_dashboard' %}text-accent-fundamental font-semibold{% endif %}">Sprints</a>
                 <a href="{{ url_for('auth.profile') }}" class="text-text-secondary hover:text-text-primary transition-colors no-underline {% if request.endpoint == 'auth.profile' %}text-accent-fundamental font-semibold{% endif %}">Profile</a>
                 {% endif %}
             </div>

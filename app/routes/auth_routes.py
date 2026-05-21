@@ -57,7 +57,7 @@ def register():
             session['user_id'] = user.id
             session['username'] = user.username
             session['authenticated'] = True
-            user.last_login = datetime.now(timezone.utc)
+            user.last_login = datetime.utcnow()
             db.session.commit()
             
             flash(f'Welcome to EquityLab, {username}!', 'success')
@@ -83,7 +83,7 @@ def login():
                 session['user_id'] = user.id
                 session['username'] = user.username
                 session['authenticated'] = True
-                user.last_login = datetime.now(timezone.utc)
+                user.last_login = datetime.utcnow()
                 db.session.commit()
                 
                 flash(f'Welcome back, {username}!', 'success')
@@ -114,6 +114,10 @@ def profile():
             return redirect(url_for('auth.login'))
         
         user = db.session.get(User, session['user_id'])
+        if not user:
+            session.clear()
+            flash('Your session has expired. Please log in again.', 'warning')
+            return redirect(url_for('auth.login'))
         
         if request.method == 'POST':
             # Update dark mode preference

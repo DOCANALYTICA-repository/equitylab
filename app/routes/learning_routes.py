@@ -151,6 +151,12 @@ def api_submit_quiz_answer():
                 'error': 'Question index and answers must be numeric.'
             }), 400
         
+        if question_index < 0 or selected_answer < 0 or correct_answer < 0 or question_index > 100 or selected_answer > 10 or correct_answer > 10:
+            return jsonify({
+                'success': False,
+                'error': 'Parameters out of bounds.'
+            }), 400
+
         is_correct = (selected_answer == correct_answer)
         
         if 'user_id' in session:

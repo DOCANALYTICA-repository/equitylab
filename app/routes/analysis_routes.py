@@ -141,6 +141,35 @@ def _build_analysis_snapshot(result):
             ]
         }
 
+        # Extract numeric metrics for side-by-side Time-Machine drift calculation
+        metrics = {}
+        fundamentals = result.get('fundamental_analysis', {}) or {}
+        if isinstance(fundamentals, dict):
+            for metric in fundamentals.get('metric_results', []):
+                if not isinstance(metric, dict):
+                    continue
+                m_id = metric.get('metric_id')
+                val = metric.get('computed_value')
+                if m_id in ['roe', 'revenue_growth', 'debt_to_equity'] and val is not None:
+                    try:
+                        metrics[m_id] = float(val)
+                    except (TypeError, ValueError):
+                        pass
+
+        technicals = result.get('technical_analysis', {}) or {}
+        if isinstance(technicals, dict):
+            for metric in technicals.get('metric_results', []):
+                if not isinstance(metric, dict):
+                    continue
+                m_id = metric.get('metric_id')
+                val = metric.get('computed_value')
+                if m_id in ['rsi', 'sma_50', 'sma_200', 'current_price'] and val is not None:
+                    try:
+                        metrics[m_id] = float(val)
+                    except (TypeError, ValueError):
+                        pass
+
+        snapshot['metrics'] = metrics
         return snapshot
 
 
@@ -177,13 +206,14 @@ def _record_analysis_history(result):
 
 
 def _compare_snapshots(current_snapshot, previous_snapshot):
-    """Compare two analysis snapshots and summarize what changed."""
+    """Compare two analysis snapshots and summarize what changed, including structured deltas."""
     if not isinstance(current_snapshot, dict) or not current_snapshot:
         return []
 
     changes = []
     previous_snapshot = previous_snapshot if isinstance(previous_snapshot, dict) else {}
 
+    # Basic text differences
     fields = [
         ('learning_mode', 'Learning mode'),
         ('analysis_status', 'Result completeness'),
@@ -200,6 +230,34 @@ def _compare_snapshots(current_snapshot, previous_snapshot):
                 changes.append(f"{label} changed from {previous_value} to {current_value}.")
             else:
                 changes.append(f"{label} is now {current_value}.")
+
+    # Numeric comparisons for Time-Machine
+    curr_metrics = current_snapshot.get('metrics', {}) or {}
+    prev_metrics = previous_snapshot.get('metrics', {}) or {}
+
+    metric_labels = {
+        'roe': ('Return on Equity (ROE)', '%'),
+        'revenue_growth': ('Revenue Growth', '%'),
+        'debt_to_equity': ('Debt to Equity', ''),
+        'rsi': ('RSI', ''),
+        'current_price': ('Current Price', '₹')
+    }
+
+    for key, (label, unit) in metric_labels.items():
+        if key in curr_metrics and key in prev_metrics:
+            c_val = curr_metrics[key]
+            p_val = prev_metrics[key]
+            if c_val != p_val:
+                diff = c_val - p_val
+                arrow = '▲' if diff > 0 else '▼'
+                diff_str = f"{arrow} {abs(diff):.2f}"
+                
+                if unit == '%':
+                    changes.append(f"{label} changed from {p_val:.2f}% to {c_val:.2f}% ({diff_str}%)")
+                elif unit == '₹':
+                    changes.append(f"{label} changed from ₹{p_val:.2f} to ₹{c_val:.2f} ({diff_str})")
+                else:
+                    changes.append(f"{label} changed from {p_val:.2f} to {c_val:.2f} ({diff_str})")
 
     current_warnings = set(current_snapshot.get('warnings', []))
     previous_warnings = set(previous_snapshot.get('warnings', []))
@@ -434,16 +492,23 @@ def track_section():
         """Track when a user visits a section."""
         data = request.get_json(silent=True) or {}
         section = data.get('section')
-        if section:
-            if 'user_id' in session:
-                user = db.session.get(User, session['user_id'])
-                if user:
-                    progress = UserProgress.query.filter_by(user_id=user.id).first()
-                    if progress:
-                        progress.add_section_visited(section)
-                        db.session.commit()
+        if not section or not isinstance(section, str):
+            return jsonify({'status': 'error', 'message': 'Section name must be a non-empty string'}), 400
+        section = section.strip()
+        if len(section) > 50:
+            return jsonify({'status': 'error', 'message': 'Section name is too long'}), 400
+
+        if 'user_id' in session:
+            user = db.session.get(User, session['user_id'])
+            if user:
+                progress = UserProgress.query.filter_by(user_id=user.id).first()
+                if not progress:
+                    progress = UserProgress(user_id=user.id)
+                    db.session.add(progress)
+                progress.add_section_visited(section)
+                db.session.commit()
             return jsonify({'status': 'success'})
-        return jsonify({'status': 'error', 'message': 'Section name required'}), 400
+        return jsonify({'status': 'success', 'guest': True})
 
 
 @analysis_bp.route('/api/submit-quiz', methods=['POST'])
@@ -452,8 +517,24 @@ def submit_quiz():
         data = request.get_json(silent=True) or {}
         section = data.get('section')
         question_id = data.get('question_id')
-        selected_answer = data.get('answer')
-        correct_answer = data.get('correct')
+        
+        if not section or not isinstance(section, str) or not question_id or not isinstance(question_id, str):
+            return jsonify({'success': False, 'error': 'Section and question_id must be non-empty strings'}), 400
+
+        section = section.strip()
+        question_id = question_id.strip()
+
+        if len(section) > 50 or len(question_id) > 100:
+            return jsonify({'success': False, 'error': 'Input fields exceed length limits'}), 400
+
+        try:
+            selected_answer = int(data.get('answer'))
+            correct_answer = int(data.get('correct'))
+        except (TypeError, ValueError):
+            return jsonify({'success': False, 'error': 'Answers must be numeric.'}), 400
+
+        if selected_answer < 0 or correct_answer < 0 or selected_answer > 10 or correct_answer > 10:
+            return jsonify({'success': False, 'error': 'Answers out of bounds.'}), 400
         
         is_correct = (selected_answer == correct_answer)
         
@@ -461,27 +542,30 @@ def submit_quiz():
             user = db.session.get(User, session['user_id'])
             if user:
                 progress = UserProgress.query.filter_by(user_id=user.id).first()
-                if progress:
-                    progress.quiz_total_attempts += 1
-                    if is_correct:
-                        progress.quiz_correct_answers += 1
-                    
-                    # Store individual attempt
-                    from app.models.quiz import QuizAttempt
-                    attempt = QuizAttempt()
-                    attempt.user_id = user.id
-                    attempt.section = section
-                    attempt.question_key = question_id
-                    attempt.selected_answer = selected_answer
-                    attempt.is_correct = is_correct
-                    db.session.add(attempt)
-                    db.session.commit()
-                    
-                    return jsonify({
-                        'is_correct': is_correct,
-                        'total_attempts': progress.quiz_total_attempts,
-                        'accuracy': progress.get_quiz_accuracy()
-                    })
+                if not progress:
+                    progress = UserProgress(user_id=user.id)
+                    db.session.add(progress)
+                
+                progress.quiz_total_attempts += 1
+                if is_correct:
+                    progress.quiz_correct_answers += 1
+                
+                # Store individual attempt
+                from app.models.quiz import QuizAttempt
+                attempt = QuizAttempt()
+                attempt.user_id = user.id
+                attempt.section = section
+                attempt.question_key = question_id
+                attempt.selected_answer = selected_answer
+                attempt.is_correct = is_correct
+                db.session.add(attempt)
+                db.session.commit()
+                
+                return jsonify({
+                    'is_correct': is_correct,
+                    'total_attempts': progress.quiz_total_attempts,
+                    'accuracy': progress.get_quiz_accuracy()
+                })
         
         # Guest user - no persistence
         return jsonify({

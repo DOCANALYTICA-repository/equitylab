@@ -15,6 +15,7 @@ from app.routes.auth_routes import auth_bp
 from app.routes.analysis_routes import analysis_bp
 from app.routes.dashboard_routes import dashboard_bp
 from app.routes.learning_routes import learning_bp
+from app.routes.learning_agile import agile_bp
 
 
 def _should_bootstrap_schema(app: Flask) -> bool:
@@ -158,6 +159,7 @@ def create_app():
     app.register_blueprint(analysis_bp)
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(learning_bp)
+    app.register_blueprint(agile_bp)
     
     return app
 

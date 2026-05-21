@@ -1,0 +1,215 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Agile Sprints & Kanban - EquityLab{% endblock %}
+
+{% block extra_css %}
+<!-- Gamification CSS -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/gamification.css') }}">
+{% endblock %}
+
+{% block content %}
+<!-- Floating Particles Canvas for celebrations -->
+<canvas id="confetti-canvas"></canvas>
+
+<!-- Dynamic Toasts Notifications Wrapper -->
+<div id="toast-container" class="fixed top-6 right-6 z-50 flex flex-col gap-3 max-w-sm w-full"></div>
+
+<!-- Level Up Glow Card Modal Overlay -->
+<div id="levelup-overlay" class="levelup-overlay">
+    <div class="levelup-modal text-center">
+        <div class="levelup-header">
+            <div class="levelup-glow-circle">
+                <span class="text-4xl text-text-primary">🏆</span>
+            </div>
+            <h2 class="text-3xl font-extrabold text-amber-400 font-heading tracking-wide mb-1">LEVEL ACQUIRED!</h2>
+            <p class="text-text-secondary text-sm">Your technical intellect expands</p>
+        </div>
+        <div class="glass-modal-body">
+            <p class="text-text-muted text-sm mb-4">You successfully leveled up and reached</p>
+            <div class="text-6xl font-black text-text-primary mb-2 font-heading tracking-tight shadow-sm">
+                LEVEL <span id="levelup-number">1</span>
+            </div>
+            <p class="text-xs text-text-secondary">Keep mastering modules and achieving sprints to unlock collectible conceptual badges!</p>
+        </div>
+        <div class="glass-modal-footer">
+            <button onclick="closeLevelUpModal()" class="btn btn-primary px-8 py-2 rounded-xl text-sm font-bold shadow-lg shadow-amber-500/20">
+                Continue Journey
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Main Agile Sprint Workspace Container -->
+<div class="min-h-screen bg-dark-page py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <!-- Welcome Header -->
+        <div class="mb-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <p class="text-accent-technical text-xs font-bold uppercase tracking-wider mb-1 font-heading">Micro-Learning & Sprints</p>
+                <h1 class="text-4xl font-extrabold text-text-primary tracking-tight font-heading">Agile Sprint Workspace</h1>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="text-text-muted text-xs font-medium">Equipped for:</span>
+                <span class="px-3 py-1.5 rounded-lg bg-dark-surface border border-dark-border text-text-primary text-xs font-bold flex items-center gap-1.5 shadow">
+                    <span class="text-sm">🎯</span> Bite-Sized Agile
+                </span>
+            </div>
+        </div>
+        
+        <!-- Main Dashboard Split-Grid -->
+        <div class="grid grid-cols-1 xl:grid-cols-4 gap-8">
+            
+            <!-- Gamification Sidebar (Level, Commits Grid, Badges) -->
+            <div class="xl:col-span-1 space-y-6">
+                
+                <!-- XP & Level Card -->
+                <div class="glass-panel p-6 border-l-4 border-amber-500 shadow-lg glow-box">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <span class="text-xs font-semibold text-text-muted uppercase tracking-wider block">Student Class</span>
+                            <h3 class="text-lg font-bold text-text-primary font-heading" id="user-level-title">Market Observer</h3>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center">
+                            <span class="text-2xl">🎓</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between items-end mb-2">
+                        <span class="text-sm font-medium text-text-secondary">Level <strong class="text-text-primary text-lg font-heading" id="user-level-value">1</strong></span>
+                        <span class="text-xs text-text-muted"><strong class="text-amber-500 font-semibold" id="user-xp-value">0</strong> XP</span>
+                    </div>
+                    
+                    <div class="progress-container mb-2">
+                        <div class="progress-bar-xp" id="user-xp-progress" style="width: 0%"></div>
+                    </div>
+                    
+                    <div class="text-right text-[10px] text-text-muted">
+                        <span id="user-xp-to-next">100</span> XP to next level
+                    </div>
+                </div>
+                
+                <!-- GitHub-Style Commit Grid -->
+                <div class="glass-panel p-6 shadow-lg">
+                    <h3 class="text-base font-bold text-text-primary mb-1 font-heading">Commit Streak</h3>
+                    <p class="text-text-muted text-xs mb-4">Mastery logs (last 28 days)</p>
+                    
+                    <div class="flex justify-center mb-4">
+                        <div class="commit-grid" id="weekly-commits-grid">
+                            <!-- Injected dynamically in Javascript -->
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between items-center text-[10px] text-text-muted px-1">
+                        <span>Less</span>
+                        <div class="flex gap-1 items-center">
+                            <div class="w-2.5 h-2.5 rounded-sm bg-dark-hover inline-block"></div>
+                            <div class="w-2.5 h-2.5 rounded-sm bg-status-success bg-opacity-40 inline-block"></div>
+                            <div class="w-2.5 h-2.5 rounded-sm bg-status-success bg-opacity-70 inline-block"></div>
+                            <div class="w-2.5 h-2.5 rounded-sm bg-status-success inline-block"></div>
+                        </div>
+                        <span>More</span>
+                    </div>
+                </div>
+                
+                <!-- Badge cabinet dock -->
+                <div class="glass-panel p-6 shadow-lg">
+                    <h3 class="text-base font-bold text-text-primary mb-1 font-heading">Badge Cabinet</h3>
+                    <p class="text-text-muted text-xs mb-4">Conceptual milestones unlocked</p>
+                    
+                    <div class="badge-dock" id="badges-dock">
+                        <!-- Badges injected dynamically in JS -->
+                    </div>
+                </div>
+                
+            </div>
+            
+            <!-- Main Sprint & Kanban dashboard Area -->
+            <div class="xl:col-span-3" id="agile-sprint-area">
+                <!-- Loading indicator state -->
+                <div class="glass-panel p-20 flex flex-col justify-center items-center gap-4 text-center">
+                    <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-accent-fundamental"></div>
+                    <p class="text-text-secondary text-sm">Syncing agile curriculum modules...</p>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<!-- INITIATE SPRINT WIZARD MODAL -->
+<div id="create-sprint-modal" class="fixed top-0 left-0 right-0 bottom-0 bg-dark-page/85 backdrop-blur-md z-50 hidden items-center justify-center">
+    <div class="glass-panel max-w-2xl w-full mx-4 border border-dark-border shadow-2xl overflow-hidden animate-enter">
+        
+        <!-- Modal Header -->
+        <div class="px-6 py-4 border-b border-dark-border bg-dark-elevated/40 flex justify-between items-center">
+            <h3 class="text-xl font-bold text-text-primary font-heading flex items-center gap-2">
+                <span>🚀</span> Initiate Learning Sprint Goal
+            </h3>
+            <button onclick="closeCreateSprintModal()" class="text-text-muted hover:text-text-primary text-xl font-bold">&times;</button>
+        </div>
+        
+        <!-- Modal Body -->
+        <div class="px-6 py-6 space-y-6 max-h-[60vh] overflow-y-auto">
+            <!-- Sprint Goal Description -->
+            <div>
+                <label for="sprint-goal-input" class="form-label">Sprint Goal / Focus Description</label>
+                <input type="text" id="sprint-goal-input" placeholder="e.g. Master balance sheet solvency and trend regimes" class="form-input text-sm">
+                <span class="text-[10px] text-text-muted mt-1 block">Declare a concise objective to inspire your learning sprints.</span>
+            </div>
+            
+            <!-- Duration & Dynamic Velocity side-by-side -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Sprint Duration Selection -->
+                <div>
+                    <label for="sprint-duration-input" class="form-label">Sprint Duration Increment</label>
+                    <select id="sprint-duration-input" class="form-input text-sm bg-dark-surface">
+                        <option value="1">1 Day (Hyper Focus)</option>
+                        <option value="3" selected>3 Days (Default Sprint)</option>
+                        <option value="5">5 Days (Standard Week)</option>
+                        <option value="7">7 Days (Full Sprint)</option>
+                        <option value="14">2 Weeks (Extended Path)</option>
+                    </select>
+                </div>
+                
+                <!-- Dynamic Velocity points estimate -->
+                <div class="p-4 bg-dark-surface/40 border border-dark-border/40 rounded-xl flex items-center justify-between">
+                    <div>
+                        <span class="text-xs text-text-muted font-bold block uppercase tracking-wider">Target Velocity</span>
+                        <span class="text-xs text-text-secondary block">Dynamic points total</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-3xl font-black text-amber-500 font-heading tracking-tight" id="modal-dynamic-velocity">0</span>
+                        <span class="text-[10px] text-text-muted font-bold uppercase tracking-wider block">XP Points</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Micro module selector grid -->
+            <div>
+                <label class="form-label mb-2 block">Choose Curriculum Backlog Items</label>
+                <div class="grid grid-cols-1 gap-3" id="modal-modules-selector">
+                    <!-- Loaded dynamically in JavaScript -->
+                </div>
+            </div>
+            
+        </div>
+        
+        <!-- Modal Footer -->
+        <div class="px-6 py-4 border-t border-dark-border bg-dark-elevated/20 flex justify-end gap-3">
+            <button onclick="closeCreateSprintModal()" class="btn btn-secondary px-5 py-2 text-sm rounded-lg">
+                Cancel
+            </button>
+            <button onclick="submitSprintLaunch()" class="btn btn-primary px-6 py-2 text-sm rounded-lg shadow shadow-blue-500/20">
+                Embark Sprint
+            </button>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Agile learning Javascript Controller -->
+<script src="{{ url_for('static', filename='js/learning-agile.js') }}"></script>
+{% endblock %}

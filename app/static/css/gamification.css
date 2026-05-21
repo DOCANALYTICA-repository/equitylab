@@ -1,0 +1,355 @@
+/* ==========================================================================
+   EQUITYLAB - GAMIFICATION & AGILE KANBAN STYLING
+   ========================================================================== */
+
+/* Confetti Canvas Overlay */
+#confetti-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 99999;
+}
+
+/* Kanban Columns & Drag & Drop styling */
+.kanban-column {
+    background: rgba(30, 41, 59, 0.4);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 1rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    min-height: 450px;
+}
+
+.kanban-column.drag-over {
+    background: rgba(30, 41, 59, 0.7);
+    border-color: rgba(59, 130, 246, 0.4);
+    box-shadow: inset 0 0 15px rgba(59, 130, 246, 0.1);
+}
+
+.kanban-card {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0.75rem;
+    cursor: grab;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.kanban-card:active {
+    cursor: grabbing;
+}
+
+.kanban-card.dragging {
+    opacity: 0.4;
+    transform: scale(0.95);
+    box-shadow: none;
+}
+
+/* Glassmorphism & Neon Glow for Cards */
+.card-glow-fundamental {
+    border-left: 4px solid #3b82f6;
+}
+.card-glow-fundamental:hover {
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.15);
+    border-color: #3b82f6;
+}
+
+.card-glow-technical {
+    border-left: 4px solid #06b6d4;
+}
+.card-glow-technical:hover {
+    box-shadow: 0 0 15px rgba(6, 182, 212, 0.15);
+    border-color: #06b6d4;
+}
+
+.card-glow-industry {
+    border-left: 4px solid #10b981;
+}
+.card-glow-industry:hover {
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.15);
+    border-color: #10b981;
+}
+
+/* Category Badge pills */
+.category-pill {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.5rem;
+    border-radius: 9999px;
+}
+
+.category-pill-fundamental {
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.category-pill-technical {
+    background: rgba(6, 182, 212, 0.15);
+    color: #22d3ee;
+    border: 1px solid rgba(6, 182, 212, 0.3);
+}
+
+.category-pill-industry {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+/* Gamification Progress Bars */
+.progress-container {
+    background: rgba(15, 23, 42, 0.8);
+    border-radius: 9999px;
+    height: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.progress-bar-xp {
+    background: linear-gradient(90deg, #d97706, #fbbf24);
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.5);
+    border-radius: 9999px;
+    height: 100%;
+    transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* GitHub style Commit Grid */
+.commit-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.25rem;
+    max-width: 200px;
+}
+
+.commit-cell {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+/* Color levels for commits (emerald green intensity theme) */
+.commit-level-0 {
+    background: rgba(30, 41, 59, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.02);
+}
+.commit-level-0:hover {
+    background: rgba(30, 41, 59, 0.8);
+    transform: scale(1.15);
+}
+
+.commit-level-1 {
+    background: #0e4429;
+    box-shadow: 0 0 2px rgba(14, 68, 41, 0.4);
+}
+.commit-level-1:hover {
+    background: #115232;
+    transform: scale(1.15);
+}
+
+.commit-level-2 {
+    background: #006d32;
+    box-shadow: 0 0 4px rgba(0, 109, 50, 0.4);
+}
+.commit-level-2:hover {
+    background: #00823c;
+    transform: scale(1.15);
+}
+
+.commit-level-3 {
+    background: #26a641;
+    box-shadow: 0 0 6px rgba(38, 166, 65, 0.5);
+}
+.commit-level-3:hover {
+    background: #2dbd4a;
+    transform: scale(1.15);
+}
+
+.commit-level-4 {
+    background: #39d353;
+    box-shadow: 0 0 8px rgba(57, 211, 83, 0.6);
+}
+.commit-level-4:hover {
+    background: #4bfb68;
+    transform: scale(1.15);
+}
+
+/* Badges showcase */
+.badge-dock {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+.badge-card {
+    background: rgba(15, 23, 42, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 0.75rem;
+    padding: 1rem;
+    text-align: center;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.badge-card.locked {
+    filter: grayscale(1) opacity(0.35);
+    cursor: not-allowed;
+}
+
+.badge-card:not(.locked):hover {
+    transform: translateY(-4px);
+    border-color: rgba(251, 191, 36, 0.3);
+    box-shadow: 0 0 20px rgba(251, 191, 36, 0.15);
+}
+
+.badge-icon-wrapper {
+    font-size: 2.25rem;
+    margin-bottom: 0.5rem;
+    display: inline-block;
+    transition: transform 0.5s ease;
+}
+
+.badge-card:not(.locked):hover .badge-icon-wrapper {
+    transform: rotate(10deg) scale(1.15);
+}
+
+/* Level-Up Modal Overlay */
+.levelup-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+}
+
+.levelup-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.levelup-modal {
+    background: rgba(30, 41, 59, 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 2px solid rgba(251, 191, 36, 0.3);
+    box-shadow: 0 0 40px rgba(251, 191, 36, 0.25);
+    border-radius: 1.5rem;
+    max-width: 450px;
+    width: 90%;
+    transform: scale(0.85);
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    overflow: hidden;
+}
+
+.levelup-overlay.active .levelup-modal {
+    transform: scale(1);
+}
+
+.levelup-header {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(217, 119, 6, 0.15));
+    border-bottom: 1px solid rgba(251, 191, 36, 0.15);
+    padding: 2rem;
+    text-align: center;
+}
+
+.levelup-glow-circle {
+    width: 90px;
+    height: 90px;
+    background: radial-gradient(circle, #fbbf24, #d97706);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    box-shadow: 0 0 30px rgba(251, 191, 36, 0.5);
+    animation: pulseGlow 2s infinite ease-in-out;
+}
+
+@keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 20px rgba(251, 191, 36, 0.4); transform: scale(1); }
+    50% { box-shadow: 0 0 40px rgba(251, 191, 36, 0.7); transform: scale(1.05); }
+}
+
+/* Modals glass details */
+.glass-modal-body {
+    padding: 2rem;
+    text-align: center;
+}
+
+.glass-modal-footer {
+    padding: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.2);
+}
+
+/* Tooltip design custom */
+.custom-tooltip {
+    position: relative;
+}
+
+.custom-tooltip-text {
+    visibility: hidden;
+    width: 140px;
+    background-color: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #f8fafc;
+    text-align: center;
+    border-radius: 6px;
+    padding: 6px;
+    position: absolute;
+    z-index: 1000;
+    bottom: 125%;
+    left: 50%;
+    margin-left: -70px;
+    opacity: 0;
+    transition: opacity 0.2s;
+    font-size: 0.75rem;
+    pointer-events: none;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+}
+
+.custom-tooltip:hover .custom-tooltip-text {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* Accessibility Quick Buttons for Kanban */
+.quick-move-btn {
+    opacity: 0;
+    transition: opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.kanban-card:hover .quick-move-btn,
+.kanban-card:focus-within .quick-move-btn {
+    opacity: 1;
+}
+
+/* Empty state design */
+.empty-state-container {
+    background: rgba(30, 41, 59, 0.25);
+    border: 2px dashed rgba(255, 255, 255, 0.08);
+    border-radius: 1.5rem;
+    text-align: center;
+    padding: 4rem 2rem;
+    transition: border-color 0.3s ease;
+}
+
+.empty-state-container:hover {
+    border-color: rgba(59, 130, 246, 0.25);
+}
