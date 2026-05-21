@@ -81,16 +81,12 @@ def create_app():
     # be pointed at Supabase/Postgres explicitly so writes are durable.
     database_url = os.environ.get('DATABASE_URL')
     if database_url:
-        # Resolve Vercel Supabase integration region mismatch:
-        # The Supabase tenant besfkadonjlxozksryjr resides in Tokyo (ap-northeast-1).
-        # Vercel's integration may inject a geographically close pooler (like ap-south-1 for India),
-        # which fails because the tenant does not exist on that pooler.
         if 'besfkadonjlxozksryjr' in database_url and 'pooler.supabase.com' in database_url:
             import re
-            # Match any aws-X-YYYY.pooler.supabase.com host and replace with Tokyo pooler
+            # Match any aws-X-YYYY.pooler.supabase.com host and replace with Mumbai pooler
             database_url = re.sub(
                 r'aws-\d+-[a-z0-9-]+.pooler.supabase.com',
-                'aws-0-ap-northeast-1.pooler.supabase.com',
+                'aws-1-ap-south-1.pooler.supabase.com',
                 database_url
             )
     if not database_url:
